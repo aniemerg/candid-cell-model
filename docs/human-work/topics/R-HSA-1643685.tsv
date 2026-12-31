@@ -1,0 +1,46 @@
+event_id	version	event	kind	parent	compartments	inferred_count	first_pmid
+R-HSA-2029466	3	(WASPs, WAVE):G-actin:ARP2/3 binds F-actin	Reaction		cytosol	0	11231582
+R-HSA-2130194	4	ABL phosphorylates WAVEs	Reaction		cytosol/plasma membrane	0	15657136
+R-HSA-442586	3	Activation of WASP and N-WASP by CDC42	Reaction		cytosol/plasma membrane	1	10219243
+R-HSA-392129	6	Adenylate cyclase converts ATP to 3',5'-cyclic AMP (cAMP) and pyrophosphate	Reaction		cytosol/plasma membrane	1	13549488
+R-HSA-111930	7	Adenylate cyclase produces cAMP	Reaction		cytosol/plasma membrane	0	10075700
+R-HSA-2029445	4	An unknown GEF exchanges GTP for GDP on CDC42:GDP	BlackBoxEvent		cytosol	0	19955216
+R-HSA-2029473	4	Branching and elongation of mother and daughter filaments	BlackBoxEvent		cytosol	0	15040784
+R-HSA-444647	3	C3a receptor binds anaphylatoxin C3a	Reaction		extracellular region/plasma membrane	0	8702752
+R-HSA-448678	4	CTSG cleaves CASP1(1-404)	Reaction		cytosol	0	8044845
+R-HSA-74448	9	Calcium binds calmodulin	Reaction		cytosol	1	
+R-HSA-448702	3	Caspase-1 active tetramer formation	Reaction		cytosol	0	8044845
+R-HSA-2197690	3	Detachment of WASP/WAVE	Reaction		cytosol/plasma membrane	0	12743368
+R-HSA-9603905	3	Expression of NLRP3 gene	BlackBoxEvent		cytosol/nucleoplasm	0	19570822
+R-HSA-1861595	4	Extension of pseudopodia by myosin-X in a PI3K dependent manner	Reaction		cytosol/plasma membrane	0	12055636
+R-HSA-163617	7	G alpha (s) activates adenylate cyclase	Reaction		plasma membrane	0	12058044
+R-HSA-266046	6	GGT1, 5 dimers hydrolyse LTC4 to LTD4	Reaction		extracellular region/plasma membrane	0	21447318
+R-HSA-169680	6	IP3 binds to the IP3 receptor, opening the endoplasmic reticulum Ca2+ channel	Reaction		cytosol/endoplasmic reticulum membrane	1	
+R-HSA-169683	8	IP3R:I(1,4,5)P3 tetramer transports Ca2+ from ER lumen to cytosol	Reaction		endoplasmic reticulum membrane	1	
+R-HSA-449058	5	Interleukin-1 family are secreted	BlackBoxEvent		plasma membrane	0	17641058
+R-HSA-448703	6	Interleukin-1 family precursors are cleaved by caspase-1	Reaction		cytosol	0	1574116
+R-HSA-266012	5	LTD4 is converted to LTE4 by DPEP1/2	Reaction		extracellular region/plasma membrane	0	2768222
+R-HSA-1306876	3	NLRP3 activation by small molecules	BlackBoxEvent		cytosol	0	20303873
+R-HSA-8940074	6	NT5E:Zn2+ hydrolyses NMN	Reaction		extracellular region/plasma membrane	0	1637327
+R-HSA-8850846	8	NTPDase1 hydrolyzes nucleoside triphosphates	Reaction		extracellular region/plasma membrane	0	10470077
+R-HSA-8851356	8	NTPDase5 hydrolyzes nucleoside diphosphates	Reaction		extracellular region	0	10400613
+R-HSA-434637	4	PI(3,4,5)P3 binds VAV1,2,3	Reaction		cytosol/plasma membrane	1	9438848
+R-HSA-111924	5	PKA catalytic subunit translocates to the nucleus	Reaction		cytosol/nucleoplasm	1	
+R-HSA-111919	6	PKA phosphorylates CREB1	Reaction		nucleoplasm	1	12082174
+R-HSA-202407	4	PLC-gamma1 hydrolyses PIP2	Reaction		cytosol/plasma membrane	0	11048639
+R-HSA-879221	3	PSTPIP1 binds Pyrin	Reaction		cytosol	0	14595024
+R-HSA-877361	3	Pyrin binds ASC	Reaction		cytosol	0	11498534
+R-HSA-2029465	6	RAC1:GTP and PIP3 bind WAVE Regulatory Complex (WRC)	Reaction		cytosol/plasma membrane	0	16702231
+R-HSA-1250280	2	ROS oxidize thioredoxin	BlackBoxEvent		cytosol	0	20023662
+R-HSA-909719	3	Recruitment of STAT2 to p-IFNAR1	Reaction		cytosol/plasma membrane	0	17251292
+R-HSA-874087	3	SGT1 binds HSP90	Reaction		cytosol	0	14761955
+R-HSA-873951	4	SGT1:HSP90 binds inactive NLRP3	Reaction		cytosol	0	17435760
+R-HSA-2197698	5	Src phosphorylate WASP,N-WASP	Reaction		cytosol/plasma membrane	0	12235133
+R-HSA-1250272	5	TXNIP binds NLRP3	Reaction		cytosol	1	20023662
+R-HSA-1250264	3	TXNIP binds reduced thioredoxin	Reaction		cytosol	0	17603038
+R-HSA-1250253	3	TXNIP is released from oxidized thioredoxin	Reaction		cytosol	1	
+R-HSA-442592	3	WASPs or WAVEs activate the ARP2/3 complex	Reaction		cytosol/plasma membrane	1	11329366
+R-HSA-2197691	4	WIP binds WASP,N-WASP, activating them	Reaction		cytosol/plasma membrane	0	10781580
+R-HSA-8951727	6	cAMP binds PKA tetramer	Reaction		cytosol	0	16407073
+R-HSA-111925	7	cAMP induces dissociation of inactive PKA tetramers	Reaction		cytosol	0	16407073
+R-HSA-2029469	3	p-ERK phosphorylates WAVEs and ABI	Reaction		cytosol/plasma membrane	0	15657136

@@ -1,0 +1,246 @@
+event_id	version	event	kind	parent	compartments	inferred_count	first_pmid
+R-HSA-450580	2	AUF1 (hnRNP D0) is ubiquitinylated	BlackBoxEvent	AUF1 (hnRNP D0) binds and destabilizes mRNA	cytosol	0	10205060
+R-HSA-450551	3	AUF1 binds translation and heat shock proteins	Reaction	AUF1 (hnRNP D0) binds and destabilizes mRNA	cytosol	0	10205060
+R-HSA-450434	4	AUF1(hnRNP D0) dimers bind AU-rich element in 3' UTR of mRNA	Reaction	AUF1 (hnRNP D0) binds and destabilizes mRNA	cytosol	0	10559216
+R-HSA-450466	3	AUF1:mRNA complex is degraded	BlackBoxEvent	AUF1 (hnRNP D0) binds and destabilizes mRNA	cytosol	0	10205060
+R-HSA-450488	2	BRF1 Complex recruits RNA degradation activities	Reaction	Butyrate Response Factor 1 (BRF1) binds and destabilizes mRNA	cytosol	0	11719186
+R-HSA-450517	4	Butyrate Response Factor1 (BRF1) binds AU-rich element in 3' UTR of mRNA	Reaction	Butyrate Response Factor 1 (BRF1) binds and destabilizes mRNA	cytosol	0	12198173
+R-HSA-450474	2	MK2 phosphorylates BRF1	Reaction	Butyrate Response Factor 1 (BRF1) binds and destabilizes mRNA	cytosol	0	18326031
+R-HSA-450490	3	Protein Kinase B/Akt phosphorylates BRF1	Reaction	Butyrate Response Factor 1 (BRF1) binds and destabilizes mRNA	cytosol	0	12198173
+R-HSA-482788	2	p-S54,92,203-BRF1 binds 14-3-3	Reaction	Butyrate Response Factor 1 (BRF1) binds and destabilizes mRNA	cytosol	0	18326031
+R-HSA-450406	2	p-S92,203-BRF1 binds 14-3-3	Reaction	Butyrate Response Factor 1 (BRF1) binds and destabilizes mRNA	cytosol	0	15538381
+R-HSA-77614	4	Deamination at C6 position of adenosine in Editosome (ADAR1)	Reaction	C6 deamination of adenosine	nucleoplasm	0	28132026
+R-HSA-77615	4	Deamination at C6 position of adenosine in Editosome (ADAR2)	Reaction	C6 deamination of adenosine	nucleoplasm	0	28132026
+R-HSA-429955	2	CCR4-NOT complex deadenylates mRNA	Reaction	Deadenylation of mRNA	cytosol	0	10637334
+R-HSA-430021	3	PAN2-PAN3 complex partially deadenylates mRNA	Reaction	Deadenylation of mRNA	cytosol	0	11283721
+R-HSA-429992	2	PARN deadenylates mRNA	Reaction	Deadenylation of mRNA	cytosol	0	10882133
+R-HSA-8941312	5	TUT4,TUT7 oligouridylate mRNA	Reaction	Deadenylation of mRNA	cytosol	1	25480299
+R-HSA-9837087	1	FASTK binds MT-ND6 mRNA	Reaction	FASTK family proteins regulate processing and stability of mitochondrial RNAs	mitochondrial matrix	0	25704814
+R-HSA-9837212	1	FASTKD2 binds 16S rRNA and MT-ND6 mRNA	Reaction	FASTK family proteins regulate processing and stability of mitochondrial RNAs	mitochondrial matrix	0	25683715
+R-HSA-9837179	1	FASTKD5 binds 12S rRNA and mitochondrial mRNAs	Reaction	FASTK family proteins regulate processing and stability of mitochondrial RNAs	mitochondrial matrix	0	25683715
+R-HSA-9837149	1	TBRG4 (FASTKD4) binds mitochondrial rRNAs and mRNAs	Reaction	FASTK family proteins regulate processing and stability of mitochondrial RNAs	mitochondrial matrix	0	24746820
+R-HSA-75090	4	Binding of ADAR1 homodimer to dsRNA duplex	Reaction	Formation of editosomes by ADAR proteins	nucleoplasm	0	12618436
+R-HSA-77613	4	Binding of ADAR2 homodimer to dsRNA duplex	Reaction	Formation of editosomes by ADAR proteins	nucleoplasm	0	9149227
+R-HSA-111237	4	Formation of ADAR1 homodimer	Reaction	Formation of editosomes by ADAR proteins	nucleoplasm	0	12618436
+R-HSA-111238	4	Formation of ADAR2 homodimer	Reaction	Formation of editosomes by ADAR proteins	nucleoplasm	0	12618436
+R-HSA-77608	4	Binding of A1CF to stem-looped RNA	Reaction	Formation of the Editosome	nucleoplasm	0	15659357
+R-HSA-77609	5	Binding of APOBEC-1 to form editosome	Reaction	Formation of the Editosome	nucleoplasm	0	15659357
+R-HSA-77607	5	Formation of stem-loop structure in ApoB mRNA	Reaction	Formation of the Editosome	nucleoplasm	0	15659357
+R-HSA-450494	4	HuR binds mRNAs in the nucleus	Reaction	HuR (ELAVL1) binds and stabilizes mRNA	nucleoplasm	0	11018049
+R-HSA-450387	2	HuR binds the CRM1 nuclear export machinery	Reaction	HuR (ELAVL1) binds and stabilizes mRNA	nucleoplasm	0	11018049
+R-HSA-450595	2	HuR:mRNA complex translocates from the nucleus to the cytosol	BlackBoxEvent	HuR (ELAVL1) binds and stabilizes mRNA	cytosol/nucleoplasm	0	15257295
+R-HSA-450550	3	PKCalpha phosphorylates HuR	Reaction	HuR (ELAVL1) binds and stabilizes mRNA	nucleoplasm	0	17392515
+R-HSA-450533	3	PKCdelta phosphorylates HuR	Reaction	HuR (ELAVL1) binds and stabilizes mRNA	nucleoplasm	0	18285462
+R-HSA-517674	4	p-S158,221-HuR binds mRNA	Reaction	HuR (ELAVL1) binds and stabilizes mRNA	nucleoplasm	0	17392515
+R-HSA-517705	4	p-S318,221-HuR binds mRNA	Reaction	HuR (ELAVL1) binds and stabilizes mRNA	nucleoplasm	0	18285462
+R-HSA-428296	3	IGF2BP1 binds specific RNAs	Reaction	Insulin-like Growth Factor-2 mRNA Binding Proteins (IGF2BPs/IMPs/VICKZs) bind RNA	cytosol	0	10875929
+R-HSA-428293	3	IGF2BP2 binds specific RNAs	Reaction	Insulin-like Growth Factor-2 mRNA Binding Proteins (IGF2BPs/IMPs/VICKZs) bind RNA	cytosol	0	11713986
+R-HSA-428287	3	IGF2BP3 binds specific RNAs	Reaction	Insulin-like Growth Factor-2 mRNA Binding Proteins (IGF2BPs/IMPs/VICKZs) bind RNA	cytosol	0	11713986
+R-HSA-450592	5	KSRP binds AU-rich element in 3' UTR of mRNA	Reaction	KSRP (KHSRP) binds and destabilizes mRNA	cytosol	0	15514971
+R-HSA-450422	2	KSRP recruits RNA degradation activities	Reaction	KSRP (KHSRP) binds and destabilizes mRNA	cytosol	0	11719186
+R-HSA-451152	2	MAP kinase p38 phosphorylates KSRP	Reaction	KSRP (KHSRP) binds and destabilizes mRNA	cytosol	1	16364914
+R-HSA-450499	5	Protein Kinase B (AKT) phosphorylates KSRP	Reaction	KSRP (KHSRP) binds and destabilizes mRNA	cytosol	0	19198587
+R-HSA-450620	2	p-S193-KSRP binds 14-3-3zeta in the nucleus	BlackBoxEvent	KSRP (KHSRP) binds and destabilizes mRNA	cytosol/nucleoplasm	0	19198587
+R-HSA-6791218	7	12S pre-rRNA is nucleolytically processed to yield 5.8S rRNA	BlackBoxEvent	Major pathway of rRNA processing in the nucleolus and cytosol	cytosol/nucleoplasm	0	17412707
+R-HSA-6791223	6	18SE pre-rRNA in pre-40S particles is nucleolytically processed during translocation from the nucleus to the cytosol	BlackBoxEvent	Major pathway of rRNA processing in the nucleolus and cytosol	cytosol/nucleoplasm	0	16037817
+R-HSA-6791222	5	21S pre-rRNA is nucleolytically processed at site E (site2a) to yield 18SE pre-rRNA	BlackBoxEvent	Major pathway of rRNA processing in the nucleolus and cytosol	nucleoplasm	0	20805244
+R-HSA-6791221	5	30S pre-rRNA is nucleolytically processed at site 1 to yield 21S pre-rRNA	BlackBoxEvent	Major pathway of rRNA processing in the nucleolus and cytosol	nucleoplasm	0	20798176
+R-HSA-6791219	6	32S pre-rRNA is nucleolytically processed at site 4 (4a) to yield 12S pre-rRNA and 28S rRNA	BlackBoxEvent	Major pathway of rRNA processing in the nucleolus and cytosol	nucleoplasm	0	16043514
+R-HSA-6791228	5	45S pre-rRNA is nucleolytically processed at site 2 (site 2b) to yield 30S pre-rRNA and 32S pre-rRNA	BlackBoxEvent	Major pathway of rRNA processing in the nucleolus and cytosol	nucleoplasm	0	12150911
+R-HSA-6791227	6	47S pre-rRNA is nucleolytically processed at A' (01,A1), site A0, and site 02 (site 6) to yield 45S pre-rRNA	BlackBoxEvent	Major pathway of rRNA processing in the nucleolus and cytosol	nucleoplasm	0	11922599
+R-HSA-9836993	1	GRSF1 binds RNA containing quadruplex guanosine	Reaction	Mitochondrial RNA degradation	mitochondrial matrix	0	23473033
+R-HSA-9836998	1	GRSF1 unwinds quadruplex G regions in RNA	Reaction	Mitochondrial RNA degradation	mitochondrial matrix	0	23473033
+R-HSA-9836822	1	REXO2 hydrolyzes 4-5 nucleotide RNAs to ribonucleotides	Reaction	Mitochondrial RNA degradation	mitochondrial matrix	0	23741365
+R-HSA-9837034	1	SLIRP:LRPPRC binds mitochondrial RNAs	Reaction	Mitochondrial RNA degradation	mitochondrial matrix	0	20200222
+R-HSA-9836927	2	SUPV3L1 unwinds double-stranded mitochondrial RNA	Reaction	Mitochondrial RNA degradation	mitochondrial matrix	0	15096047
+R-HSA-9836585	1	SUPV3L1:PNPT1 hydrolyzes mitochondrial RNA to yield 4-5 nucleotide oligoribonucleotides	Reaction	Mitochondrial RNA degradation	mitochondrial matrix	0	19509288
+R-HSA-9936998	1	MTPAP polyadenylates mitochondrial mRNA	Reaction	Mitochondrial mRNA modification	mitochondrial matrix	0	15769737
+R-HSA-9937369	1	RPUSD3,TRUB2 pseudouridylates MT-CO1,MT-CO3 mRNA	Reaction	Mitochondrial mRNA modification	mitochondrial matrix	0	27974379
+R-HSA-9937508	1	TRMT61B methylates adenosine-1472 of MT-CO1 mRNA	Reaction	Mitochondrial mRNA modification	mitochondrial matrix	0	29107537
+R-HSA-9937521	1	TRMT61B methylates adenosine-185 of MT-CO2 mRNA	Reaction	Mitochondrial mRNA modification	mitochondrial matrix	0	29107537
+R-HSA-9937535	1	TRMT61B methylates adenosine-252 of MT-ND4L mRNA	Reaction	Mitochondrial mRNA modification	mitochondrial matrix	0	29107537
+R-HSA-9937518	1	TRMT61B methylates adenosine-333, adenosine-458, and adenosine-707 of MT-CO3 mRNA	Reaction	Mitochondrial mRNA modification	mitochondrial matrix	0	29107537
+R-HSA-9937512	1	TRMT61B methylates adenosine-371 of MT-ND1 mRNA	Reaction	Mitochondrial mRNA modification	mitochondrial matrix	0	29107537
+R-HSA-9937529	1	TRMT61B methylates adenosine-616 and adenosine-617 of MT-CYB mRNA	Reaction	Mitochondrial mRNA modification	mitochondrial matrix	0	29107537
+R-HSA-927830	5	Decay of mRNA in SMG6:SMG5:SMG7:mRNA complex	BlackBoxEvent	Nonsense Mediated Decay (NMD) enhanced by the Exon Junction Complex (EJC)	cytosol	0	12417715
+R-HSA-927889	3	SMG1 phosphorylates UPF1 (enhanced by Exon Junction Complex)	Reaction	Nonsense Mediated Decay (NMD) enhanced by the Exon Junction Complex (EJC)	cytosol	0	11331269
+R-HSA-927836	2	SMG6 hydrolyzes mRNA with premature termination codon	BlackBoxEvent	Nonsense Mediated Decay (NMD) enhanced by the Exon Junction Complex (EJC)	cytosol	0	17053788
+R-HSA-927832	2	UPF1 binds an mRNP with a termination codon preceding an Exon Junction Complex	Reaction	Nonsense Mediated Decay (NMD) enhanced by the Exon Junction Complex (EJC)	cytosol	0	11532962
+R-HSA-927813	3	p-4S-UPF1 recruits SMG5, SMG7, SMG6, PNRC2, DCP1A, and PP2A	BlackBoxEvent	Nonsense Mediated Decay (NMD) enhanced by the Exon Junction Complex (EJC)	cytosol	0	12554878
+R-HSA-927789	2	Formation of UPF1:eRF3 complex on mRNA with a premature termination codon and no Exon Junction Complex	Reaction	Nonsense Mediated Decay (NMD) independent of the Exon Junction Complex (EJC)	cytosol	0	16622410
+R-HSA-9935300	2	DXO decaps NAD-capped RNA (NAD-RNA)	Reaction	Nuclear RNA decay	nucleoplasm	1	
+R-HSA-9935319	2	DXO decaps incompletely capped RNA (GpppN-RNA)	Reaction	Nuclear RNA decay	nucleoplasm	1	
+R-HSA-9935265	2	DXO hydrolyzes uncapped RNA	BlackBoxEvent	Nuclear RNA decay	nucleoplasm	1	
+R-HSA-9933575	2	MTREX (MTR4, SKIV2L2) in PAXT:RBM26:RBM27:ZC3H3:YTHDC1:YTHDC2:CBCA:polyadenylated m7GpppN-RNA:PABPN1 binds the RNA exosome	Reaction	Nuclear RNA decay	nucleoplasm	0	17412707
+R-HSA-9934522	2	NEXT:ZC3H18:CBCA:m7GpppN-RNA binds the RNA exosome	Reaction	Nuclear RNA decay	nucleoplasm	0	17412707
+R-HSA-9935282	2	NEXT:ZC3H4:CBCA:m7GpppN-RNA binds the RNA exosome	Reaction	Nuclear RNA decay	nucleoplasm	0	17412707
+R-HSA-9933585	2	RNA exosome in PAXT:PAPOLG:TENT4A,B:ZC3H3:CBCA:polyadenylated m7GpppN-RNA:PABPN1 hydrolyzes RNA	BlackBoxEvent	Nuclear RNA decay	nucleoplasm	0	17174896
+R-HSA-9935824	2	TRAMP:RNA exosome hydrolyzes oligoadenylated pre-rRNA 5' external transcribed spacer (5'ETS)	BlackBoxEvent	Nuclear RNA decay	nucleolus	0	21855801
+R-HSA-9930056	2	The NEXT complex and ZC3H18 bind CBCA:m7GpppN-RNA	Reaction	Nuclear RNA decay	nucleoplasm	0	21855801
+R-HSA-9930059	2	The NEXT complex binds ZC3H4:WDR82:CBCA:m7GpppN-RNA	Reaction	Nuclear RNA decay	nucleoplasm	0	25578728
+R-HSA-9933559	2	The PAXT connection (ZFC3H1:MTREX, ZFC3H1:MTR4), RBM26, RBM27, PAPOLG, YTHDC1, and YTHDC2 bind CBCA:polyadenylated m7GpppN-RNA:PABPN1	Reaction	Nuclear RNA decay	nucleoplasm	0	27871484
+R-HSA-9934763	2	The RNA exosome in RNA exosome:NEXT:ZC3H18:CBCA:m7GpppN-RNA hydrolyzes RNA	BlackBoxEvent	Nuclear RNA decay	nucleoplasm	0	17174896
+R-HSA-9935290	2	The RNA exosome in RNA exosome:NEXT:ZC3H4:WDR82:CBCA:capped RNA hydrolyzes capped RNA	BlackBoxEvent	Nuclear RNA decay	nucleoplasm	0	17174896
+R-HSA-9935837	2	The TRAMP:RNA exosome oligoadenylates pre-rRNA 5' external transcribed spacer (5'ETS) fragment	BlackBoxEvent	Nuclear RNA decay	nucleolus	0	21855801
+R-HSA-9935299	3	XRN2 5'-3' exonucleolytically hydrolyzes uncapped RNA	BlackBoxEvent	Nuclear RNA decay	nucleoplasm	1	
+R-HSA-72103	5	Formation of pre-mRNPs	Reaction	Processing of Capped Intron-Containing Pre-mRNA	nucleoplasm	0	8352591
+R-HSA-72095	5	Internal Methylation of mRNA	Reaction	Processing of Capped Intron-Containing Pre-mRNA	nucleoplasm	0	24316715
+R-HSA-77591	3	Binding of Cleavage factors and Poly(A)Polymerase to the CstF:CPSF:Pre-mRNA Complex	Reaction	Processing of Intronless Pre-mRNAs	nucleoplasm	0	
+R-HSA-77593	3	Cleavage and polyadenylation of Intronless Pre-mRNA	Reaction	Processing of Intronless Pre-mRNAs	nucleoplasm	0	
+R-HSA-77592	3	Cleavage of Intronless Pre-mRNA at 3'-end	Reaction	Processing of Intronless Pre-mRNAs	nucleoplasm	0	
+R-HSA-77589	3	Recognition of AAUAAA sequence by CPSF	Reaction	Processing of Intronless Pre-mRNAs	nucleoplasm	0	
+R-HSA-77590	3	Recruitment of CstF to the CPSF Bound Pre-mRNA	Reaction	Processing of Intronless Pre-mRNAs	nucleoplasm	0	
+R-HSA-77584	4	Binding of SLBP to Replication-Dependent Histone Pre-mRNA	Reaction	SLBP Dependent Processing of Replication-Dependent Histone Pre-mRNAs	nucleoplasm	0	9049306
+R-HSA-77586	3	Cleavage of the 3'-end of Replication Dependent Histone Pre-mRNA	Reaction	SLBP Dependent Processing of Replication-Dependent Histone Pre-mRNAs	nucleoplasm	0	
+R-HSA-77585	4	Recruitment of U7 snRNP:ZFP100 complex to the SLBP Bound Pre-mRNA	Reaction	SLBP Dependent Processing of Replication-Dependent Histone Pre-mRNAs	nucleoplasm	0	
+R-HSA-111437	3	Cleavage of the 3'-end of the Histone Pre-mRNA	Reaction	SLBP independent Processing of Histone Pre-mRNAs	nucleoplasm	0	
+R-HSA-111438	4	Recruitment of U7 snRNP:ZFP100 complex to the Histone Pre-mRNA	Reaction	SLBP independent Processing of Histone Pre-mRNAs	nucleoplasm	0	
+R-HSA-6783473	3	LCMT2 methoxycarbonylates OHyW-72 yielding OHyW (hydroxywybutosine) at nucleotide 37 of tRNA(Phe)	Reaction	Synthesis of wybutosine at G37 of tRNA(Phe)	cytoplasm	0	20739293
+R-HSA-6782890	3	LCMT2 methoxycarbonylates yW-58 yielding yW (wybutosine) at nucleotide 37 of tRNA(Phe)	Reaction	Synthesis of wybutosine at G37 of tRNA(Phe)	cytoplasm	1	
+R-HSA-6782881	3	LCMT2 methylates yW-72 yielding yW-58 at nucleotide 37 of tRNA(Phe)	Reaction	Synthesis of wybutosine at G37 of tRNA(Phe)	cytoplasm	1	
+R-HSA-6782893	4	TRMT12 transforms yW-187 yielding yW-86 at nucleotide 37 of tRNA(Phe)	Reaction	Synthesis of wybutosine at G37 of tRNA(Phe)	cytoplasm	1	22761755
+R-HSA-6782859	3	TRMT5 methylates guanosine yielding 1-methylguanosine at nucleotide 37 of tRNA(Phe)	Reaction	Synthesis of wybutosine at G37 of tRNA(Phe)	nucleoplasm	1	15248782
+R-HSA-6782895	3	TYW1:FMN:4Fe-4S transforms 1-methylguanosine yielding yW-187 (4-demethylwyosine) at nucleotide 37 of tRNA(Phe)	Reaction	Synthesis of wybutosine at G37 of tRNA(Phe)	cytoplasm	1	
+R-HSA-6782879	3	TYW3 methylates yW-86 yielding yW-72 at nucleotide 37 of tRNA(Phe)	Reaction	Synthesis of wybutosine at G37 of tRNA(Phe)	cytoplasm	1	
+R-HSA-6783455	4	TYW5 hydroxylates yW-72 yielding OHyW-72 at nucleotide 37 of tRNA(Phe)	Reaction	Synthesis of wybutosine at G37 of tRNA(Phe)	cytoplasm	0	20739293
+R-HSA-77594	5	Docking of the Mature intronless derived transcript derived mRNA, TAP and Aly/Ref at the NPC	Reaction	Transport of Mature mRNA Derived from an Intronless Transcript	nuclear envelope/nucleoplasm	0	11014198
+R-HSA-158447	5	Release of the Mature intronless derived mRNA, TAP, and Aly/Ref from the NPC	Reaction	Transport of Mature mRNA Derived from an Intronless Transcript	cytosol/nuclear envelope	0	17317185
+R-HSA-158441	6	Transport of the Mature intronless transcript derived mRNA:TAP:Aly/Ref Complex through the NPC	Reaction	Transport of Mature mRNA Derived from an Intronless Transcript	cytosol/nuclear envelope/nucleoplasm	0	2017161
+R-HSA-75096	6	Docking of the TAP:EJC Complex with the NPC	Reaction	Transport of Mature mRNA derived from an Intron-Containing Transcript	nuclear envelope/nucleoplasm	0	10228171
+R-HSA-159101	6	NXF1:NXT1 (TAP:p15) binds capped mRNA:CBC:EJC:TREX (minus DDX39B)	Reaction	Transport of Mature mRNA derived from an Intron-Containing Transcript	nucleoplasm	0	10228171
+R-HSA-75097	9	Transport of the export-competent mRNP complex through the NPC	BlackBoxEvent	Transport of Mature mRNA derived from an Intron-Containing Transcript	cytosol/nuclear envelope/nucleoplasm	0	10228171
+R-HSA-75098	5	mRNP complex dissociates from cytosolic face of NPC	Reaction	Transport of Mature mRNA derived from an Intron-Containing Transcript	cytosol/nuclear envelope	0	12093754
+R-HSA-77587	4	Docking of Mature Replication Dependent Histone mRNA with the NPC	Reaction	Transport of the SLBP Dependant Mature mRNA	nuclear envelope/nucleoplasm	0	
+R-HSA-159050	5	Release of the Mature intronless transcript derived Histone mRNA:SLBP:eIF4E Complex	Reaction	Transport of the SLBP Dependant Mature mRNA	cytosol/nuclear envelope	0	12003494
+R-HSA-159046	6	Transport of the Mature IntronlessTranscript Derived Histone mRNA:SLBP:TAP:Aly/Ref complex through the NPC	Reaction	Transport of the SLBP Dependant Mature mRNA	cytosol/nuclear envelope/nucleoplasm	0	2017161
+R-HSA-111439	4	Docking of Mature Histone mRNA complex:TAP at the NPC	Reaction	Transport of the SLBP independent Mature mRNA	nuclear envelope/nucleoplasm	0	
+R-HSA-158484	5	Release of the SLBP independent Histone mRNA from the NPC	Reaction	Transport of the SLBP independent Mature mRNA	cytosol/nuclear envelope	0	12003494
+R-HSA-158481	6	Transport of the Mature Intronless Transcript Derived Histone mRNA:TAP:Aly/Ref Complex through the NPC	BlackBoxEvent	Transport of the SLBP independent Mature mRNA	cytosol/nuclear envelope/nucleoplasm	0	2017161
+R-HSA-450463	2	MK2 phosphorylates ZFP36 (Tristetraproline, TTP)	Reaction	Tristetraprolin (TTP, ZFP36) binds and destabilizes mRNA	cytosol	0	14688255
+R-HSA-450431	2	ZFP36 (TTP) recruits RNA degradation activities	Reaction	Tristetraprolin (TTP, ZFP36) binds and destabilizes mRNA	cytosol	0	11719186
+R-HSA-450400	4	ZFP36 (Tristetraproline, TTP) binds AU-rich elements in 3' UTR of target mRNAs	Reaction	Tristetraprolin (TTP, ZFP36) binds and destabilizes mRNA	cytosol	0	10330172
+R-HSA-450394	2	p-S60,S186-ZFP36 (Tristetraproline, TTP) binds 14-3-3beta	Reaction	Tristetraprolin (TTP, ZFP36) binds and destabilizes mRNA	cytosol	0	14688255
+R-HSA-8849157	3	TREX complex binds spliced, capped mRNA:CBC:EJC cotranscriptionally	BlackBoxEvent	mRNA 3'-end processing	nucleoplasm	0	11979277
+R-HSA-77068	4	Activation of GT	Reaction	mRNA Capping	nucleoplasm	0	24354960
+R-HSA-77077	4	Capping complex formation	Reaction	mRNA Capping	nucleoplasm	0	19729311
+R-HSA-77085	4	Dissociation of transcript with 5'-GMP from GT	Reaction	mRNA Capping	nucleoplasm	0	9512541
+R-HSA-77094	4	Formation of cap binding complex (CBC)	Reaction	mRNA Capping	nucleoplasm	0	15989964
+R-HSA-77081	3	Formation of the CE:GMP intermediate complex	Reaction	mRNA Capping	nucleoplasm	0	9512541
+R-HSA-77078	3	Hydrolysis of the 5'-end of the nascent transcript by the capping enzyme	Reaction	mRNA Capping	nucleoplasm	0	9512541
+R-HSA-77090	4	Methylation of GMP-cap by RNA Methyltransferase	Reaction	mRNA Capping	nucleoplasm	0	22099306
+R-HSA-77069	4	RNA Polymerase II CTD (phosphorylated) binds to CE	Reaction	mRNA Capping	nucleoplasm	0	24354960
+R-HSA-77095	4	Recognition and binding of the mRNA cap by the cap-binding complex	Reaction	mRNA Capping	nucleoplasm	0	24354960
+R-HSA-77073	5	SPT5 subunit of Pol II binds the RNA triphosphatase (RTP)	Reaction	mRNA Capping	nucleoplasm	0	24354960
+R-HSA-77083	3	Transfer of GMP from the capping enzyme GT site to 5'-end of mRNA	Reaction	mRNA Capping	nucleoplasm	0	9512541
+R-HSA-77612	4	Formation of dsRNA structure by looping	Reaction	mRNA Editing: A to I Conversion	nucleoplasm	0	11406411
+R-HSA-83677	3	C4 deamination of cytidine	Reaction	mRNA Editing: C to U Conversion	nucleoplasm	0	11718896
+R-HSA-9970428	2	CPA complex components dissociate from polyadenylated pre-mRNA (distal 3'UTR PAS)	BlackBoxEvent	mRNA Polyadenylation	nucleoplasm	0	2438129
+R-HSA-9970429	2	CPA complex components dissociate from polyadenylated pre-mRNA (intronic PAS)	BlackBoxEvent	mRNA Polyadenylation	nucleoplasm	0	2438129
+R-HSA-9970431	2	CPA complex components dissociate from polyadenylated pre-mRNA (proximal 3'UTR PAS)	BlackBoxEvent	mRNA Polyadenylation	nucleoplasm	0	2438129
+R-HSA-9970193	1	CPSF3 cleaves pre-mRNA at distal 3'UTR PAS	Reaction	mRNA Polyadenylation	nucleoplasm	0	15037765
+R-HSA-9970294	1	CPSF3 cleaves pre-mRNA at proximal 3'UTR PAS	Reaction	mRNA Polyadenylation	nucleoplasm	0	15037765
+R-HSA-9970141	1	Core CPA complex binds capped pre-mRNA	Reaction	mRNA Polyadenylation	nucleoplasm	0	10669729
+R-HSA-9770557	1	Formation of the CF I complex	Reaction	mRNA Polyadenylation	nucleoplasm	0	20695905
+R-HSA-9770564	1	Formation of the CF II complex	Reaction	mRNA Polyadenylation	nucleoplasm	0	11060040
+R-HSA-9770560	1	Formation of the CPSF complex	Reaction	mRNA Polyadenylation	nucleoplasm	0	14749727
+R-HSA-9770559	1	Formation of the CSTF complex	Reaction	mRNA Polyadenylation	nucleoplasm	0	10669729
+R-HSA-9770123	1	Formation of the core cleavage and polyadenylation complex	Reaction	mRNA Polyadenylation	nucleoplasm	0	19217410
+R-HSA-9968762	1	NUDT21 dimerizes	Reaction	mRNA Polyadenylation	nucleoplasm	0	20695905
+R-HSA-9970189	2	PABPN1-stimulated PAPOL synthesizes polyA tail at distal 3'UTR PAS	BlackBoxEvent	mRNA Polyadenylation	nucleoplasm	0	18288197
+R-HSA-9970320	2	PABPN1-stimulated PAPOL synthesizes polyA tail at intronic PAS	BlackBoxEvent	mRNA Polyadenylation	nucleoplasm	0	18288197
+R-HSA-9970318	2	PABPN1-stimulated PAPOL synthesizes polyA tail at proximal 3'UTR PAS	BlackBoxEvent	mRNA Polyadenylation	nucleoplasm	0	18288197
+R-HSA-9970190	1	PP1 dephosphorylates RNA Pol II	Reaction	mRNA Polyadenylation	nucleoplasm	0	40244850
+R-HSA-9970191	1	RBBP6 activates CPSF complex	BlackBoxEvent	mRNA Polyadenylation	nucleoplasm	0	35177536
+R-HSA-9970179	1	Recruitment of other CPA components to pre-mRNA-bound CPA core	Reaction	mRNA Polyadenylation	nucleoplasm	0	18288197
+R-HSA-9970282	1	U1 snRNP suppresses CPSF3-mediated pre-mRNA cleavage at intronic PAS	Reaction	mRNA Polyadenylation	nucleoplasm	0	15037765
+R-HSA-9971054	1	XRN2 degrades downstream RNA fragment, promoting transcription termination	BlackBoxEvent	mRNA Polyadenylation	nucleoplasm	0	15565158
+R-HSA-9772351	2	Disassembly of the Intron Lariat Spliceosome (new)	Reaction	mRNA Splicing - Major Pathway	nucleoplasm	0	19103666
+R-HSA-9770129	3	Formation of the Spliceosomal A complex	BlackBoxEvent	mRNA Splicing - Major Pathway	nucleoplasm	0	12176931
+R-HSA-9770142	3	Formation of the Spliceosomal B complex	BlackBoxEvent	mRNA Splicing - Major Pathway	nucleoplasm	0	11233976
+R-HSA-9770131	3	Formation of the Spliceosomal B* complex	BlackBoxEvent	mRNA Splicing - Major Pathway	nucleoplasm	0	11991638
+R-HSA-9770145	3	Formation of the Spliceosomal Bact complex	BlackBoxEvent	mRNA Splicing - Major Pathway	nucleoplasm	0	11101529
+R-HSA-9794542	1	Formation of the Spliceosomal C complex containing intron lariat	BlackBoxEvent	mRNA Splicing - Major Pathway	nucleoplasm	0	11991638
+R-HSA-9770141	3	Formation of the Spliceosomal C* complex	BlackBoxEvent	mRNA Splicing - Major Pathway	nucleoplasm	0	11991638
+R-HSA-9770119	3	Formation of the Spliceosomal E complex	BlackBoxEvent	mRNA Splicing - Major Pathway	nucleoplasm	0	10882114
+R-HSA-9770236	3	Formation of the Spliceosomal P complex and exon ligation	BlackBoxEvent	mRNA Splicing - Major Pathway	nucleoplasm	0	11014198
+R-HSA-9770132	5	Formation of the Spliceosomal Pre-B complex	BlackBoxEvent	mRNA Splicing - Major Pathway	nucleoplasm	0	14625303
+R-HSA-9770847	2	Spliceosomal P complex dissociates yielding the intron-containing complex (ILS) and the spliced mRNP (new)	BlackBoxEvent	mRNA Splicing - Major Pathway	nucleoplasm	0	17095540
+R-HSA-75083	4	ATAC spliceosome mediated 3' splice site cleavage, exon ligation	Reaction	mRNA Splicing - Minor Pathway	nucleoplasm	0	19052544
+R-HSA-75082	4	ATAC spliceosome mediated Lariat formation,5' splice site cleavage	Reaction	mRNA Splicing - Minor Pathway	nucleoplasm	0	11607023
+R-HSA-75080	5	Formation of AT-AC A complex	Reaction	mRNA Splicing - Minor Pathway	nucleoplasm	0	11333026
+R-HSA-75081	4	Formation of AT-AC B Complex	Reaction	mRNA Splicing - Minor Pathway	nucleoplasm	0	10207048
+R-HSA-75079	4	Formation of AT-AC C complex	Reaction	mRNA Splicing - Minor Pathway	nucleoplasm	0	2524422
+R-HSA-429961	2	DCPS scavenges the 7-methylguanosine cap of mRNA	Reaction	mRNA decay by 3' to 5' exoribonuclease	cytosol	0	11283721
+R-HSA-430028	2	Exosome Complex hydrolyzes mRNA by 3' to 5' exoribonuclease digestion	Reaction	mRNA decay by 3' to 5' exoribonuclease	cytosol	0	11283721
+R-HSA-5694126	2	NT5C3B hydrolyses 7MGP to 7MG	Reaction	mRNA decay by 3' to 5' exoribonuclease	cytosol	0	23223233
+R-HSA-429845	2	5' to 3' exoribonuclease hydrolyzes decapped mRNA	Reaction	mRNA decay by 5' to 3' exoribonuclease	cytosol	1	11283721
+R-HSA-429860	2	DCP1-DCP2 complex decaps mRNA	Reaction	mRNA decay by 5' to 3' exoribonuclease	cytosol	0	11283721
+R-HSA-429978	3	Lsm1-7 Complex binds deadenylated mRNA	Reaction	mRNA decay by 5' to 3' exoribonuclease	cytosol	0	11283721
+R-HSA-6793122	4	MRM1 methylates guanosine-1145 of 16S rRNA yielding 2'-O-methylguanosine-1145	Reaction	rRNA modification in the mitochondrion	mitochondrial matrix	0	24036117
+R-HSA-6793127	4	MRM2 (FTSJ2) methylates uridine-1369 of 16S rRNA yielding 2'-O-methyluridine	Reaction	rRNA modification in the mitochondrion	mitochondrial matrix	0	24036117
+R-HSA-6793096	4	MRM3 (RNMTL1) methylates guanosine-1370 of 16S rRNA yielding 2'-O-methylguanosine-1370	Reaction	rRNA modification in the mitochondrion	mitochondrial matrix	0	24036117
+R-HSA-6793057	4	NSUN4 methylates cytidine-841 of 12S rRNA yielding 5-methylcytidine-841	Reaction	rRNA modification in the mitochondrion	mitochondrial matrix	0	21531335
+R-HSA-9936243	2	RPUSD4 in the mitochondrial pseudouridylation module transforms uridine-1397 to pseudouridine-1397 in mitochondrial 16S rRNA	Reaction	rRNA modification in the mitochondrion	mitochondrial matrix	0	27667664
+R-HSA-6793066	4	TFB1M dimethylates adenosine-936 and adenosine-937 of 12S rRNA yielding 6-dimethyladenosine-936 and 6-dimethyladenosine-937	Reaction	rRNA modification in the mitochondrion	mitochondrial matrix	0	11809803
+R-HSA-6790907	2	Box C/D snoRNP methylates ribonucleotides in pre-rRNA yielding 2'-O-methylribonucleotides	Reaction	rRNA modification in the nucleus and cytosol	nucleoplasm	1	10606270
+R-HSA-6790905	2	Box H/ACA snoRNP transforms uridine to pseudouridine in pre-rRNA	Reaction	rRNA modification in the nucleus and cytosol	nucleoplasm	0	15199136
+R-HSA-6790994	5	DIMT1 dimethylates adenosine-1850,1851 of 18S rRNA yielding 6-dimethyladenosine-1850,1851	Reaction	rRNA modification in the nucleus and cytosol	nucleoplasm	0	25851604
+R-HSA-6790906	3	EMG1 of the SSU processome methylates pseudouridine-1248 of 18S rRNA yielding N(1)-methylpseudouridine-1248	Reaction	rRNA modification in the nucleus and cytosol	nucleoplasm	1	11935223
+R-HSA-6790987	3	NAT10 acetylates cytidine-1337 and cytidine-1842 of 18S rRNA yielding 4-acetylcytidine-1377 and 4-acetylcytidine-1842	BlackBoxEvent	rRNA modification in the nucleus and cytosol	cytosol/nucleoplasm	0	25411247
+R-HSA-6790944	3	NOP2 (NSUN1) methylates cytidine-4447 of 28S rRNA yielding 5-methylcytidine-4447	Reaction	rRNA modification in the nucleus and cytosol	nucleoplasm	1	26196125
+R-HSA-8868783	4	TSR3 transfers aminocarboxypropyl group from S-adenosylmethionine to N(1)-methylpseudouridine-1248 of 18SE rRNA yielding N(1)-methyl-N(3)-aminocarboxypropylpseudouridine-1248	Reaction	rRNA modification in the nucleus and cytosol	cytosol	0	27084949
+R-HSA-6790982	3	WBSCR22:TRMT112 methylates guanosine-1639 of 18S rRNA yielding 7-methylguanosine-1639	Reaction	rRNA modification in the nucleus and cytosol	nucleoplasm	0	11978965
+R-HSA-6785722	7	Mitochondrial RNase P (mtRNase P) cleaves the 5' ends of pre-tRNAs and ELAC2 (RNase Z) cleaves the 3' ends of pre-tRNAs in the H strand transcript	BlackBoxEvent	rRNA processing in the mitochondrion	mitochondrial matrix	0	18984158
+R-HSA-191790	2	Loading and methylation of Sm proteins onto SMN Complexes	Reaction	snRNP Assembly	cytosol	0	10601333
+R-HSA-191825	3	Nuclear export of snRNA transcripts	Reaction	snRNP Assembly	nuclear envelope	0	11333016
+R-HSA-191784	2	snRNA Cap hypermethylation	Reaction	snRNP Assembly	cytosol	0	12776181
+R-HSA-191830	3	snRNP nuclear import and release	Reaction	snRNP Assembly	nuclear envelope	0	10531003
+R-HSA-191763	2	snRNP:Snurportin complex formation	Reaction	snRNP Assembly	cytosol	0	12095920
+R-HSA-6787403	3	GTPBP3 and MTO1 transform uridine-34 yielding 5-taurinomethyluridine-34 in tRNA	BlackBoxEvent	tRNA modification in the mitochondrion	mitochondrial matrix	1	12456664
+R-HSA-9611197	2	OSGEPL1 threonylcarbamoylates adenosine-37 in tRNA	Reaction	tRNA modification in the mitochondrion	mitochondrial matrix	0	29760464
+R-HSA-6787566	4	PUS1 isoform 1 isomerizes uridine-27, uridine-28 to pseudouridine residues in tRNA(Lys,Ser)	Reaction	tRNA modification in the mitochondrion	mitochondrial matrix	0	10902565
+R-HSA-6787567	5	TRIT1 transfers dimethylallyl group to adenosine-37 of tRNA(Ser)	Reaction	tRNA modification in the mitochondrion	mitochondrial matrix	0	24126054
+R-HSA-6787594	4	TRMT10C:HSD17B10 (TRMT10C:SDR5C1) methylates adenosine-9 in tRNA yielding 1-methyladenosine-9	Reaction	tRNA modification in the mitochondrion	mitochondrial matrix	0	23042678
+R-HSA-6787591	4	TRMT10C:HSD17B10 (TRMT10C:SDR5C1) of mitochondrial RNase P methylates guanosine-9 in tRNA yielding 1-methylguanosine-9	Reaction	tRNA modification in the mitochondrion	mitochondrial matrix	0	23042678
+R-HSA-6787525	4	TRMT61B methylates adenosine-58 in tRNA yielding 1-methyladenosine-58	Reaction	tRNA modification in the mitochondrion	mitochondrial matrix	0	23097428
+R-HSA-6787447	2	TRMU (MTO2, MTU1) transfers a sulfur atom to 5-taurinomethyluridine-34 in tRNA	BlackBoxEvent	tRNA modification in the mitochondrion	mitochondrial matrix	1	15509579
+R-HSA-9611218	2	YRDC synthesizes threonylcarbamoyladenylate	Reaction	tRNA modification in the mitochondrion	mitochondrial matrix	0	29760464
+R-HSA-6782336	3	ADAT1 deaminates adenosine-37 in tRNA(Ala)	Reaction	tRNA modification in the nucleus and cytosol	nucleoplasm	1	10430867
+R-HSA-6782311	4	ADAT2:ADAT3 (hetADAT) deaminates adenosine-34 in tRNAs	Reaction	tRNA modification in the nucleus and cytosol	nucleoplasm	0	25916855
+R-HSA-6786500	3	ALKBH8 methylates 5-carboxymethyluridine-34 in tRNA(Arg) and tRNA(Glu) yielding 5-methoxycarbonylmethyluridine-34	Reaction	tRNA modification in the nucleus and cytosol	cytosol	1	20123966
+R-HSA-6786571	4	CDKAL1:4Fe-4S methylthiolates N6-threonylcarbamoyladenosine-37 in tRNA yielding 2-methylthio-N6-threonylcarbamoyladenosine-37	BlackBoxEvent	tRNA modification in the nucleus and cytosol	cytosol/endoplasmic reticulum membrane	0	20584901
+R-HSA-6782264	3	CTU1:CTU2:URM1 thiolates uridine-34 in tRNAs	Reaction	tRNA modification in the nucleus and cytosol	cytosol	0	19017811
+R-HSA-6782296	3	DUS2:EPRS reduces uridine to dihydrouridine in tRNAs	Reaction	tRNA modification in the nucleus and cytosol	cytosol	1	15994936
+R-HSA-9024159	5	FTSJ1 2'-O-methylates cytidine-32 in tRNA(Phe)	Reaction	tRNA modification in the nucleus and cytosol	cytosol	0	25404562
+R-HSA-9024161	5	FTSJ1 2'-O-methylates guanosine-34 in tRNA(Phe)	Reaction	tRNA modification in the nucleus and cytosol	cytosol	0	25404562
+R-HSA-6784494	4	KEOPS (EKC) complex threonylcarbamoylates A37 of tRNAs	Reaction	tRNA modification in the nucleus and cytosol	nucleoplasm	1	31481669
+R-HSA-6786567	4	KIAA1456 (TRM9L) methylates 5-carboxymethyluridine in tRNA yielding 5-methoxycarbonylmethyluridine	Reaction	tRNA modification in the nucleus and cytosol	cytoplasm	0	23381944
+R-HSA-6782286	4	METTL1:WDR4 methylates guanosine-46 of tRNA(Phe) yielding 7-methylguanosine-46	Reaction	tRNA modification in the nucleus and cytosol	nucleoplasm	1	12403464
+R-HSA-6782388	4	NSUN2 methylates cytidine-34, cytidine-48 of unspliced tRNA(Leu)(CAA)	Reaction	tRNA modification in the nucleus and cytosol	nucleoplasm	1	17071714
+R-HSA-6785438	4	NSUN2 methylates cytidine-40, cytidine-48, cytidine-49, cytidine-50 of tRNA(GLY)(GCC)	Reaction	tRNA modification in the nucleus and cytosol	nucleoplasm	0	22995836
+R-HSA-6785409	4	NSUN2 methylates cytidine-48 and cytidine-49 of tRNA(Asp)(GUC)	Reaction	tRNA modification in the nucleus and cytosol	nucleoplasm	1	22344696
+R-HSA-8932765	3	NSUN6 methylates cytidine-72 in tRNA(Cys) and tRNA(Thr)	Reaction	tRNA modification in the nucleus and cytosol	cytosol	0	26160102
+R-HSA-6782381	5	PUS1 isoform 2 isomerizes uridine residues to pseudouridine residues in the anticodon stems of tRNAs	Reaction	tRNA modification in the nucleus and cytosol	nucleoplasm	1	15108122
+R-HSA-8870289	4	PUS3 isomerizes uridine-39 to pseudouridine-39 in tRNA	Reaction	tRNA modification in the nucleus and cytosol	cytosol	0	11027153
+R-HSA-6786583	4	PUS7 isomerizes uridine to pseudouridine in tRNAs	Reaction	tRNA modification in the nucleus and cytosol	nucleoplasm	1	
+R-HSA-9942295	1	QNG1 hydrolyzes queuosine 5'-monophosphate yielding queuine and ribose 5'-monophosphate	Reaction	tRNA modification in the nucleus and cytosol	cytosol	0	36610787
+R-HSA-6782443	5	QTRT1:QTRTD1 exchanges guanine for queuine at guanosine-34 of tRNA(Asn),tRNA(Asp),tRNA(His),tRNA(Tyr) yielding queuosine-34 tRNA(Asn),tRNA(Asp),tRNA(His),tRNA(Tyr)	Reaction	tRNA modification in the nucleus and cytosol	cytosol/mitochondrial outer membrane	0	19414587
+R-HSA-6782434	5	THG1L transfers GMP to 5' end of tRNA(His)	Reaction	tRNA modification in the nucleus and cytosol	cytosol	0	21059936
+R-HSA-6782419	4	TRDMT1 (DNMT2) methylates cytidine-38 of tRNA(Asp)	Reaction	tRNA modification in the nucleus and cytosol	nucleoplasm	0	16424344
+R-HSA-6784462	5	TRIT1 transfers dimethylallyl group to adenosine-37 of tRNAs	Reaction	tRNA modification in the nucleus and cytosol	cytosol	1	11111046
+R-HSA-6782416	4	TRMT1 (hTRM1) dimethylates guanosine-26 of tRNA(Tyr)	Reaction	tRNA modification in the nucleus and cytosol	nucleoplasm	0	10982862
+R-HSA-6786621	3	TRMT10A methylates guanosine-9 in tRNA	Reaction	tRNA modification in the nucleus and cytosol	nucleoplasm	1	23042678
+R-HSA-6786501	3	TRMT11:TRMT112 methylates guanosine-10 in tRNA	Reaction	tRNA modification in the nucleus and cytosol	cytosol	1	
+R-HSA-6788668	3	TRMT13 2'-O-methylates adenosine-4 in tRNA	Reaction	tRNA modification in the nucleus and cytosol	cytoplasm	1	
+R-HSA-6788684	3	TRMT13 2'-O-methylates cytidine-4 in tRNA	Reaction	tRNA modification in the nucleus and cytosol	cytoplasm	1	
+R-HSA-6788707	3	TRMT44 2'-O-methylates uridine-44 in tRNA(Ser)	Reaction	tRNA modification in the nucleus and cytosol	cytosol	1	
+R-HSA-6783492	3	TRMT6:TRMT61A methylate adenosine yielding 1-methyladenosine at nucleotide 58 of tRNA(Met)	Reaction	tRNA modification in the nucleus and cytosol	nucleoplasm	0	16043508
+R-HSA-6786854	6	Mitochondrial RNase P (mtRNase P) cleaves the 5' ends of pre-tRNAs and ELAC2 (RNase Z) cleaves the 3' ends of pre-tRNAs in the L strand transcript	BlackBoxEvent	tRNA processing in the mitochondrion	mitochondrial matrix	0	18984158
+R-HSA-6786881	2	TRNT1 polymerizes CCA at the 3' end of pre-tRNA	Reaction	tRNA processing in the mitochondrion	mitochondrial matrix	0	11504732
+R-HSA-5696815	4	ELAC2 cleaves the 3' end of pre-tRNA	Reaction	tRNA processing in the nucleus	nucleoplasm	0	12711671
+R-HSA-6785478	3	Processed tRNA binds XPOT and RAN:GTP	Reaction	tRNA processing in the nucleus	nucleoplasm	0	17224653
+R-HSA-5696810	3	RNase P cleaves the 5' end of pre-tRNA	Reaction	tRNA processing in the nucleus	nucleoplasm	0	10444065
+R-HSA-5696807	3	TRNT1 polymerizes CCA at the 3' end of pre-tRNA	Reaction	tRNA processing in the nucleus	nucleoplasm	0	11727826
+R-HSA-5696813	3	TSEN complex cleaves the intron from pre-tRNA	Reaction	tRNA processing in the nucleus	nucleoplasm	0	15109492
+R-HSA-5696816	3	tRNA ligase complex ligates tRNA exons	Reaction	tRNA processing in the nucleus	nucleoplasm	0	21311021
+R-HSA-6783483	4	tRNA:XPOT:RAN:GTP translocates from the nucleus to the cytosol	Reaction	tRNA processing in the nucleus	cytosol/nuclear envelope/nucleoplasm	0	12138183

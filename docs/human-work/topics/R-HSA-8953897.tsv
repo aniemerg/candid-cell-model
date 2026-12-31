@@ -1,0 +1,600 @@
+event_id	version	event	kind	parent	compartments	inferred_count	first_pmid
+R-HSA-1791118	8	Expression of ASNS (Asparagine Synthetase)	BlackBoxEvent	ATF4 activates genes in response to endoplasmic reticulum stress	cytosol/nucleoplasm	1	15385533
+R-HSA-1791173	8	Expression of ATF3	BlackBoxEvent	ATF4 activates genes in response to endoplasmic reticulum stress	nucleoplasm	1	15385533
+R-HSA-1791056	5	Expression of CCL2	BlackBoxEvent	ATF4 activates genes in response to endoplasmic reticulum stress	extracellular region/nucleoplasm	0	16931790
+R-HSA-1791107	6	Expression of DDIT3 (CHOP, GADD153) in response to unfolded protein	BlackBoxEvent	ATF4 activates genes in response to endoplasmic reticulum stress	nucleoplasm	2	10958673
+R-HSA-1791095	5	Expression of HERPUD	BlackBoxEvent	ATF4 activates genes in response to endoplasmic reticulum stress	endoplasmic reticulum membrane/nucleoplasm	0	14742429
+R-HSA-1791180	5	Expression of IGFBP1	BlackBoxEvent	ATF4 activates genes in response to endoplasmic reticulum stress	extracellular region/nucleoplasm	0	16687408
+R-HSA-517731	6	Expression of IL-8	BlackBoxEvent	ATF4 activates genes in response to endoplasmic reticulum stress	extracellular region/nucleoplasm	0	16912112
+R-HSA-1791150	5	Expression of BIP (78 kDa Glucose-regulated protein, GRP78, HSPA5)	BlackBoxEvent	ATF6 (ATF6-alpha) activates chaperone genes	endoplasmic reticulum membrane/nucleoplasm	0	14973138
+R-HSA-1791082	5	Expression of Calreticulin	BlackBoxEvent	ATF6 (ATF6-alpha) activates chaperone genes	endoplasmic reticulum lumen/nucleoplasm	0	9837962
+R-HSA-1791163	5	Expression of HSP90B1 (Endoplasmin)	BlackBoxEvent	ATF6 (ATF6-alpha) activates chaperone genes	endoplasmic reticulum lumen/nucleoplasm	0	2377606
+R-HSA-1791121	6	Expression of XBP1(S)	BlackBoxEvent	ATF6 (ATF6-alpha) activates chaperone genes	nucleoplasm	0	10958673
+R-HSA-381026	3	ATF6 (ATF6-alpha) translocates from the cytosol to the nucleus	BlackBoxEvent	ATF6 (ATF6-alpha) activates chaperones	cytosol/nucleoplasm	0	10564271
+R-HSA-381186	3	ATF6 (ATF6-alpha) translocates from the endoplasmic reticulum to the Golgi	BlackBoxEvent	ATF6 (ATF6-alpha) activates chaperones	Golgi membrane/endoplasmic reticulum membrane	0	11821395
+R-HSA-381158	3	ATF6:HSPA5 (ATF6-alpha:BiP) dissociates and HSPA5 binds unfolded protein	Reaction	ATF6 (ATF6-alpha) activates chaperones	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	11821395
+R-HSA-381135	4	MBTPS1 (S1P) cleaves ATF6 (ATF6-alpha)	Reaction	ATF6 (ATF6-alpha) activates chaperones	Golgi membrane	0	10564271
+R-HSA-420818	4	MBTPS2 (S2P) cleaves ATF6 (ATF6-alpha)	Reaction	ATF6 (ATF6-alpha) activates chaperones	Golgi membrane/cytosol	0	10564271
+R-HSA-8874137	2	ATF6B (ATF6-beta) translocates from the cytosol to the nucleus	BlackBoxEvent	ATF6B (ATF6-beta) activates chaperones	cytosol/nucleoplasm	0	11158310
+R-HSA-8874138	2	ATF6B (ATF6-beta) translocates from the endoplasmic reticulum to the Golgi	BlackBoxEvent	ATF6B (ATF6-beta) activates chaperones	Golgi membrane/endoplasmic reticulum membrane	1	11256944
+R-HSA-8874162	2	ATF6B:HSPA5 (ATF6-beta:BiP) dissociates and HSPA5 binds unfolded protein	Reaction	ATF6B (ATF6-beta) activates chaperones	endoplasmic reticulum lumen/endoplasmic reticulum membrane	1	
+R-HSA-8874145	2	MBTPS1 (S1P) cleaves ATF6B (ATF6-beta)	Reaction	ATF6B (ATF6-beta) activates chaperones	Golgi membrane	0	11256944
+R-HSA-8874122	2	MBTPS2 (S2P) cleaves ATF6B (ATF6-beta)	Reaction	ATF6B (ATF6-beta) activates chaperones	Golgi membrane/cytosol	0	11256944
+R-HSA-9640254	2	BMT2 (SAMTOR) binds S-adenosylmethionine and dissociates from KICSTOR:GATOR1	BlackBoxEvent	Amino acids regulate mTORC1	lysosomal membrane	0	28199306
+R-HSA-9657619	2	CASTOR1 homodimer binds L-arginine and dissociates from GATOR2	BlackBoxEvent	Amino acids regulate mTORC1	lysosomal membrane	0	26972053
+R-HSA-9640237	2	CASTOR1 in CASTOR1:CASTOR2 binds L-arginine and dissociates from GATOR2	BlackBoxEvent	Amino acids regulate mTORC1	lysosomal membrane	0	26972053
+R-HSA-9640167	2	RRAGA,B exchanges GDP for GTP	Reaction	Amino acids regulate mTORC1	lysosomal membrane	0	22575674
+R-HSA-9640195	2	RRAGA,B hydrolyzes GTP	Reaction	Amino acids regulate mTORC1	lysosomal membrane	0	23723238
+R-HSA-9639286	2	RRAGC,D exchanges GTP for GDP	Reaction	Amino acids regulate mTORC1	lysosomal membrane	0	30181260
+R-HSA-9645598	2	RRAGC,D hydrolyzes GTP	Reaction	Amino acids regulate mTORC1	lysosomal membrane	0	24081491
+R-HSA-9639287	2	SESN1,2 binds L-leucine and dissociates from GATOR2	BlackBoxEvent	Amino acids regulate mTORC1	lysosomal membrane	0	25259925
+R-HSA-9646468	2	mTORC1 binds RHEB:GTP	Reaction	Amino acids regulate mTORC1	lysosomal membrane	0	15854902
+R-HSA-9645608	2	v-ATPase:Ragulator:RRAGA,B:GTP:RRAGC,D:GDP binds mTORC1	Reaction	Amino acids regulate mTORC1	lysosomal membrane	0	18497260
+R-HSA-9640168	2	v-ATPase:Ragulator:RRAGA,B:GTP:RRAGC,D:GDP:SLC38A9:Arginine dissociates yielding v-ATPase:Ragulator:RRAGA,B:GTP:RRAGC,D:GDP and SLC38A9:Arginine	Reaction	Amino acids regulate mTORC1	lysosomal membrane	0	30181260
+R-HSA-9640175	2	v-ATPase:Ragulator:RagA,B:GDP:RagC,D:GDP binds SLC38A9:Arginine	Reaction	Amino acids regulate mTORC1	lysosomal membrane	0	25561175
+R-HSA-5082369	2	Acetylated HSF1 dissociates from DNA	Reaction	Attenuation phase	nucleoplasm	0	19229036
+R-HSA-3371582	2	HSBP1 binds HSF1 trimer	Reaction	Attenuation phase	nucleoplasm	0	9649501
+R-HSA-3371554	2	HSF1 acetylation at Lys80	Reaction	Attenuation phase	nucleoplasm	0	19229036
+R-HSA-5082384	2	HSP70:DNAJB1 binds HSF1	Reaction	Attenuation phase	nucleoplasm	0	1607379
+R-HSA-5324617	2	HSP90:FKBP4:PTGES3 binds HSF1 trimer	Reaction	Attenuation phase	nucleoplasm	0	11583998
+R-HSA-8874197	2	CREB3 translocates from the cytosol to the nucleus	BlackBoxEvent	CREB3 factors activate genes	cytosol/nucleoplasm	1	12138176
+R-HSA-8874200	2	CREB3 translocates from the endoplasmic reticulum membrane to the Golgi membrane	BlackBoxEvent	CREB3 factors activate genes	Golgi membrane/endoplasmic reticulum membrane	1	16236796
+R-HSA-8874193	2	CREB3L1 translocates from the cytosol to the nucleus	BlackBoxEvent	CREB3 factors activate genes	cytosol/nucleoplasm	1	21767813
+R-HSA-8874184	2	CREB3L1 translocates from the endoplasmic reticulum membrane to the Golgi membrane	BlackBoxEvent	CREB3 factors activate genes	Golgi membrane/endoplasmic reticulum membrane	1	22705851
+R-HSA-8874191	2	CREB3L2 translocates from the cytosol to the nucleus	BlackBoxEvent	CREB3 factors activate genes	cytosol/nucleoplasm	1	
+R-HSA-8874198	2	CREB3L2 translocates from the endoplasmic reticulum membrane to the Golgi membrane	BlackBoxEvent	CREB3 factors activate genes	Golgi membrane/endoplasmic reticulum membrane	1	17117415
+R-HSA-8874202	2	CREB3L3 translocates from the cytosol to the nucleus	BlackBoxEvent	CREB3 factors activate genes	cytosol/nucleoplasm	0	11353085
+R-HSA-8874208	2	CREB3L3 translocates from the endoplasmic reticulum membrane to the Golgi membrane	BlackBoxEvent	CREB3 factors activate genes	Golgi membrane/endoplasmic reticulum membrane	0	16236796
+R-HSA-8874218	2	CREB3L4 translocates from the cytosol to the nucleus	BlackBoxEvent	CREB3 factors activate genes	cytosol/nucleoplasm	1	11830526
+R-HSA-8874209	2	CREB3L4 translocates from the endoplasmic reticulum membrane to the Golgi membrane	BlackBoxEvent	CREB3 factors activate genes	Golgi membrane/endoplasmic reticulum membrane	1	16236796
+R-HSA-8874849	2	CREBRF binds CREB3	Reaction	CREB3 factors activate genes	nucleoplasm	0	18391022
+R-HSA-8874204	3	MBTPS1 (S1P) cleaves CREB3	Reaction	CREB3 factors activate genes	Golgi membrane	0	12138176
+R-HSA-8874212	3	MBTPS1 (S1P) cleaves CREB3L1	Reaction	CREB3 factors activate genes	Golgi membrane	1	21767813
+R-HSA-8874205	3	MBTPS1 (S1P) cleaves CREB3L2	Reaction	CREB3 factors activate genes	Golgi membrane	1	25955804
+R-HSA-8874206	3	MBTPS1 (S1P) cleaves CREB3L3	Reaction	CREB3 factors activate genes	Golgi membrane	0	16469704
+R-HSA-8874186	3	MBTPS1 (S1P) cleaves CREB3L4	Reaction	CREB3 factors activate genes	Golgi membrane	1	16236796
+R-HSA-8874192	3	MBTPS2 (S2P) cleaves CREB3	Reaction	CREB3 factors activate genes	Golgi membrane/cytosol	1	12138176
+R-HSA-8874194	3	MBTPS2 (S2P) cleaves CREB3L1	Reaction	CREB3 factors activate genes	Golgi membrane/cytosol	1	21767813
+R-HSA-8874187	3	MBTPS2 (S2P) cleaves CREB3L2	Reaction	CREB3 factors activate genes	Golgi membrane/cytosol	1	
+R-HSA-8874201	3	MBTPS2 (S2P) cleaves CREB3L3	Reaction	CREB3 factors activate genes	Golgi membrane/cytosol	0	16469704
+R-HSA-8874195	3	MBTPS2 (S2P) cleaves CREB3L4	Reaction	CREB3 factors activate genes	Golgi membrane/cytosol	1	16236796
+R-HSA-1234164	4	Cytosolic HIF1AN (FIH1) hydroxylates asparagine residues of Hypoxia-inducible Factor Alpha (HIF1A,HIF2A)	Reaction	Cellular response to hypoxia	cytosol	0	11823643
+R-HSA-9840429	1	DELE1(143-515) binds EIF2AK1 (HRI)	Reaction	Cellular response to mitochondrial stress	cytosol	0	32132706
+R-HSA-9840401	1	DELE1(143-515) is released into the cytosol	BlackBoxEvent	Cellular response to mitochondrial stress	cytosol/mitochondrial inner membrane	0	32132706
+R-HSA-9840415	1	DELE1(143-515):EIF2AK1 enhances phosphorylation of EIF2S1 (EIF2alpha)	BlackBoxEvent	Cellular response to mitochondrial stress	cytosol	0	32132706
+R-HSA-9840408	1	OMA1 cleaves DELE1	Reaction	Cellular response to mitochondrial stress	mitochondrial inner membrane	0	32132706
+R-HSA-9840564	1	OMA1 hydrolyzes YME1L1	BlackBoxEvent	Cellular response to mitochondrial stress	mitochondrial inner membrane/mitochondrial intermembrane space	0	25433032
+R-HSA-9840532	1	OMA1 self-cleaves	Reaction	Cellular response to mitochondrial stress	mitochondrial inner membrane	1	
+R-HSA-9661405	4	ABCC1 transports BIL from cytosol to extracellular region (blood)	Reaction	Cytoprotection by HMOX1	cytosol/extracellular region	0	11023036
+R-HSA-9661432	5	BIL binds ALB	Reaction	Cytoprotection by HMOX1	extracellular region	0	11397817
+R-HSA-9709885	2	BIL scavenges NO	Reaction	Cytoprotection by HMOX1	cytosol	0	12753916
+R-HSA-9709879	2	BIL scavenges O2.-	BlackBoxEvent	Cytoprotection by HMOX1	cytosol	0	31353321
+R-HSA-9709878	2	BIL translocates to the nucleus	BlackBoxEvent	Cytoprotection by HMOX1	cytosol/nucleoplasm	0	27232847
+R-HSA-9709883	2	BIL:ALB scavenges O2.-	BlackBoxEvent	Cytoprotection by HMOX1	extracellular region	0	19690164
+R-HSA-189384	6	BLVRA:Zn2+, BLVRB reduce BV to BIL	Reaction	Cytoprotection by HMOX1	cytosol	0	10620517
+R-HSA-9709406	2	CO binds to Cytochrome c oxidase	Reaction	Cytoprotection by HMOX1	mitochondrial inner membrane	0	12969439
+R-HSA-9709317	3	CO binds to free ferrohemoglobin	Reaction	Cytoprotection by HMOX1	extracellular region	0	22427940
+R-HSA-9709396	2	CO translocates from cytosol to extracellular region	BlackBoxEvent	Cytoprotection by HMOX1	cytosol/extracellular region	0	22427940
+R-HSA-9709366	2	CO translocates from cytosol to mitochondrial inner membrane	BlackBoxEvent	Cytoprotection by HMOX1	cytosol/mitochondrial inner membrane	0	12969439
+R-HSA-163214	8	Electron transfer from reduced cytochrome c to molecular oxygen	Reaction	Cytoprotection by HMOX1	mitochondrial inner membrane/mitochondrial intermembrane space/mitochondrial matrix	0	11340051
+R-HSA-400143	4	Fatty acid ligands activate PPARA	BlackBoxEvent	Cytoprotection by HMOX1	nucleoplasm	0	10529898
+R-HSA-9707504	3	H2O2 oxidises ferrohemoglobin to MetHb	Reaction	Cytoprotection by HMOX1	extracellular region	0	19968714
+R-HSA-9709360	2	H2O2 reduces MetHb	Reaction	Cytoprotection by HMOX1	extracellular region	0	22427940
+R-HSA-189398	5	HMOX1 dimer, HMOX2 cleave heme	Reaction	Cytoprotection by HMOX1	cytosol/endoplasmic reticulum membrane	0	
+R-HSA-9709918	2	PTK6 phosphorylates STAT3	Reaction	Cytoprotection by HMOX1	cytosol	1	16568091
+R-HSA-1250272	5	TXNIP binds NLRP3	Reaction	Cytoprotection by HMOX1	cytosol	1	20023662
+R-HSA-5693609	5	ATM phosphorylates TP53 at S15	Reaction	DNA Damage/Telomere Stress Induced Senescence	nucleoplasm	0	9733514
+R-HSA-3785704	3	DSB inducing agents induce double strand DNA breaks	BlackBoxEvent	DNA Damage/Telomere Stress Induced Senescence	nucleoplasm	0	23175119
+R-HSA-4647593	3	EP400 binds CDKN1A promoter	Reaction	DNA Damage/Telomere Stress Induced Senescence	nucleoplasm	0	15655109
+R-HSA-5682044	2	KAT5 acetylates ATM at DNA DSBs	Reaction	DNA Damage/Telomere Stress Induced Senescence	nucleoplasm	0	16141325
+R-HSA-6792712	3	KAT5 acetylates ATM at shortened telomeres	Reaction	DNA Damage/Telomere Stress Induced Senescence	nucleoplasm	0	12393752
+R-HSA-5693540	2	MRN activates ATM	Reaction	DNA Damage/Telomere Stress Induced Senescence	nucleoplasm	0	11454856
+R-HSA-5682026	5	MRN bound to shortened telomeres activates ATM	Reaction	DNA Damage/Telomere Stress Induced Senescence	nucleoplasm	0	15790808
+R-HSA-3785768	3	MRN complex binds DNA double strand breaks	Reaction	DNA Damage/Telomere Stress Induced Senescence	nucleoplasm	0	15369670
+R-HSA-5682020	2	MRN complex binds shortened telomeres	Reaction	DNA Damage/Telomere Stress Induced Senescence	nucleoplasm	0	17694070
+R-HSA-5693612	2	MRN complex bound to DNA ends recruits ATM	Reaction	DNA Damage/Telomere Stress Induced Senescence	nucleoplasm	0	15790808
+R-HSA-5682018	3	MRN complex bound to shortened telomeres recruits ATM	Reaction	DNA Damage/Telomere Stress Induced Senescence	nucleoplasm	0	10037601
+R-HSA-3786258	5	TP53 binds the CDKN1A promoter	Reaction	DNA Damage/Telomere Stress Induced Senescence	nucleoplasm	0	10037601
+R-HSA-3785711	3	Telomere shortening during replicative exhaustion	BlackBoxEvent	DNA Damage/Telomere Stress Induced Senescence	nucleoplasm	0	10669743
+R-HSA-4647613	4	Transcriptional activation of CDKN1A by TP53 is inhibited by EP400	BlackBoxEvent	DNA Damage/Telomere Stress Induced Senescence	nucleoplasm	0	15655109
+R-HSA-76031	3	2 H2O2 => O2 + 2 H2O	Reaction	Detoxification of Reactive Oxygen Species	peroxisomal matrix	0	10656833
+R-HSA-8951723	2	2xSOD1:CCS:Zn2+:2xCu1+ dimer dissociates	Reaction	Detoxification of Reactive Oxygen Species	cytosol	0	11018045
+R-HSA-3697838	2	ATP7A transfers Cu from ATOX1 to SOD3	BlackBoxEvent	Detoxification of Reactive Oxygen Species	Golgi lumen/cytosol/trans-Golgi network membrane	1	
+R-HSA-3780979	2	CCS transfers Cu to SOD1 (mitochondrial)	Reaction	Detoxification of Reactive Oxygen Species	mitochondrial intermembrane space	2	
+R-HSA-3299753	3	CCS transfers Cu to SOD1 and oxidizes cysteine residues in SOD1	Reaction	Detoxification of Reactive Oxygen Species	cytosol	0	11018045
+R-HSA-3323013	3	GPX1 catalyzes 2 glutathione, reduced + H2O2 => glutathione, oxidized + 2 H2O	Reaction	Detoxification of Reactive Oxygen Species	mitochondrial matrix	0	10833429
+R-HSA-71676	4	GPX1 catalyzes reaction of reduced glutathione and H2O2 to form oxidized glutathione and H2O	Reaction	Detoxification of Reactive Oxygen Species	cytosol	0	20070187
+R-HSA-3341277	3	GPX2 catalyzes 2 glutathione, reduced + H2O2 => glutathione, oxidized + 2 H2O	Reaction	Detoxification of Reactive Oxygen Species	cytosol	0	8428933
+R-HSA-3341397	3	GPX3 catalyzes 2 glutathione, reduced + H2O2 => glutathione, oxidized + 2 H2O	Reaction	Detoxification of Reactive Oxygen Species	extracellular region	0	18936159
+R-HSA-6799695	2	GPX5,6 reduce H2O2 to H2O	Reaction	Detoxification of Reactive Oxygen Species	extracellular region	0	9639555
+R-HSA-3341296	3	GPX7,8 catalyze peroxidation of P4HB (PDI)	Reaction	Detoxification of Reactive Oxygen Species	endoplasmic reticulum lumen	0	21215271
+R-HSA-3323079	2	GSR catalyzes glutathione (oxidized) + NADPH + H+ => 2 glutathione (reduced) + NADP+	Reaction	Detoxification of Reactive Oxygen Species	mitochondrial matrix	0	18638483
+R-HSA-3779381	3	H2O2 diffuses from the mitochondrial matrix to the cytosol	Reaction	Detoxification of Reactive Oxygen Species	cytosol/mitochondrial inner membrane/mitochondrial matrix	1	21967640
+R-HSA-1222376	2	NOX2 generates superoxide from oxygen	Reaction	Detoxification of Reactive Oxygen Species	cytosol/phagocytic vesicle membrane	0	10029572
+R-HSA-6807557	2	NOX4, NOX5 reduce O2 to O2.-	Reaction	Detoxification of Reactive Oxygen Species	cytosol/endoplasmic reticulum membrane	0	15927447
+R-HSA-5696197	2	NUDT2 hydrolyses GP4G to GTP, GMP	Reaction	Detoxification of Reactive Oxygen Species	mitochondrial matrix	0	15596429
+R-HSA-3341343	4	PRDX1,2,5 catalyze TXN reduced + H2O2 => TXN oxidized + 2H2O	Reaction	Detoxification of Reactive Oxygen Species	cytosol	0	10514471
+R-HSA-3322995	3	PRDX3,5 catalyze TXN2 reduced + H2O2 => TXN2 oxidized + 2H2O	Reaction	Detoxification of Reactive Oxygen Species	mitochondrial matrix	0	10514471
+R-HSA-3697882	3	PRDX5 reduces peroxynitrite to nitrite using TXN	Reaction	Detoxification of Reactive Oxygen Species	cytosol	0	15280035
+R-HSA-3697894	3	PRDX5 reduces peroxynitrite to nitrite using TXN2	Reaction	Detoxification of Reactive Oxygen Species	mitochondrial matrix	0	12446202
+R-HSA-3343700	3	PRDX6:GSTP1 catalyzes 2 glutathione, reduced + H2O2 => glutathione, oxidized + 2 H2O	Reaction	Detoxification of Reactive Oxygen Species	cytosol	0	16401067
+R-HSA-73646	6	Regeneration of active (reduced) Thioredoxin	Reaction	Detoxification of Reactive Oxygen Species	cytosol	0	16750198
+R-HSA-3299691	2	SOD1 catalyzes 2H+ + 2O2.- => O2 + H2O2 (cytosol)	Reaction	Detoxification of Reactive Oxygen Species	cytosol	0	20690882
+R-HSA-3777112	3	SOD1 catalyzes 2H+ + O2.- => O2 + H2O2 (mitochondrial intermembrane space)	Reaction	Detoxification of Reactive Oxygen Species	mitochondrial intermembrane space	0	11507097
+R-HSA-3780958	3	SOD1:Zn2+ apoenzyme binds CCS:Cu1+ (mitochondrial)	Reaction	Detoxification of Reactive Oxygen Species	mitochondrial intermembrane space	2	20367259
+R-HSA-3697860	4	SOD1:Zn2+ apoenzyme binds CCS:Zn2+:2xCu1+	Reaction	Detoxification of Reactive Oxygen Species	cytosol	0	11018045
+R-HSA-3299680	2	SOD2 catalyzes 2H+ + 2O2.- => O2 + H2O2 (mitochondrial matrix)	Reaction	Detoxification of Reactive Oxygen Species	mitochondrial matrix	0	11912930
+R-HSA-3299682	2	SOD3 catalyzes 2H+ + 2O2.- => O2 + H2O2 (extracellular)	Reaction	Detoxification of Reactive Oxygen Species	extracellular region	0	6961438
+R-HSA-4837364	3	Secretion of SOD3	BlackBoxEvent	Detoxification of Reactive Oxygen Species	Golgi lumen/extracellular region	0	15044467
+R-HSA-3697855	2	Superoxide and nitric oxide react to form peroxynitrite in mitochondria	Reaction	Detoxification of Reactive Oxygen Species	mitochondrial matrix	0	12446202
+R-HSA-1222407	3	Superoxide and nitric oxide react to peroxynitrite	Reaction	Detoxification of Reactive Oxygen Species	cytosol	0	20194496
+R-HSA-3341294	2	Superoxide reduces cytochrome c	Reaction	Detoxification of Reactive Oxygen Species	mitochondrial inner membrane/mitochondrial intermembrane space	0	10982
+R-HSA-3323050	3	TXNRD2 catalyzes the reduction of TXN2 by NADPH	Reaction	Detoxification of Reactive Oxygen Species	mitochondrial matrix	0	17707404
+R-HSA-71682	5	glutathione (oxidized) + NADPH + H+ => 2 glutathione (reduced) + NADP+	Reaction	Detoxification of Reactive Oxygen Species	cytosol	0	14086726
+R-HSA-3878123	2	Initiation of SAHF formation	Reaction	Formation of Senescence-Associated Heterochromatin Foci (SAHF)	nucleoplasm	0	15621527
+R-HSA-4647594	4	SAHF formation	Reaction	Formation of Senescence-Associated Heterochromatin Foci (SAHF)	nucleoplasm	0	15621527
+R-HSA-9762093	3	BTRC binds p-S344, 347 NFE2L2	Reaction	GSK3B and BTRC:CUL1-mediated-degradation of NFE2L2	nucleoplasm	0	16551619
+R-HSA-9762094	2	GSK3B phosphorylates p-NFE2L2	Reaction	GSK3B and BTRC:CUL1-mediated-degradation of NFE2L2	nucleoplasm	0	16551619
+R-HSA-9762091	2	NFE2L2 is ubiquitinated by BTRC:SKP1:CUL1:RBX1	Reaction	GSK3B and BTRC:CUL1-mediated-degradation of NFE2L2	nucleoplasm	0	16551619
+R-HSA-9762096	2	Ub,pS335,S338,T NFE2L2 is degraded	BlackBoxEvent	GSK3B and BTRC:CUL1-mediated-degradation of NFE2L2	nucleoplasm	0	21245377
+R-HSA-5082409	2	Dissociation of HSF1:HSP90 complex in the nucleus	Reaction	HSF1 activation	nucleoplasm	0	9727490
+R-HSA-3371586	2	Dissociation of cytosolic HSF1:HSP90 complex	Reaction	HSF1 activation	cytosol	0	9727490
+R-HSA-5324632	3	Dissociation of cytosolic HSF1:HSP90:HDAC6:PTGES3 upon sensing protein aggregates	Reaction	HSF1 activation	cytosol	0	17785525
+R-HSA-4793819	4	HSF1 trimer binds HSE on the target gene	Reaction	HSF1 activation	nucleoplasm	0	8065924
+R-HSA-3371527	3	HSF1 trimer translocates to the nucleus	BlackBoxEvent	HSF1 activation	cytosol/nuclear envelope/nucleoplasm	0	15702990
+R-HSA-5082391	2	Trimerization of HSF1 in the nucleus	Reaction	HSF1 activation	nucleoplasm	0	8455624
+R-HSA-3371591	4	Trimerization of cytosolic HSF1	Reaction	HSF1 activation	cytosol	0	8455624
+R-HSA-5082356	3	HSF1-mediated gene expression	BlackBoxEvent	HSF1-dependent transactivation	nucleoplasm	0	15270074
+R-HSA-5082387	2	Phosphorylation of HSF1 at Ser230 induces transactivation	Reaction	HSF1-dependent transactivation	nucleoplasm	0	11447121
+R-HSA-5082405	3	Phosphorylation of HSF1 at Ser326 induces transactivation	Reaction	HSF1-dependent transactivation	nucleoplasm	0	15760475
+R-HSA-5618107	2	ATP binding to HSP90 triggers conformation change	Reaction	HSP90 chaperone cycle for steroid hormone receptors (SHR) in the presence of ligand	cytosol	0	22318716
+R-HSA-3371422	3	ATP hydrolysis by HSP70	Reaction	HSP90 chaperone cycle for steroid hormone receptors (SHR) in the presence of ligand	cytosol	0	20072699
+R-HSA-5618093	5	ATP hydrolysis by HSP90	BlackBoxEvent	HSP90 chaperone cycle for steroid hormone receptors (SHR) in the presence of ligand	nucleoplasm	0	22318716
+R-HSA-9705925	2	Androgens binds AR (in the HSP90 chaperone complex)	Reaction	HSP90 chaperone cycle for steroid hormone receptors (SHR) in the presence of ligand	cytosol	0	20006655
+R-HSA-5618085	2	FKBP4 binds HSP90:ATP:STIP1:HSP70:nascent protein	Reaction	HSP90 chaperone cycle for steroid hormone receptors (SHR) in the presence of ligand	cytosol	0	15159550
+R-HSA-5618073	3	FKBP4 replaces FKBP5 within HSP90:ATP:FKBP5:unfolded protein	Reaction	HSP90 chaperone cycle for steroid hormone receptors (SHR) in the presence of ligand	cytosol	0	11751894
+R-HSA-5618105	2	FKBP5 binds HSP90:ATP:STIP1:HSP70:nascent protein	Reaction	HSP90 chaperone cycle for steroid hormone receptors (SHR) in the presence of ligand	cytosol	0	24694367
+R-HSA-3371590	2	HSP70 binds to HSP40:nascent protein	Reaction	HSP90 chaperone cycle for steroid hormone receptors (SHR) in the presence of ligand	cytosol	0	18215318
+R-HSA-5618080	5	HSP90:ATP:p23:FKBP52:SHR:SH translocates to the nucleus	BlackBoxEvent	HSP90 chaperone cycle for steroid hormone receptors (SHR) in the presence of ligand	cytosol/nuclear envelope/nucleoplasm	0	15591061
+R-HSA-5618099	3	NR3C2 ligands bind NR3C2 (in the HSP90 chaperone complex)	Reaction	HSP90 chaperone cycle for steroid hormone receptors (SHR) in the presence of ligand	cytosol	0	20006655
+R-HSA-9725885	2	P4 bind PGR (in the HSP90 chaperone complex)	Reaction	HSP90 chaperone cycle for steroid hormone receptors (SHR) in the presence of ligand	cytosol	0	20006655
+R-HSA-3371503	2	STIP1(HOP) binds HSP90 and HSP70:HSP40:nascent protein	Reaction	HSP90 chaperone cycle for steroid hormone receptors (SHR) in the presence of ligand	cytosol	0	21700222
+R-HSA-5618110	2	p23 (PTGES3) binds HSP90:ATP:FKBP4:nascent protein	Reaction	HSP90 chaperone cycle for steroid hormone receptors (SHR) in the presence of ligand	cytosol	0	16403413
+R-HSA-5618098	2	p23 (PTGES3) binds HSP90:ATP:FKBP5:nascent protein	Reaction	HSP90 chaperone cycle for steroid hormone receptors (SHR) in the presence of ligand	cytosol	0	16403413
+R-HSA-9707690	3	BACH1 binds MAFK	Reaction	Heme signaling	nucleoplasm	0	8887638
+R-HSA-400342	8	Expression of BMAL1 (ARNTL)	BlackBoxEvent	Heme signaling	cytosol/nucleoplasm	1	9079689
+R-HSA-1368119	8	Expression of CLOCK	BlackBoxEvent	Heme signaling	cytosol/nucleoplasm	1	10198158
+R-HSA-549475	9	Expression of NR1D1 (REV-ERBA)	BlackBoxEvent	Heme signaling	nucleoplasm	1	2539258
+R-HSA-1368140	8	Expression of PPARGC1A (PGC-1alpha)	BlackBoxEvent	Heme signaling	nucleoplasm	1	10643692
+R-HSA-9707516	2	FeHM dissociates from MetHb	Reaction	Heme signaling	extracellular region	0	8415693
+R-HSA-9707586	2	FeHM oxidises LDL,HDL	Reaction	Heme signaling	extracellular region	0	10381560
+R-HSA-9707645	3	HMOX1 gene produces HMOX1 dimer	BlackBoxEvent	Heme signaling	endoplasmic reticulum membrane/nucleoplasm	0	12356737
+R-HSA-9707594	2	Hemes bind LY96	Reaction	Heme signaling	extracellular region	0	32695117
+R-HSA-9707523	2	Hemes bind to BACH1:MAFK	Reaction	Heme signaling	nucleoplasm	0	11387216
+R-HSA-9707505	2	Hemes bind to CLEC1B dimer	Reaction	Heme signaling	extracellular region/plasma membrane	0	32354867
+R-HSA-9707659	2	Hemes:LY96 activates TLR4	Reaction	Heme signaling	extracellular region/plasma membrane	0	32695117
+R-HSA-1368069	6	NR1D1 (REV-ERBA) binds heme, the BMAL1 (ARNTL) gene, and recruits corepressors	Reaction	Heme signaling	nucleoplasm	0	15761026
+R-HSA-5663271	4	NR1D1 (REV-ERBA) binds heme, the CLOCK gene, and recruits corepressors	Reaction	Heme signaling	nucleoplasm	0	21479263
+R-HSA-5663245	4	NR1D1 (REV-ERBA) binds heme, the NPAS2 gene, and recruits corepressors	Reaction	Heme signaling	nucleoplasm	0	20817722
+R-HSA-5663265	4	NR1D1 (REV-ERBA) binds heme, the NR1D1 gene, and recruits corepressors	Reaction	Heme signaling	nucleoplasm	0	8622974
+R-HSA-5663258	4	NR1D1 (REV-ERBA) binds heme, the PPARGC1A gene, and recruits corepressors	Reaction	Heme signaling	nucleoplasm	0	19710360
+R-HSA-9707683	2	PGRMC2 binds Hemes	Reaction	Heme signaling	cytosol/nuclear envelope	0	28111073
+R-HSA-9707856	2	PGRMC2:Hemes dissociates	BlackBoxEvent	Heme signaling	nucleoplasm	0	31748741
+R-HSA-9707606	2	PGRMC2:Hemes translocate to the nucleus	BlackBoxEvent	Heme signaling	nuclear envelope/nucleoplasm	0	27754849
+R-HSA-1368065	11	RORA and PPARA positively regulate and NR1D1 negatively regulates expression of NPAS2	BlackBoxEvent	Heme signaling	cytosol/nucleoplasm	1	24196956
+R-HSA-917870	4	SLC46A1 transports hemes from extracellular region to cytosol	Reaction	Heme signaling	plasma membrane	0	16143108
+R-HSA-9708430	2	XPO1 (CRM1) binds to BACH1:Hemes	Reaction	Heme signaling	nucleoplasm	0	15175654
+R-HSA-9708423	2	XPO1:BACH1:Hemes are transported out of the nucleus	BlackBoxEvent	Heme signaling	cytosol/nucleoplasm	0	15175654
+R-HSA-9861332	1	ADM (Adrenomedullin) binds CALCRL:RAMP2	Reaction	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	extracellular region/plasma membrane	0	10347248
+R-HSA-9861300	1	ADM:CALCRL:RAMP2 binds G(s):GDP:Gbeta:Ggamma heterotrimer	Reaction	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	plasma membrane	0	27566546
+R-HSA-9861324	1	ADM:CALCRL:RAMP2:G-alpha(s):GDP:G-beta:G-gamma exchanges GDP for GTP	Reaction	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	cytosol/plasma membrane	0	10649434
+R-HSA-9861293	1	ADM:CALCRL:RAMP2:G-alpha(s):GTP:G-beta:G-gamma dissociates	Reaction	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	plasma membrane	0	31160049
+R-HSA-9860833	1	AKT1 binds phosphoinositol-3,4,5-trisphosphate (PIP3)	Reaction	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	cytosol/plasma membrane	1	12176338
+R-HSA-164377	5	Activated Adenylate cyclase catalyses cAMP synthesis	Reaction	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	cytosol/plasma membrane	0	3104109
+R-HSA-9861511	1	Ca2+ activates Calpain2 (m-Calpain)	Reaction	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	cytosol/plasma membrane	0	10639123
+R-HSA-74448	9	Calcium binds calmodulin	Reaction	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	cytosol	1	
+R-HSA-9855106	1	Calpain2 (m-Calpain) cleaves TLN1 (Talin-1)	Reaction	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	cytosol/plasma membrane	1	17596297
+R-HSA-9861485	1	Calpain2 (m-Calpain, CAPN2:CAPNS:Ca2+) cleaves VCL (Vinculin)	Reaction	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	cytosol/plasma membrane	0	17596297
+R-HSA-163617	7	G alpha (s) activates adenylate cyclase	Reaction	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	plasma membrane	0	12058044
+R-HSA-9858803	1	MMP14 translocates from the Golgi membrane to the plasma membrane	BlackBoxEvent	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	Golgi membrane/plasma membrane	1	
+R-HSA-9860787	1	P2RY2 binds ATP	Reaction	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	extracellular region/plasma membrane	0	7876172
+R-HSA-9860785	1	PDPK1 (PDK1) phosphorylates PKN2 on threonine-816	Reaction	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	cytosol	0	10764742
+R-HSA-9860477	1	PI3K binds p-Y801,Y1054,Y1175-KDR in p-Y713-PECAM1:CDH5:p-Y801,Y1054,Y1175-KDR:p-Y1063,Y1230-FLT4:CTNNB1	Reaction	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	cytosol/plasma membrane	1	25800053
+R-HSA-9855089	2	PIEZO1 trimer passively transports cations across the plasma membrane according to their electrochemical gradients	Reaction	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	cytosol/extracellular region/plasma membrane	1	23479567
+R-HSA-9861318	1	PKA phosphorylates NOS3 (eNOS) on serine-633	Reaction	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	cytosol/plasma membrane	0	31205027
+R-HSA-9855161	1	Pannexin-1 (PANX1) channel transports ATP from the cytosol to the extracellular region	Reaction	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	cytosol/extracellular region/plasma membrane	1	15304325
+R-HSA-9860792	1	Phospho-AKT1 phosphorylates NOS3 (eNOS) on serine-1177	Reaction	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	cytosol/plasma membrane	0	10376603
+R-HSA-9860816	1	Phospho-PI3K in p-Y713-PECAM1:CDH5:PIK3CA,B,D:p-Y464-PIK3R2:p-Y801,Y1054,Y1175-KDR:p-Y1063,Y1230-FLT4:CTNNB1 phosphorylates phosphoinositol-4,5-bisphosphate to yield phosphoinositol-3,4,5-trisphosphate	Reaction	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	cytosol/plasma membrane	1	
+R-HSA-9860500	1	Phosphorylation of KDR (VEGFR2) and FLT4 (VEGFR3) and PECAM1 in PECAM1:CDH5:KDR:FLT4:CTNNB1	BlackBoxEvent	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	cytosol/plasma membrane	2	16163360
+R-HSA-9860796	1	Phosphorylation of PDPK1 on serine-241	BlackBoxEvent	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	cytosol	0	16780920
+R-HSA-9860571	1	Phosphorylation of PI3K in p-Y713-PECAM1:CDH5:PIK3CA,B,D:PIK3R2:p-Y801,Y1054,Y1175-KDR:p-Y1063,Y1230-FLT4:CTNNB1	BlackBoxEvent	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	cytosol/plasma membrane	1	25800053
+R-HSA-9861331	1	Secretion of ADM (Adrenomedullin)	BlackBoxEvent	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	extracellular region/secretory granule lumen	0	31205027
+R-HSA-9865670	1	TRPV4 tetramer binds CALM1:Ca2+ (calmodulin:Ca2+)	Reaction	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	cytosol/plasma membrane	0	12724311
+R-HSA-9858800	1	TRPV4 tetramer:CALM1:Ca2+ transports calcium ions (Ca2+) from the extracellular region to the cytosol	Reaction	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	cytosol/extracellular region/plasma membrane	2	12724311
+R-HSA-8951727	6	cAMP binds PKA tetramer	Reaction	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	cytosol	0	16407073
+R-HSA-111925	7	cAMP induces dissociation of inactive PKA tetramers	Reaction	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	cytosol	0	16407073
+R-HSA-9860800	1	mTORC2 phosphorylates AKT1 on serine-473	Reaction	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	cytosol/plasma membrane	0	15718470
+R-HSA-9860759	1	p-T816-PKN2 phosphorylates AKT1 on serine-308	Reaction	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	cytosol/plasma membrane	0	23913776
+R-HSA-9860808	1	p-T816-PKN2 phosphorylates NOS3 (eNOS) on serine-1179	Reaction	High laminar flow shear stress activates signaling by PIEZO1 and PECAM1:CDH5:KDR in endothelial cells	cytosol/plasma membrane	0	34499618
+R-HSA-381109	2	IRE1 binds IRE1 forming dimer	Reaction	IRE1alpha activates chaperones	endoplasmic reticulum membrane	0	10835430
+R-HSA-381091	2	IRE1 dimer autophosphorylates	Reaction	IRE1alpha activates chaperones	cytosol/endoplasmic reticulum membrane	0	11069889
+R-HSA-381217	2	IRE1:BiP dissociates in response to unfolded protein	Reaction	IRE1alpha activates chaperones	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	11897784
+R-HSA-425923	3	IRE1alpha hydrolyzes Xbp1 mRNA and Xbp1 mRNA is spliced	BlackBoxEvent	IRE1alpha activates chaperones	cytosol/endoplasmic reticulum membrane	0	11779464
+R-HSA-381116	2	Phosphorylated IRE1 dimer binds ADP	Reaction	IRE1alpha activates chaperones	cytosol/endoplasmic reticulum membrane	1	
+R-HSA-381203	2	XBP(S) mRNA is translated and XBP1(S) translocates to the nucleus	BlackBoxEvent	IRE1alpha activates chaperones	nuclear envelope	0	11779464
+R-HSA-8932355	3	26S proteasome degrades Ub-NFE2L2	BlackBoxEvent	KEAP1-NFE2L2 pathway	cytosol	0	12682069
+R-HSA-8932322	4	CK2 phosphorylates NFE2L2	BlackBoxEvent	KEAP1-NFE2L2 pathway	cytosol	1	17512459
+R-HSA-9766645	2	CUL3:RBX1 ubiquitinates KEAP1	Reaction	KEAP1-NFE2L2 pathway	cytosol	0	15983046
+R-HSA-9796081	2	EIF2AK3 phosphorylates NFE2L2	Reaction	KEAP1-NFE2L2 pathway	cytosol	1	14517290
+R-HSA-9759172	2	KEAP1:CUL3:RBX1 ubiquitinates p-S349 SQSTM1 oligomer	Reaction	KEAP1-NFE2L2 pathway	cytosol	0	20378532
+R-HSA-9766677	2	MAP1LC3B binds KEAP1 and SQSTM1	Reaction	KEAP1-NFE2L2 pathway	cytosol	0	16286508
+R-HSA-9755304	2	MUL1 ubiquitinates UBXN7	Reaction	KEAP1-NFE2L2 pathway	cytosol/mitochondrial outer membrane	0	10535940
+R-HSA-8932309	3	NFE2L2 translocates from cytosol to nucleoplasm	BlackBoxEvent	KEAP1-NFE2L2 pathway	cytosol/nucleoplasm	0	14688281
+R-HSA-8932284	3	PKC phosphorylates NFE2L2	Reaction	KEAP1-NFE2L2 pathway	cytosol	1	12198130
+R-HSA-9796053	1	PRKCI phosphorylates NFE2L2	Reaction	KEAP1-NFE2L2 pathway	cytosol	0	12700136
+R-HSA-9766656	2	RBX1:CUL3 dissociates from forming autophagosome	BlackBoxEvent	KEAP1-NFE2L2 pathway	cytosol	0	15983046
+R-HSA-9766687	2	SESN1,SESN1 bind SQSTM1 and KEAP1	Reaction	KEAP1-NFE2L2 pathway	cytosol	0	23274085
+R-HSA-9766532	2	SQSTM1 oligomer is phosphorylated	Reaction	KEAP1-NFE2L2 pathway	cytosol	0	24011591
+R-HSA-9759158	2	SQSTM1 oligomerizes	Reaction	KEAP1-NFE2L2 pathway	cytosol	0	16286508
+R-HSA-9759154	2	TRIM21 ubiquitinates SQSTM1	Reaction	KEAP1-NFE2L2 pathway	cytosol	0	26942676
+R-HSA-9758088	2	UBXN7 binds VCP hexamer:UBF1:NPLOC4	Reaction	KEAP1-NFE2L2 pathway	cytosol	0	18775313
+R-HSA-9755507	2	UBXN7:UBF1:NPLOC4:VCP hexamer binds NFE2L2:CRL3 complex	Reaction	KEAP1-NFE2L2 pathway	cytosol	0	10811609
+R-HSA-9758090	2	Ubiquitinated NFE2L2 is extracted from CRL3 complex for degradation	Reaction	KEAP1-NFE2L2 pathway	cytosol	0	28115426
+R-HSA-9759169	2	p-S349 SQSTM1 oligomer binds KEAP1:CUL3:RBX1	Reaction	KEAP1-NFE2L2 pathway	cytosol	0	20378532
+R-HSA-9755306	2	ub UBXN7 is degraded by the 26S proteasome	BlackBoxEvent	KEAP1-NFE2L2 pathway	cytosol	0	32005965
+R-HSA-5660503	6	Expression of CSRP1	BlackBoxEvent	MTF1 activates gene expression	nucleoplasm	1	1374386
+R-HSA-5660530	5	Expression of SNCB	BlackBoxEvent	MTF1 activates gene expression	cytosol/nucleoplasm	0	21386983
+R-HSA-5660514	2	MTF1 dimer:12Zn2+ binds CSRP1 gene	Reaction	MTF1 activates gene expression	nucleoplasm	1	
+R-HSA-5660479	2	MTF1 dimer:12Zn2+ binds SNCB gene (beta-synuclein)	Reaction	MTF1 activates gene expression	nucleoplasm	0	21386983
+R-HSA-9905952	1	ATP binds P2RX7 in P2RX7 trimer:PANX1 heptamer	Reaction	Mechanical load activates signaling by PIEZO1 and integrins in osteocytes	plasma membrane	2	11432989
+R-HSA-9906597	1	Activation of AKT1 by shear stress in osteocytes	BlackBoxEvent	Mechanical load activates signaling by PIEZO1 and integrins in osteocytes	cytosol/plasma membrane	1	
+R-HSA-9905934	1	CaV3.2 (CACNA1H:CACNA2D1:CACNB1,2,3:CACNG7) transports calcium from the extracellular region to the cytosol	Reaction	Mechanical load activates signaling by PIEZO1 and integrins in osteocytes	cytosol/extracellular region/plasma membrane	1	
+R-HSA-9905964	1	P2RX7 in ATP:P2RX7:PANX1 transports cations from the extracellular region to the cytosol	Reaction	Mechanical load activates signaling by PIEZO1 and integrins in osteocytes	cytosol/extracellular region/plasma membrane	2	17483156
+R-HSA-9905999	1	Pannexin1 (PANX1) channel in a complex with P2RX7 transports ATP from the cytosol to the extracellular region	Reaction	Mechanical load activates signaling by PIEZO1 and integrins in osteocytes	cytosol/extracellular region/plasma membrane	1	15304325
+R-HSA-9857703	1	p-S-ITGA5:ITGB1 binds p-S373-GJA1	Reaction	Mechanical load activates signaling by PIEZO1 and integrins in osteocytes	plasma membrane	1	
+R-HSA-9857649	1	p-S373-GJA1:p-S-ITGA5:ITGB1 (p-S373-Connexin-43:p-S-Integrin alpha5:Integrin beta1) transports ATP from the cytosol to the extracellular region	Reaction	Mechanical load activates signaling by PIEZO1 and integrins in osteocytes	cytosol/extracellular region/plasma membrane	2	
+R-HSA-9857682	1	p-S373-GJA1:p-S-ITGA5:ITGB1 (p-S373-Connexin-43:p-S-Integrin alpha5:Integrin beta1) transports prostaglandin E2 (PGE2) from the cytosol to the extracellular region	Reaction	Mechanical load activates signaling by PIEZO1 and integrins in osteocytes	cytosol/extracellular region/plasma membrane	1	
+R-HSA-9857661	1	p-T308,S473-AKT1 (phospho-PKB) phosphorylates GJA1 (Connexin-43)	Reaction	Mechanical load activates signaling by PIEZO1 and integrins in osteocytes	plasma membrane	1	
+R-HSA-9857673	1	p-T308,S473-AKT1 phosphorylates ITGA5 (Integrin alpha5) in ITGA5:ITGB1 (Integrin alpha5:Integrin beta1)	Reaction	Mechanical load activates signaling by PIEZO1 and integrins in osteocytes	cytosol/plasma membrane	1	
+R-HSA-5661230	4	MT1A binds arsenic	Reaction	Metallothioneins bind metals	cytosol	0	16984198
+R-HSA-5661219	4	MT1A binds cadmium	Reaction	Metallothioneins bind metals	cytosol	1	17388808
+R-HSA-5661217	4	MT1A binds zinc	Reaction	Metallothioneins bind metals	cytosol	0	22823575
+R-HSA-5662610	4	MT1B binds cadmium	Reaction	Metallothioneins bind metals	cytosol	1	
+R-HSA-5662603	4	MT1B binds zinc	Reaction	Metallothioneins bind metals	cytosol	1	
+R-HSA-5662595	4	MT1E binds cadmium	Reaction	Metallothioneins bind metals	cytosol	1	
+R-HSA-5662614	4	MT1E binds zinc	Reaction	Metallothioneins bind metals	cytosol	1	
+R-HSA-5662596	4	MT1F binds cadmium	Reaction	Metallothioneins bind metals	cytosol	1	
+R-HSA-5662623	4	MT1F binds zinc	Reaction	Metallothioneins bind metals	cytosol	1	
+R-HSA-5662617	4	MT1G binds cadmium	Reaction	Metallothioneins bind metals	cytosol	1	
+R-HSA-5662618	4	MT1G binds zinc	Reaction	Metallothioneins bind metals	cytosol	1	
+R-HSA-5662597	4	MT1H binds cadmium	Reaction	Metallothioneins bind metals	cytosol	1	
+R-HSA-5662619	4	MT1H binds zinc	Reaction	Metallothioneins bind metals	cytosol	1	
+R-HSA-5662599	4	MT1M binds cadmium	Reaction	Metallothioneins bind metals	cytosol	1	
+R-HSA-5662621	4	MT1M binds zinc	Reaction	Metallothioneins bind metals	cytosol	1	
+R-HSA-5662622	4	MT1X binds cadmium	Reaction	Metallothioneins bind metals	cytosol	1	
+R-HSA-5662615	4	MT1X binds zinc	Reaction	Metallothioneins bind metals	cytosol	1	
+R-HSA-5662608	4	MT2A binds cadmium	Reaction	Metallothioneins bind metals	cytosol	0	10542048
+R-HSA-5662986	4	MT2A binds copper	Reaction	Metallothioneins bind metals	cytosol	0	20463663
+R-HSA-5662598	4	MT2A binds zinc	Reaction	Metallothioneins bind metals	cytosol	1	10716985
+R-HSA-5662620	4	MT3 binds cadmium	Reaction	Metallothioneins bind metals	cytosol	0	11994011
+R-HSA-5663002	4	MT3 binds copper	Reaction	Metallothioneins bind metals	cytosol	1	12072966
+R-HSA-5662606	4	MT3 binds zinc	Reaction	Metallothioneins bind metals	cytosol	0	11994011
+R-HSA-5662613	3	MT3 exchanges zinc for copper	BlackBoxEvent	Metallothioneins bind metals	cytosol	0	12911326
+R-HSA-5662649	4	MT4 binds cadmium	Reaction	Metallothioneins bind metals	cytosol	1	
+R-HSA-5662647	4	MT4 binds copper	Reaction	Metallothioneins bind metals	cytosol	1	15033980
+R-HSA-5662653	4	MT4 binds zinc	Reaction	Metallothioneins bind metals	cytosol	1	
+R-HSA-9856669	1	ATF5 activates expression of DEFA5	BlackBoxEvent	Mitochondrial unfolded protein response (UPRmt)	Golgi lumen/nucleoplasm	0	27426517
+R-HSA-9856668	1	ATF5 activates expression of LONP1	BlackBoxEvent	Mitochondrial unfolded protein response (UPRmt)	mitochondrial matrix/nucleoplasm	0	27426517
+R-HSA-9856627	1	ATF5 and HSF1 trimer activate expression of HSPA9 (mtHSP70)	BlackBoxEvent	Mitochondrial unfolded protein response (UPRmt)	mitochondrial matrix/nucleoplasm	0	27426517
+R-HSA-9856666	1	ATF5 and HSF1 trimer activate expression of HSPD1	BlackBoxEvent	Mitochondrial unfolded protein response (UPRmt)	mitochondrial matrix/nucleoplasm	0	27426517
+R-HSA-9857082	1	ATF5 and HSF1 trimer activate expression of HSPE1	BlackBoxEvent	Mitochondrial unfolded protein response (UPRmt)	mitochondrial matrix/nucleoplasm	0	27426517
+R-HSA-9857083	2	ATF5 and HSF1 trimer bind the HSPA9 gene	Reaction	Mitochondrial unfolded protein response (UPRmt)	nucleoplasm	0	37286597
+R-HSA-9857071	2	ATF5 and HSF1 trimer bind the bidirectional promoter of the HSPD1 gene and HSPE1 gene	Reaction	Mitochondrial unfolded protein response (UPRmt)	nucleoplasm	0	37286597
+R-HSA-9841248	1	ATF5 translocates from the cytosol to the mitochondrial matrix	BlackBoxEvent	Mitochondrial unfolded protein response (UPRmt)	cytosol/mitochondrial matrix	1	27426517
+R-HSA-9841247	1	ATF5 translocates from the cytosol to the nucleoplasm	BlackBoxEvent	Mitochondrial unfolded protein response (UPRmt)	cytosol/nucleoplasm	1	27426517
+R-HSA-9856663	1	FOXO3 activates expression of CAT	BlackBoxEvent	Mitochondrial unfolded protein response (UPRmt)	cytosol/nucleoplasm	0	24324009
+R-HSA-9856665	1	FOXO3 activates expression of SOD2	BlackBoxEvent	Mitochondrial unfolded protein response (UPRmt)	mitochondrial matrix/nucleoplasm	0	24324009
+R-HSA-9841812	1	FOXO3 translocates from the mitochondrial matrix to the nucleus	BlackBoxEvent	Mitochondrial unfolded protein response (UPRmt)	mitochondrial matrix/nucleoplasm	0	23665396
+R-HSA-9857091	2	HSF1 is activated by phosphorylation, translocation to the nucleus, and trimerization	BlackBoxEvent	Mitochondrial unfolded protein response (UPRmt)	cytosol/nucleoplasm	0	32302062
+R-HSA-9857076	1	Oxidized DNAJA1 binds HSPA1A,B (HSP70) displacing HSF1	Reaction	Mitochondrial unfolded protein response (UPRmt)	cytosol	0	37286597
+R-HSA-9841244	1	Phosphorylation of AKT1 on serine-473 in response to reactive oxygen species	BlackBoxEvent	Mitochondrial unfolded protein response (UPRmt)	cytosol	0	21486948
+R-HSA-9857090	1	Reactive oxygen species oxidize DNAJA1	Reaction	Mitochondrial unfolded protein response (UPRmt)	cytosol	0	37286597
+R-HSA-9841847	2	SIRT3 deacetylates Ac-K272,K290-FOXO3	Reaction	Mitochondrial unfolded protein response (UPRmt)	mitochondrial matrix	0	23665396
+R-HSA-9856620	1	p-S167-ESR1 activates expression of HTRA2 (OMI)	BlackBoxEvent	Mitochondrial unfolded protein response (UPRmt)	mitochondrial intermembrane space/nucleoplasm	0	21486948
+R-HSA-9856845	1	p-S167-ESR1 activates expression of NRF1	BlackBoxEvent	Mitochondrial unfolded protein response (UPRmt)	nucleoplasm	0	21486948
+R-HSA-9841817	1	p-S167-ESR1 translocates from the cytosol to the nucleus	BlackBoxEvent	Mitochondrial unfolded protein response (UPRmt)	cytosol/nucleoplasm	0	11139588
+R-HSA-9841265	1	p-S473-AKT1 phosphorylates ESR1 on serine-167	Reaction	Mitochondrial unfolded protein response (UPRmt)	cytosol	0	11139588
+R-HSA-9761812	2	AcK- NFE2L2, MAFG and CREBBP, EP300 bind the G6PD	Reaction	NFE2L2 regulates pentose phosphate pathway genes	nucleoplasm	0	12234984
+R-HSA-9761849	2	AcK-NFE2L2-dependent P6GD gene expression	BlackBoxEvent	NFE2L2 regulates pentose phosphate pathway genes	cytosol/nucleoplasm	0	12234984
+R-HSA-9761828	2	NFE2L2 binds the PGD gene	Reaction	NFE2L2 regulates pentose phosphate pathway genes	nucleoplasm	0	12234984
+R-HSA-9761830	2	NFE2L2 binds the TALDO1 gene	Reaction	NFE2L2 regulates pentose phosphate pathway genes	nucleoplasm	0	22789539
+R-HSA-9761834	2	NFE2L2 binds the TKT gene	Reaction	NFE2L2 regulates pentose phosphate pathway genes	nucleoplasm	0	12234984
+R-HSA-9761846	2	NFE2L2-dependent PGD gene expression	BlackBoxEvent	NFE2L2 regulates pentose phosphate pathway genes	cytosol/nucleoplasm	0	12234984
+R-HSA-9761858	2	NFE2L2-dependent TALDO1 gene expression	BlackBoxEvent	NFE2L2 regulates pentose phosphate pathway genes	cytosol/nucleoplasm	0	12234984
+R-HSA-9761852	2	NFE2L2-dependent TKT gene expression	BlackBoxEvent	NFE2L2 regulates pentose phosphate pathway genes	cytosol/nucleoplasm	0	31989830
+R-HSA-9796068	1	AcK-NFE2L2 binds the ATF4 gene	Reaction	NFE2L2 regulating ER-stress associated genes	nucleoplasm	0	21087962
+R-HSA-9796061	1	NFE2L2 dependent ATF4 expression	BlackBoxEvent	NFE2L2 regulating ER-stress associated genes	nucleoplasm	0	21087962
+R-HSA-9796077	1	AcK-NFE2L2 binds the ABCC1 gene	Reaction	NFE2L2 regulating MDR associated enzymes	nucleoplasm	0	23667609
+R-HSA-9796065	1	AcK-NFE2L2 binds the ABCC3 gene	Reaction	NFE2L2 regulating MDR associated enzymes	nucleoplasm	0	25349122
+R-HSA-9796039	1	AcK-NFE2L2 binds the ABCF2 gene	Reaction	NFE2L2 regulating MDR associated enzymes	nucleoplasm	0	28112439
+R-HSA-9796048	1	AcK-NFE2L2 binds the ABCG2 gene	Reaction	NFE2L2 regulating MDR associated enzymes	nucleoplasm	0	20682644
+R-HSA-9796074	1	NFE2L2 dependent ABCC1 expression	BlackBoxEvent	NFE2L2 regulating MDR associated enzymes	nucleoplasm	0	23667609
+R-HSA-9796079	1	NFE2L2 dependent ABCC3 expression	BlackBoxEvent	NFE2L2 regulating MDR associated enzymes	nucleoplasm	0	25349122
+R-HSA-9796042	1	NFE2L2 dependent ABCF2 expression	BlackBoxEvent	NFE2L2 regulating MDR associated enzymes	nucleoplasm	0	28112439
+R-HSA-9796076	1	NFE2L2 dependent ABCG2 expression	BlackBoxEvent	NFE2L2 regulating MDR associated enzymes	nucleoplasm	0	20682644
+R-HSA-9761822	2	NFE2L2 binds the IDH1 gene	Reaction	NFE2L2 regulating TCA cycle genes	nucleoplasm	0	12234984
+R-HSA-9761825	2	NFE2L2 binds the ME1 gene	Reaction	NFE2L2 regulating TCA cycle genes	nucleoplasm	0	12234984
+R-HSA-9761844	2	NFE2L2-dependent IDH1 gene expression	BlackBoxEvent	NFE2L2 regulating TCA cycle genes	cytosol/nucleoplasm	0	22789539
+R-HSA-9761854	2	NFE2L2-dependent ME1 gene expression	BlackBoxEvent	NFE2L2 regulating TCA cycle genes	cytosol/nucleoplasm	0	22789539
+R-HSA-9761815	2	AcK-NFE2L2 and ATF4 bind the SLC7A11 gene	Reaction	NFE2L2 regulating anti-oxidant/detoxification enzymes	nucleoplasm	0	10821856
+R-HSA-9760097	2	AcK-NFE2L2 and MAFK bind the GSTA1 gene	Reaction	NFE2L2 regulating anti-oxidant/detoxification enzymes	nucleoplasm	0	12234984
+R-HSA-9760099	2	AcK-NFE2L2 binds the GCLC gene	Reaction	NFE2L2 regulating anti-oxidant/detoxification enzymes	nucleoplasm	0	10733945
+R-HSA-9760103	2	AcK-NFE2L2 binds the GCLM gene	Reaction	NFE2L2 regulating anti-oxidant/detoxification enzymes	nucleoplasm	0	10733945
+R-HSA-9796049	1	AcK-NFE2L2 binds the SOD3 gene	Reaction	NFE2L2 regulating anti-oxidant/detoxification enzymes	nucleoplasm	0	23027624
+R-HSA-9796058	1	AcK-NFE2L2 binds the TXN gene	Reaction	NFE2L2 regulating anti-oxidant/detoxification enzymes	nucleoplasm	0	15728556
+R-HSA-9759332	2	AcK-NFE2L2 binds the TXNRD1 promoter	Reaction	NFE2L2 regulating anti-oxidant/detoxification enzymes	nucleoplasm	0	12506115
+R-HSA-9759141	4	AcK-NFE2L2, CHD6 and MAFK bind NQO1 gene	Reaction	NFE2L2 regulating anti-oxidant/detoxification enzymes	nucleoplasm	1	11309284
+R-HSA-9759186	4	AcK-NFE2L2- dependent NQO1 gene expression	BlackBoxEvent	NFE2L2 regulating anti-oxidant/detoxification enzymes	cytosol/nucleoplasm	0	10706635
+R-HSA-9760122	2	AcK-NFE2L2-dependent GCLC gene expression	BlackBoxEvent	NFE2L2 regulating anti-oxidant/detoxification enzymes	cytosol/nucleoplasm	0	10733945
+R-HSA-9760125	2	AcK-NFE2L2-dependent GCLM gene expression	BlackBoxEvent	NFE2L2 regulating anti-oxidant/detoxification enzymes	cytosol/nucleoplasm	0	10733945
+R-HSA-9760128	2	AcK-NFE2L2-dependent GSTA1 gene expression	BlackBoxEvent	NFE2L2 regulating anti-oxidant/detoxification enzymes	cytosol/nucleoplasm	0	12234984
+R-HSA-9761841	2	AcK-NFE2L2-dependent SLC7A11 expression	BlackBoxEvent	NFE2L2 regulating anti-oxidant/detoxification enzymes	nucleoplasm/plasma membrane	0	10821856
+R-HSA-9759364	2	AcK-NFE2L2-dependent TXNRD1 gene expression	BlackBoxEvent	NFE2L2 regulating anti-oxidant/detoxification enzymes	cytosol/nucleoplasm	0	12506115
+R-HSA-9759137	2	NFE2L2 and MAFK bind the HMOX1 gene	Reaction	NFE2L2 regulating anti-oxidant/detoxification enzymes	nucleoplasm	0	10821856
+R-HSA-9761818	2	NFE2L2 binds the GSR gene	Reaction	NFE2L2 regulating anti-oxidant/detoxification enzymes	nucleoplasm	0	12234984
+R-HSA-9759325	2	NFE2L2 binds the GSTA3 promoter	Reaction	NFE2L2 regulating anti-oxidant/detoxification enzymes	nucleoplasm	0	11309284
+R-HSA-9759129	2	NFE2L2 binds the PRDX1 promoter	Reaction	NFE2L2 regulating anti-oxidant/detoxification enzymes	nucleoplasm	0	10821856
+R-HSA-9759334	2	NFE2L2 binds the SRXN1 gene	Reaction	NFE2L2 regulating anti-oxidant/detoxification enzymes	nucleoplasm	0	15448164
+R-HSA-9796075	1	NFE2L2 dependent SOD3 expression	BlackBoxEvent	NFE2L2 regulating anti-oxidant/detoxification enzymes	nucleoplasm	0	23027624
+R-HSA-9796045	1	NFE2L2 dependent TXN expression	BlackBoxEvent	NFE2L2 regulating anti-oxidant/detoxification enzymes	nucleoplasm	0	15728556
+R-HSA-9761843	2	NFE2L2-dependent GSR gene expression	BlackBoxEvent	NFE2L2 regulating anti-oxidant/detoxification enzymes	nucleoplasm	0	12234984
+R-HSA-9759356	2	NFE2L2-dependent GSTA3 gene expression	BlackBoxEvent	NFE2L2 regulating anti-oxidant/detoxification enzymes	cytosol	0	11309284
+R-HSA-9759176	2	NFE2L2-dependent HMOX1 gene expression	BlackBoxEvent	NFE2L2 regulating anti-oxidant/detoxification enzymes	endoplasmic reticulum membrane/nucleoplasm	0	10821856
+R-HSA-9759189	2	NFE2L2-dependent PRDX1 gene expression	BlackBoxEvent	NFE2L2 regulating anti-oxidant/detoxification enzymes	cytosol/nucleoplasm	0	10821856
+R-HSA-9759358	2	NFE2L2-dependent SRXN1 gene expression	BlackBoxEvent	NFE2L2 regulating anti-oxidant/detoxification enzymes	cytosol/nucleoplasm	0	15448164
+R-HSA-5631885	4	PRDX1 overoxidizes	Reaction	NFE2L2 regulating anti-oxidant/detoxification enzymes	cytosol	0	12161445
+R-HSA-9760094	2	SRXN1 reduces hyperoxidized PRDX1 dimer	Reaction	NFE2L2 regulating anti-oxidant/detoxification enzymes	cytosol	0	15448164
+R-HSA-9796066	1	AcK-NFE2L2 binds the CCL2 gene	Reaction	NFE2L2 regulating inflammation associated genes	nucleoplasm	0	35071413
+R-HSA-9796070	1	NFE2L2 dependent CCL2 expression	BlackBoxEvent	NFE2L2 regulating inflammation associated genes	nucleoplasm	0	35071413
+R-HSA-9796054	1	NFE2L2 negatively regulates IL8 mRNA degradation	BlackBoxEvent	NFE2L2 regulating inflammation associated genes	nucleoplasm	0	16220540
+R-HSA-9796051	1	AcK-NFE2L2 binds the AREG gene	Reaction	NFE2L2 regulating tumorigenic genes	nucleoplasm	0	24921206
+R-HSA-9796059	1	AcK-NFE2L2 binds the BCL2 gene	Reaction	NFE2L2 regulating tumorigenic genes	nucleoplasm	0	22275372
+R-HSA-9796084	1	AcK-NFE2L2 binds the BCL2L1 gene	Reaction	NFE2L2 regulating tumorigenic genes	nucleoplasm	0	23275004
+R-HSA-9796082	1	AcK-NFE2L2 binds the EGF gene	Reaction	NFE2L2 regulating tumorigenic genes	nucleoplasm	0	33916908
+R-HSA-9796064	1	AcK-NFE2L2 binds the NOTCH1 gene	Reaction	NFE2L2 regulating tumorigenic genes	nucleoplasm	0	20628156
+R-HSA-9796069	1	AcK-NFE2L2 binds the PDGFA gene	Reaction	NFE2L2 regulating tumorigenic genes	nucleoplasm	0	27588483
+R-HSA-9796057	1	NFE2L2 dependent AREG expression	BlackBoxEvent	NFE2L2 regulating tumorigenic genes	nucleoplasm	0	24921206
+R-HSA-9796055	1	NFE2L2 dependent BCL2 expression	BlackBoxEvent	NFE2L2 regulating tumorigenic genes	nucleoplasm	0	22275372
+R-HSA-9796043	1	NFE2L2 dependent BCL2L1 expression	BlackBoxEvent	NFE2L2 regulating tumorigenic genes	nucleoplasm	0	23275004
+R-HSA-9796044	1	NFE2L2 dependent EGF expression	BlackBoxEvent	NFE2L2 regulating tumorigenic genes	nucleoplasm	0	33916908
+R-HSA-9796071	1	NFE2L2 dependent NOTCH1 expression	BlackBoxEvent	NFE2L2 regulating tumorigenic genes	nucleoplasm	0	20628156
+R-HSA-9796072	1	NFE2L2 dependent PDGFA expression	BlackBoxEvent	NFE2L2 regulating tumorigenic genes	nucleoplasm	0	27588483
+R-HSA-9796050	1	AcK-NFE2L2 binds the KEAP1 gene	Reaction	Nuclear events mediated by NFE2L2	nucleoplasm	0	17925401
+R-HSA-9760081	2	CREBBP, EP300 acetylates NFE2L2	Reaction	Nuclear events mediated by NFE2L2	nucleoplasm	0	19273602
+R-HSA-9759147	2	NFE2L2 and MAFG bind the SQSTM1 gene	Reaction	Nuclear events mediated by NFE2L2	nucleoplasm	0	20452972
+R-HSA-9760082	2	NFE2L2 binds CREBBP,EP300	Reaction	Nuclear events mediated by NFE2L2	cytosol	0	19273602
+R-HSA-9796040	1	NFE2L2 dependent KEAP1 expression	BlackBoxEvent	Nuclear events mediated by NFE2L2	nucleoplasm	0	17925401
+R-HSA-9759157	2	NFE2L2-dependent SQSTM1 gene expression	BlackBoxEvent	Nuclear events mediated by NFE2L2	cytosol/nucleoplasm	0	20452972
+R-HSA-9796067	1	PRKAA2 phosphorylates nuclear NFE2L2	Reaction	Nuclear events mediated by NFE2L2	nucleoplasm	0	27161318
+R-HSA-9796047	1	PRKAA2 regulated nuclear export of NFE2L2	BlackBoxEvent	Nuclear events mediated by NFE2L2	nucleoplasm	0	27161318
+R-HSA-9761836	2	p14ARF binds NFE2L2:CREBBP, EP300	Reaction	Nuclear events mediated by NFE2L2	nucleoplasm	0	10821856
+R-HSA-3209160	3	Activated ERKs phosphorylate ERF	Reaction	Oncogene Induced Senescence	nucleoplasm	1	14729966
+R-HSA-182594	8	Association of INK4 family proteins with CDK4/6	Reaction	Oncogene Induced Senescence	cytosol	0	7859739
+R-HSA-3209096	5	E2F1, E2F2, or E2F3 and SP1 bind p14ARF promoter	Reaction	Oncogene Induced Senescence	nucleoplasm	0	11883935
+R-HSA-3209109	5	E2F1/E2F2/E2F3 and SP1 stimulate transcription of p14ARF mRNA	BlackBoxEvent	Oncogene Induced Senescence	cytosol/nucleoplasm	0	11883935
+R-HSA-3209177	5	ERF binds ETS2 promoter	Reaction	Oncogene Induced Senescence	nucleoplasm	0	14729966
+R-HSA-3209179	5	ERF inhibits ETS2 expression	BlackBoxEvent	Oncogene Induced Senescence	nucleoplasm	0	7588608
+R-HSA-3209165	3	ID1 sequesters ETS2	Reaction	Oncogene Induced Senescence	nucleoplasm	0	11234019
+R-HSA-3132737	3	MAPKs phosphorylate ETS1 and ETS2	Reaction	Oncogene Induced Senescence	nucleoplasm	0	10358095
+R-HSA-6804879	6	MDM2 ubiquitinates TP53	Reaction	Oncogene Induced Senescence	nucleoplasm	0	10347217
+R-HSA-3209159	2	Phosphorylated ERF translocates to the cytosol	Reaction	Oncogene Induced Senescence	cytosol/nucleoplasm	0	14729966
+R-HSA-3200023	4	Phosphorylated ETS1 binds p16INK4A promoter	Reaction	Oncogene Induced Senescence	nucleoplasm	0	11234019
+R-HSA-8979082	4	Phosphorylated ETS2 binds p16INK4A promoter	Reaction	Oncogene Induced Senescence	nucleoplasm	0	11234019
+R-HSA-3209111	5	Translation of p14ARF mRNA is inhibited by miR-24	BlackBoxEvent	Oncogene Induced Senescence	cytosol	0	22336108
+R-HSA-3209114	5	Translation of p16INK4A mRNA is inhibited by miR-24	BlackBoxEvent	Oncogene Induced Senescence	cytosol	0	18365017
+R-HSA-3209151	4	miR-24 binds p16INK4A and p14ARF mRNAs	Reaction	Oncogene Induced Senescence	cytosol	0	18365017
+R-HSA-3209098	5	p-T38-ETS1/p-T72-ETS2 stimulates transcription of p16INK4A mRNA	BlackBoxEvent	Oncogene Induced Senescence	cytosol/nucleoplasm	0	11234019
+R-HSA-6804998	4	p14ARF forms a ternary complex with MDM2 and TP53	Reaction	Oncogene Induced Senescence	nucleoplasm	0	9529249
+R-HSA-6804996	3	p14ARF sequesters MDM2	Reaction	Oncogene Induced Senescence	nucleoplasm	0	9529249
+R-HSA-9645672	2	p14ARF translocates to the nucleus	BlackBoxEvent	Oncogene Induced Senescence	cytosol/nucleoplasm	0	10772813
+R-HSA-3222546	5	AP-1 complex stimulates KDM6B transcription	BlackBoxEvent	Oxidative Stress Induced Senescence	nucleoplasm	0	22020331
+R-HSA-168136	3	Activated JNKs phosphorylate c-JUN	Reaction	Oxidative Stress Induced Senescence	nucleoplasm	0	10871633
+R-HSA-450348	2	Activated human JNKs migrate to nucleoplasm	Reaction	Oxidative Stress Induced Senescence	cytosol/nucleoplasm	0	12193592
+R-HSA-450333	2	Activated human MKK3/MKK6 phosphorylates p38 MAPK complexed with MAPKAPK2 or MAPKAPK3	Reaction	Oxidative Stress Induced Senescence	nucleoplasm	0	7535770
+R-HSA-3238999	2	Activated human MKK3/MKK6 phosphorylates p38 MAPK complexed with MAPKAPK5	Reaction	Oxidative Stress Induced Senescence	nucleoplasm	0	12808055
+R-HSA-450222	2	Active p38 MAPK phosphorylates MAPKAPK2 or 3	Reaction	Oxidative Stress Induced Senescence	nucleoplasm	0	15287722
+R-HSA-3239019	2	Active p38 MAPK phosphorylates MAPKAPK5	Reaction	Oxidative Stress Induced Senescence	nucleoplasm	0	9628874
+R-HSA-3223200	5	Demethylation of H3K27Me3 by KDM6B stimulates p16INK4A transcription, while binding of PRC1.4 complex to H3K27Me3 represses p16INK4A transcription	BlackBoxEvent	Oxidative Stress Induced Senescence	cytosol/nucleoplasm	0	17332741
+R-HSA-3240782	4	E2F1/2/3 stimulates EED transcription	BlackBoxEvent	Oxidative Stress Induced Senescence	nucleoplasm	0	14532106
+R-HSA-3240783	4	E2F1/2/3 stimulates EZH2 transcription	BlackBoxEvent	Oxidative Stress Induced Senescence	nucleoplasm	0	14532106
+R-HSA-3240787	4	E2F1/2/3 stimulates SUZ12 transcription	BlackBoxEvent	Oxidative Stress Induced Senescence	nucleoplasm	0	11564866
+R-HSA-3240765	2	E2F1/2/3:DP1/2 binds EED gene promoter	Reaction	Oxidative Stress Induced Senescence	nucleoplasm	0	14532106
+R-HSA-3240777	2	E2F1/2/3:DP1/2 binds EZH2 gene promoter	Reaction	Oxidative Stress Induced Senescence	nucleoplasm	0	14532106
+R-HSA-3240766	2	E2F1/2/3:DP1/2 binds SUZ12 gene promoter	Reaction	Oxidative Stress Induced Senescence	nucleoplasm	0	11564866
+R-HSA-3222533	2	ERK1/2-activated AP1 complex binds KDM6B promoter	Reaction	Oxidative Stress Induced Senescence	nucleoplasm	0	17825402
+R-HSA-3225867	5	Expression of MINK1/TNIK is positively regulated by ROS	BlackBoxEvent	Oxidative Stress Induced Senescence	cytosol	0	16337592
+R-HSA-450292	2	Formation of Activated Protein 1 (AP-1) complex. cFOS/c-JUN heterodimer.	Reaction	Oxidative Stress Induced Senescence	nucleoplasm	0	7816143
+R-HSA-3240957	2	Formation of PRC2-EZH2 complex	Reaction	Oxidative Stress Induced Senescence	nucleoplasm	0	12435631
+R-HSA-8979071	2	KDM6B binds iron	Reaction	Oxidative Stress Induced Senescence	nucleoplasm	0	17825402
+R-HSA-3222593	4	KDM6B demethylates H3K27me3 on p16INK4A promoter	Reaction	Oxidative Stress Induced Senescence	nucleoplasm	0	19451217
+R-HSA-3229152	2	MAP3K5 (ASK1) phosphorylates MAP2K4 (SEK1)	Reaction	Oxidative Stress Induced Senescence	cytosol	1	12189133
+R-HSA-3228469	2	MAP3K5 phosphorylates MKK3 and MKK6	Reaction	Oxidative Stress Induced Senescence	cytosol	0	15866172
+R-HSA-3229138	5	MAPKAPK2/3-mediated removal of PRC1.4 complex stimulates p14ARF transcription	BlackBoxEvent	Oxidative Stress Induced Senescence	cytosol/nucleoplasm	0	15563468
+R-HSA-3239014	5	MAPKAPK5 phosphorylates TP53	Reaction	Oxidative Stress Induced Senescence	nucleoplasm	0	17254968
+R-HSA-3229089	2	PRC1.4 complex binds H3K27Me3 nucleosomes on CDKN2A promoter	Reaction	Oxidative Stress Induced Senescence	nucleoplasm	0	15563468
+R-HSA-3240295	2	PRC2-EZH2 trimethylates nucleosomes associated with CDKN2A promoter	Reaction	Oxidative Stress Induced Senescence	nucleoplasm	0	17210787
+R-HSA-450296	3	Phosphorylated MKK3/MKK6 migrates to nucleus	Reaction	Oxidative Stress Induced Senescence	cytosol/nucleoplasm	0	7535770
+R-HSA-168162	3	Phosphorylation of human JNKs by activated MKK4/MKK7	Reaction	Oxidative Stress Induced Senescence	cytosol	0	16186825
+R-HSA-3223236	4	RAS signaling and prolonged interferon-beta stimulation promote generation of reactive oxygen species (ROS)	BlackBoxEvent	Oxidative Stress Induced Senescence	cytosol/mitochondrial matrix	0	16436515
+R-HSA-3225851	4	ROS oxidize thioredoxin and activate MAP3K5	Reaction	Oxidative Stress Induced Senescence	cytosol	0	16337592
+R-HSA-450325	3	c-FOS activation by phospho ERK1/2	Reaction	Oxidative Stress Induced Senescence	nucleoplasm	0	12134156
+R-HSA-3229102	2	p-MAPKAPK3 phosphorylates BMI1	Reaction	Oxidative Stress Induced Senescence	nucleoplasm	0	15563468
+R-HSA-1234179	3	Cytosolic PHD2,3 hydroxylates proline residues on EPAS1 (HIF2A)	Reaction	Oxygen-dependent proline hydroxylation of Hypoxia-inducible Factor Alpha	cytosol	1	12615973
+R-HSA-1234177	4	Cytosolic PHD2,3 hydroxylates proline residues on HIF1A	Reaction	Oxygen-dependent proline hydroxylation of Hypoxia-inducible Factor Alpha	cytosol	0	11292861
+R-HSA-1234173	3	Cytosolic PHD2,3 hydroxylates proline residues on HIF3A	Reaction	Oxygen-dependent proline hydroxylation of Hypoxia-inducible Factor Alpha	cytosol	0	12538644
+R-HSA-1234163	3	Cytosolic VBC complex ubiquitinylates hydroxyprolyl-HIF-alpha	Reaction	Oxygen-dependent proline hydroxylation of Hypoxia-inducible Factor Alpha	cytosol	0	10535940
+R-HSA-1234183	3	Cytosolic VHL:EloB,C:CUL2:RBX1 binds hydroxyprolyl-HIF-alpha	Reaction	Oxygen-dependent proline hydroxylation of Hypoxia-inducible Factor Alpha	cytosol	0	10823831
+R-HSA-1234166	3	Nuclear PHD1,3 hydroxylates proline residues on EPAS1 (HIF2A)	Reaction	Oxygen-dependent proline hydroxylation of Hypoxia-inducible Factor Alpha	nucleoplasm	1	12615973
+R-HSA-1234181	3	Nuclear PHD1,3 hydroxylates proline residues on HIF1A	Reaction	Oxygen-dependent proline hydroxylation of Hypoxia-inducible Factor Alpha	nucleoplasm	0	11292861
+R-HSA-1234165	3	Nuclear PHD1,3 hydroxylates proline residues on HIF3A	Reaction	Oxygen-dependent proline hydroxylation of Hypoxia-inducible Factor Alpha	nucleoplasm	0	12538644
+R-HSA-1234172	3	Nuclear VBC complex ubiquitinylates HIF-alpha	Reaction	Oxygen-dependent proline hydroxylation of Hypoxia-inducible Factor Alpha	nucleoplasm	0	10535940
+R-HSA-1234169	2	Nuclear VHL:EloB,C:CUL2:RBX1 binds hydroxyprolyl-HIF-alpha	Reaction	Oxygen-dependent proline hydroxylation of Hypoxia-inducible Factor Alpha	nucleoplasm	0	10823831
+R-HSA-1234159	3	Proteasome proteolyzes ub-HIF-alpha	BlackBoxEvent	Oxygen-dependent proline hydroxylation of Hypoxia-inducible Factor Alpha	cytosol	0	11292861
+R-HSA-1234175	3	ub-hydroxyPro-HIF-alpha:VHL:EloB,C:CUL2:RBX1 translocates from the nucleus to the cytosol	BlackBoxEvent	Oxygen-dependent proline hydroxylation of Hypoxia-inducible Factor Alpha	cytosol/nucleoplasm	0	12101228
+R-HSA-381087	2	Dimerization of PERK	Reaction	PERK regulates gene expression	endoplasmic reticulum membrane	0	11907036
+R-HSA-381086	2	Dissociation of PERK:BiP Heterodimer	Reaction	PERK regulates gene expression	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	11907036
+R-HSA-381111	3	EIF2AK3 (PERK) phosphorylates EIF2S1 (eIF2-alpha)Phosphorylation of eIF2-alpha by PERK	Reaction	PERK regulates gene expression	cytosol/endoplasmic reticulum membrane	0	10026192
+R-HSA-381128	8	Translation of ATF4	BlackBoxEvent	PERK regulates gene expression	cytosol/nucleoplasm	1	15314157
+R-HSA-9708497	2	BACH1 gene produces BACH1	BlackBoxEvent	Regulation of BACH1 activity	cytosol/nucleoplasm	0	9544839
+R-HSA-9762209	3	BACH1 is phosphorylated at tyrosine 483	BlackBoxEvent	Regulation of BACH1 activity	nucleoplasm	0	15855052
+R-HSA-9708533	2	BACH1 translocates from the cytosol to the nucleoplasm	BlackBoxEvent	Regulation of BACH1 activity	cytosol/nucleoplasm	0	9544839
+R-HSA-9708525	3	BACH1:FBXL17 binds SCF(SKP2) complex	Reaction	Regulation of BACH1 activity	nucleoplasm	0	24035498
+R-HSA-9708557	3	FBXL17 binds BACH1:MAFK	Reaction	Regulation of BACH1 activity	nucleoplasm	0	24035498
+R-HSA-9708517	2	FBXL17 ubiquitinates BACH1 (in BACH1:FBXL17:SCF (SKP2))	Reaction	Regulation of BACH1 activity	nucleoplasm	0	24035498
+R-HSA-9708466	4	p-Y483 BACH1 translocates from the nucleoplasm to the cytosol	BlackBoxEvent	Regulation of BACH1 activity	cytosol/nucleoplasm	0	15855052
+R-HSA-9708457	2	HM13 cleaves HMOX1 dimer	Reaction	Regulation of HMOX1 expression and activity	cytosol/endoplasmic reticulum membrane	0	24958774
+R-HSA-9708558	3	HMOX1 dimer translocates from ER membrane to mitochondrial outer membrane	BlackBoxEvent	Regulation of HMOX1 expression and activity	cytosol/mitochondrion	0	16672635
+R-HSA-9708536	2	HMOX1 translocates from the cytosol to the nucleoplasm	BlackBoxEvent	Regulation of HMOX1 expression and activity	cytosol/nucleoplasm	0	17430897
+R-HSA-3371435	2	Constitutive phosphorylation by GSK3	Reaction	Regulation of HSF1-mediated heat shock response	cytosol	0	8946918
+R-HSA-3371531	2	Constitutive phosphorylation by pERK1/2	Reaction	Regulation of HSF1-mediated heat shock response	cytosol	0	8946918
+R-HSA-3371537	2	DBC1 binds SIRT1	Reaction	Regulation of HSF1-mediated heat shock response	nucleoplasm	0	18235501
+R-HSA-3371567	4	DBC1 is phosphorylated by ATM/ART	Reaction	Regulation of HSF1-mediated heat shock response	nucleoplasm	0	22465953
+R-HSA-5252079	3	HSP110s exchange ATP for ADP on HSP70s:ADP	Reaction	Regulation of HSF1-mediated heat shock response	cytosol	0	18550409
+R-HSA-5251959	2	HSP40s activate intrinsic ATPase activity of HSP70s in the cytosol	Reaction	Regulation of HSF1-mediated heat shock response	cytosol	0	10954706
+R-HSA-5251955	2	HSP40s activate intrinsic ATPase activity of HSP70s in the nucleoplasm	Reaction	Regulation of HSF1-mediated heat shock response	nucleoplasm	0	1586970
+R-HSA-5251942	2	Hikeshi binds HSP70s:ATP	Reaction	Regulation of HSF1-mediated heat shock response	cytosol	0	22541429
+R-HSA-4793911	3	MAPKAPK2 phosphorylates HSF1	Reaction	Regulation of HSF1-mediated heat shock response	cytosol	0	16278218
+R-HSA-5252041	2	NPC transports Hikeshi:HSP70s:ATP from cytosol to nucleoplasm	Reaction	Regulation of HSF1-mediated heat shock response	cytosol/nuclear envelope/nucleoplasm	0	22541429
+R-HSA-5333051	2	RPA1 binds HSF1	Reaction	Regulation of HSF1-mediated heat shock response	nucleoplasm	0	22940245
+R-HSA-3371518	4	SIRT1 binds to HSF1	Reaction	Regulation of HSF1-mediated heat shock response	nucleoplasm	0	19229036
+R-HSA-3371467	2	SIRT1 deacetylates HSF1	Reaction	Regulation of HSF1-mediated heat shock response	nucleoplasm	0	11747420
+R-HSA-4793925	2	p-S303,307-HSF1 binds YWHAE (14-3-3)	Reaction	Regulation of HSF1-mediated heat shock response	cytosol	0	12917326
+R-HSA-9796080	1	AcK-NFE2L2 binds the NFE2L2 gene	Reaction	Regulation of NFE2L2 gene expression	nucleoplasm	1	11940647
+R-HSA-9762097	2	MYC binds the NFE2L2 promoter	Reaction	Regulation of NFE2L2 gene expression	nucleoplasm	0	29450944
+R-HSA-9762100	2	MYC- and NICD1-dependent NFE2L2 gene expression	BlackBoxEvent	Regulation of NFE2L2 gene expression	cytosol/nucleoplasm	0	21734707
+R-HSA-9796060	1	NFE2L2 dependent NFE2L2 expression	BlackBoxEvent	Regulation of NFE2L2 gene expression	nucleoplasm	0	11940647
+R-HSA-9796056	1	NFkB binds the NFE2L2 gene	Reaction	Regulation of NFE2L2 gene expression	nucleoplasm	0	23077289
+R-HSA-9796046	1	NFkB dependent NFE2L2 expression	BlackBoxEvent	Regulation of NFE2L2 gene expression	nucleoplasm	0	23077289
+R-HSA-9762102	2	NICD1 binds the NFE2L2 promoter	Reaction	Regulation of NFE2L2 gene expression	nucleoplasm	0	24298019
+R-HSA-1235035	5	Expression of Carbonic Anhydrase IX (CA9)	BlackBoxEvent	Regulation of gene expression by Hypoxia-inducible Factor	nucleoplasm/plasma membrane	0	11156414
+R-HSA-1235070	6	Expression of Erythropoietin (EPO)	BlackBoxEvent	Regulation of gene expression by Hypoxia-inducible Factor	extracellular region/nucleoplasm	0	7836384
+R-HSA-8932184	5	Expression of HIGD1A	BlackBoxEvent	Regulation of gene expression by Hypoxia-inducible Factor	mitochondrial inner membrane/nucleoplasm	0	25683712
+R-HSA-1235037	5	Expression of VEGFA	BlackBoxEvent	Regulation of gene expression by Hypoxia-inducible Factor	extracellular region/nucleoplasm	0	17804822
+R-HSA-1234167	4	Formation of HIF:CBP:p300 complex at promoters	BlackBoxEvent	Regulation of gene expression by Hypoxia-inducible Factor	nucleoplasm	0	10202154
+R-HSA-1234171	3	HIF-alpha binds ARNT (HIF1-beta) forming HIF-alpha:ARNT	Reaction	Regulation of gene expression by Hypoxia-inducible Factor	nucleoplasm	0	14668441
+R-HSA-1234161	3	HIF-alpha translocates from cytosol to nucleus	BlackBoxEvent	Regulation of gene expression by Hypoxia-inducible Factor	cytosol/nucleoplasm	0	18187047
+R-HSA-9635915	3	ATF4 and CEBPB,CEBPG bind the ASNS gene	Reaction	Response of EIF2AK1 (HRI) to heme deficiency	nucleoplasm	1	11677247
+R-HSA-9653742	2	ATF4 and a CEBP protein bind the ATF5 promoter	Reaction	Response of EIF2AK1 (HRI) to heme deficiency	nucleoplasm	1	
+R-HSA-9635927	3	ATF4 and a CEBP protein bind the TRIB3 promoter	Reaction	Response of EIF2AK1 (HRI) to heme deficiency	nucleoplasm	1	15775988
+R-HSA-9655086	2	ATF4 binds the DDIT3 promoter	Reaction	Response of EIF2AK1 (HRI) to heme deficiency	nucleoplasm	1	10982836
+R-HSA-9654752	2	ATF4 binds the PPP1R15A (GADD34) promoter	Reaction	Response of EIF2AK1 (HRI) to heme deficiency	nucleoplasm	1	
+R-HSA-9653893	2	ATF4, CEBPB, and ATF3 bind the CHAC1 promoter	Reaction	Response of EIF2AK1 (HRI) to heme deficiency	nucleoplasm	0	25931127
+R-HSA-9653894	2	Expression of CHAC1	BlackBoxEvent	Response of EIF2AK1 (HRI) to heme deficiency	cytosol/nucleoplasm	1	25931127
+R-HSA-9654792	2	Expression of GRB10	BlackBoxEvent	Response of EIF2AK1 (HRI) to heme deficiency	cytosol/nucleoplasm	1	
+R-HSA-9635912	3	Expression of TRIB3 in response to stress	BlackBoxEvent	Response of EIF2AK1 (HRI) to heme deficiency	nucleoplasm	1	15775988
+R-HSA-9648880	2	Ferriheme dissociates from p-T-EIF2AK1:2xferriheme dimer	Reaction	Response of EIF2AK1 (HRI) to heme deficiency	cytosol	2	28814160
+R-HSA-9653724	3	Transcription of ATF5	BlackBoxEvent	Response of EIF2AK1 (HRI) to heme deficiency	cytosol/nucleoplasm	1	17140605
+R-HSA-9655071	2	Transcription of DDIT3 (CHOP, GADD153) in response to heme deficiency	BlackBoxEvent	Response of EIF2AK1 (HRI) to heme deficiency	nucleoplasm	3	
+R-HSA-9654774	2	Transcription of PPP1R15A	BlackBoxEvent	Response of EIF2AK1 (HRI) to heme deficiency	cytosol/nucleoplasm	1	11163539
+R-HSA-9653745	2	Translation of ATF5	BlackBoxEvent	Response of EIF2AK1 (HRI) to heme deficiency	cytosol/nucleoplasm	1	18055463
+R-HSA-9650722	3	Translation of DDIT3	BlackBoxEvent	Response of EIF2AK1 (HRI) to heme deficiency	cytosol/nucleoplasm	1	11691921
+R-HSA-9650710	2	Translation of PPP1R15A	BlackBoxEvent	Response of EIF2AK1 (HRI) to heme deficiency	cytosol	1	
+R-HSA-9648888	2	p-T,T486,T488-EIF2AK1 phosphorylates EIF2S1 (eIF2-alpha)	Reaction	Response of EIF2AK1 (HRI) to heme deficiency	cytosol	2	
+R-HSA-9648883	2	p-T-EIF2AK1:ferriheme dimer autophosphorylates	Reaction	Response of EIF2AK1 (HRI) to heme deficiency	cytosol	1	
+R-HSA-9635804	3	ATF4 and phospho-ATF2 bind the DDIT3 promoter	Reaction	Response of EIF2AK4 (GCN2) to amino acid deficiency	nucleoplasm	0	10982836
+R-HSA-9635892	3	ATF4 binds the ATF3 gene	Reaction	Response of EIF2AK4 (GCN2) to amino acid deficiency	nucleoplasm	0	15385533
+R-HSA-9635936	3	ATF4 binds the CEBPB gene	Reaction	Response of EIF2AK4 (GCN2) to amino acid deficiency	nucleoplasm	0	16026328
+R-HSA-9633005	3	EIF2AK4 (GCN2) binds tRNA	Reaction	Response of EIF2AK4 (GCN2) to amino acid deficiency	cytosol	2	30804176
+R-HSA-9633742	3	EIF2AK4 (GCN2) dimer autophosphorylates	Reaction	Response of EIF2AK4 (GCN2) to amino acid deficiency	cytosol	2	
+R-HSA-9635918	3	Expression of CEBPB in response to stress	BlackBoxEvent	Response of EIF2AK4 (GCN2) to amino acid deficiency	nucleoplasm	0	16026328
+R-HSA-9634669	3	IMPACT binds GCN1	Reaction	Response of EIF2AK4 (GCN2) to amino acid deficiency	cytosol	1	
+R-HSA-9644926	3	Transcription of DDIT3 (CHOP, GADD153) in response to amino acid deficiency	BlackBoxEvent	Response of EIF2AK4 (GCN2) to amino acid deficiency	nucleoplasm	2	10982836
+R-HSA-9633008	3	p-T899-EIF2AK4 (GCN2) phosphorylates EIF2AS1	Reaction	Response of EIF2AK4 (GCN2) to amino acid deficiency	cytosol	2	
+R-HSA-4568740	3	AP-1 stimulates IL1A transcription	BlackBoxEvent	Senescence-Associated Secretory Phenotype (SASP)	extracellular region/nucleoplasm	0	10432220
+R-HSA-3797202	4	AP-1 stimulates transcription of IGFBP7	BlackBoxEvent	Senescence-Associated Secretory Phenotype (SASP)	extracellular region/nucleoplasm	0	18267069
+R-HSA-3797196	3	AP-1 transcription factor binds IGFBP7 promoter	Reaction	Senescence-Associated Secretory Phenotype (SASP)	nucleoplasm	0	18267069
+R-HSA-4568737	3	AP-1 transcription factor binds IL1A promoter	Reaction	Senescence-Associated Secretory Phenotype (SASP)	nucleoplasm	0	10432220
+R-HSA-3857305	4	Activated CEBPB and NFKB complex bind IL6 promoter	Reaction	Senescence-Associated Secretory Phenotype (SASP)	nucleoplasm	0	18411265
+R-HSA-3857308	3	Activated CEBPB and NFKB complex bind IL8 promoter	Reaction	Senescence-Associated Secretory Phenotype (SASP)	nucleoplasm	0	18411265
+R-HSA-3857345	2	Activated CEBPB binds CDKN2B promoter	Reaction	Senescence-Associated Secretory Phenotype (SASP)	nucleoplasm	0	18555778
+R-HSA-3857348	3	Activated CEBPB stimulates transcription of CDKN2B	BlackBoxEvent	Senescence-Associated Secretory Phenotype (SASP)	nucleoplasm	0	18555778
+R-HSA-3858387	5	Activated STAT3 positively regulates CEBPB transcription	BlackBoxEvent	Senescence-Associated Secretory Phenotype (SASP)	nucleoplasm	0	11114305
+R-HSA-3788708	5	CDKN1A (p21) prevents association of Cyclin A:Cdk2 with Cdh1	Reaction	Senescence-Associated Secretory Phenotype (SASP)	nucleoplasm	0	11340163
+R-HSA-3788705	4	CDKN1A (p21) prevents phosphorylation of Cdh1 by Cyclin A:Cdk2	Reaction	Senescence-Associated Secretory Phenotype (SASP)	nucleoplasm	0	10548110
+R-HSA-3857336	2	CEBPB homodimerization	Reaction	Senescence-Associated Secretory Phenotype (SASP)	nucleoplasm	0	20351173
+R-HSA-3788725	2	Cdh1:APC/C complex binds EHMT1:EHMT2	Reaction	Senescence-Associated Secretory Phenotype (SASP)	nucleoplasm	0	15774718
+R-HSA-3788724	2	Cdh1:APC/C ubiquitinates EHMT1 and EHMT2	Reaction	Senescence-Associated Secretory Phenotype (SASP)	nucleoplasm	0	22178396
+R-HSA-3788748	2	EHMT1:EHMT2 methylates IL6 promoter	Reaction	Senescence-Associated Secretory Phenotype (SASP)	nucleoplasm	0	22178396
+R-HSA-3788745	2	EHMT1:EHMT2 methylates IL8 promoter	Reaction	Senescence-Associated Secretory Phenotype (SASP)	nucleoplasm	0	22178396
+R-HSA-198746	5	ERK1/2/5 activate RSK1/2/3	Reaction	Senescence-Associated Secretory Phenotype (SASP)	nucleoplasm	0	12832467
+R-HSA-3857329	4	MAPK3 (ERK1) and MAPK1 (ERK2) phosphorylate CEBPB	Reaction	Senescence-Associated Secretory Phenotype (SASP)	nucleoplasm	0	8384717
+R-HSA-3857328	3	RPS6KA1/2/3 phosphorylates CEBPB on S321	Reaction	Senescence-Associated Secretory Phenotype (SASP)	nucleoplasm	1	20351173
+R-HSA-3790130	6	Regulation of IL6 transcription	BlackBoxEvent	Senescence-Associated Secretory Phenotype (SASP)	extracellular region/nucleoplasm	0	11114305
+R-HSA-3790137	5	Stimulation of IL8 transcription in senescent cells	BlackBoxEvent	Senescence-Associated Secretory Phenotype (SASP)	extracellular region/nucleoplasm	0	18411265
+R-HSA-9865748	1	PDE4D5 in p-S26-ANXA2:PP2A:PDE4D5:ITGA5:ITGB1:fibronectin hydrolyzes cAMP to yield AMP	Reaction	Turbulent (oscillatory, disturbed) flow shear stress activates signaling by PIEZO1 and integrins in endothelial cells	cytosol/plasma membrane	1	
+R-HSA-9865226	1	PP2A dephosphorylates serine-127 of YAP1	Reaction	Turbulent (oscillatory, disturbed) flow shear stress activates signaling by PIEZO1 and integrins in endothelial cells	cytosol	0	31408443
+R-HSA-9865238	1	PP2A dephosphorylates serine-715 of PDE4D5 in p-S715-PDE4D5:integrin alpha5:integrin beta1:fibronectin	Reaction	Turbulent (oscillatory, disturbed) flow shear stress activates signaling by PIEZO1 and integrins in endothelial cells	plasma membrane	1	
+R-HSA-9865520	1	PPP2CA and PPP2R1A,B bind PPP2R2A in p-S26-ANXA2:p-S715-PDE4D5:ITGA5:ITGB1:fibronectin	Reaction	Turbulent (oscillatory, disturbed) flow shear stress activates signaling by PIEZO1 and integrins in endothelial cells	plasma membrane	1	
+R-HSA-9865501	1	PPP2R2A binds p-S715-PDE4D5 in p-S26-ANXA2:p-S715-PDE4D5:ITGA5:ITGB1:fibronectin	Reaction	Turbulent (oscillatory, disturbed) flow shear stress activates signaling by PIEZO1 and integrins in endothelial cells	plasma membrane	1	
+R-HSA-9861486	1	PTK2 (FAK) and Gq/11 enhance the degradation of NFKBIA (IkBalpha), phosphorylation of RELA (p65) on serine-536, and translocation of p-S536-RELA:NFKB1 (p65:p50) to the nucleus	BlackBoxEvent	Turbulent (oscillatory, disturbed) flow shear stress activates signaling by PIEZO1 and integrins in endothelial cells	cytosol/nucleoplasm	0	25798060
+R-HSA-9865167	1	PTPN1 (PTP1B) dephosphorylates tyrosine-24 of ANXA2 (Annexin-2)	Reaction	Turbulent (oscillatory, disturbed) flow shear stress activates signaling by PIEZO1 and integrins in endothelial cells	cytosol	0	32673515
+R-HSA-9865184	1	Phosphorylation of ABL1 on tyrosine-393 in response to oscillatory shear stress	BlackBoxEvent	Turbulent (oscillatory, disturbed) flow shear stress activates signaling by PIEZO1 and integrins in endothelial cells	cytosol	0	30629551
+R-HSA-9865492	1	Phosphorylation of IKBKE on serine-172 in response to low shear stress	BlackBoxEvent	Turbulent (oscillatory, disturbed) flow shear stress activates signaling by PIEZO1 and integrins in endothelial cells	cytosol	0	33370582
+R-HSA-9861484	1	Phosphorylation of PTK2 (FAK) on tyrosine-397 in response to turbulent blood flow	BlackBoxEvent	Turbulent (oscillatory, disturbed) flow shear stress activates signaling by PIEZO1 and integrins in endothelial cells	cytosol	0	30194266
+R-HSA-9865511	1	Phosphorylation of STAT1 on tyrosine-701 is enhanced by p-S172-IKBKE	BlackBoxEvent	Turbulent (oscillatory, disturbed) flow shear stress activates signaling by PIEZO1 and integrins in endothelial cells	cytosol	0	32037480
+R-HSA-9865215	1	p-S26-ANXA2 binds integrin alpha5:beta1 at the plasma membrane	Reaction	Turbulent (oscillatory, disturbed) flow shear stress activates signaling by PIEZO1 and integrins in endothelial cells	cytosol/plasma membrane	0	15226372
+R-HSA-9865228	1	p-S26-ANXA2:integrin alpha5:integrin beta1 (p-S26-ANXA2:ITGA5:ITGB1) binds fibronectin (FN1) matrix	Reaction	Turbulent (oscillatory, disturbed) flow shear stress activates signaling by PIEZO1 and integrins in endothelial cells	extracellular region/plasma membrane	1	30629551
+R-HSA-9865182	1	p-S715-PDE4D5 binds p-S26-ANXA2:integrin alpha5:integrin beta1:fibronectin (p-S26-ANXA2:ITGA5:ITGB1:fibronectin)	Reaction	Turbulent (oscillatory, disturbed) flow shear stress activates signaling by PIEZO1 and integrins in endothelial cells	cytosol/extracellular region/plasma membrane	1	
+R-HSA-9865196	1	p-Y393-ABL1 phosphorylates tyrosine-407 of YAP1	Reaction	Turbulent (oscillatory, disturbed) flow shear stress activates signaling by PIEZO1 and integrins in endothelial cells	cytosol	0	18280240
+R-HSA-9861469	1	p-Y397-PTK2 (FAK) phosphorylates CHUK (IKKA)	Reaction	Turbulent (oscillatory, disturbed) flow shear stress activates signaling by PIEZO1 and integrins in endothelial cells	cytosol	0	25798060
+R-HSA-9865176	1	p-Y407-YAP1 translocates from the cytosol to the nucleoplasm	BlackBoxEvent	Turbulent (oscillatory, disturbed) flow shear stress activates signaling by PIEZO1 and integrins in endothelial cells	cytosol/nucleoplasm	0	21654799
+R-HSA-9865524	1	p-Y701-STAT1 binds the NLRP3 gene	Reaction	Turbulent (oscillatory, disturbed) flow shear stress activates signaling by PIEZO1 and integrins in endothelial cells	nucleoplasm	0	38315275
+R-HSA-8985983	1	p-Y701-STAT1 dimer translocates from the cytosol to the nucleus	BlackBoxEvent	Turbulent (oscillatory, disturbed) flow shear stress activates signaling by PIEZO1 and integrins in endothelial cells	cytosol/nucleoplasm	0	38315275
+R-HSA-8985943	3	p-Y701-STAT1 dimerizes	Reaction	Turbulent (oscillatory, disturbed) flow shear stress activates signaling by PIEZO1 and integrins in endothelial cells	cytosol	0	18591661
+R-HSA-1791069	5	Expression of ACADVL	BlackBoxEvent	XBP1(S) activates chaperone genes	mitochondrial matrix/nucleoplasm	0	16539657
+R-HSA-1791076	5	Expression of ADD1 (Adducin alpha)	BlackBoxEvent	XBP1(S) activates chaperone genes	cytosol/nucleoplasm	0	16539657
+R-HSA-1791064	5	Expression of ARFGAP1 (GAP)	BlackBoxEvent	XBP1(S) activates chaperone genes	cytosol/nucleoplasm	0	16539657
+R-HSA-1791184	5	Expression of ATP6VOD1	BlackBoxEvent	XBP1(S) activates chaperone genes	endosome membrane/nucleoplasm	0	16539657
+R-HSA-1791102	5	Expression of C19orf10	BlackBoxEvent	XBP1(S) activates chaperone genes	endoplasmic reticulum lumen/nucleoplasm	0	16539657
+R-HSA-1791130	4	Expression of CTDSP2	BlackBoxEvent	XBP1(S) activates chaperone genes	nucleoplasm	0	16539657
+R-HSA-1791158	4	Expression of CXXC1	BlackBoxEvent	XBP1(S) activates chaperone genes	nucleoplasm	0	16539657
+R-HSA-1791058	5	Expression of Cullin-7	BlackBoxEvent	XBP1(S) activates chaperone genes	cytosol/nucleoplasm	0	16539657
+R-HSA-1791092	5	Expression of DCTN1	BlackBoxEvent	XBP1(S) activates chaperone genes	cytosol/nucleoplasm	0	16539657
+R-HSA-1791116	4	Expression of DDX11	BlackBoxEvent	XBP1(S) activates chaperone genes	nucleoplasm	0	16539657
+R-HSA-1791075	5	Expression of DNAJB11	BlackBoxEvent	XBP1(S) activates chaperone genes	endoplasmic reticulum lumen/nucleoplasm	0	10827079
+R-HSA-1791124	5	Expression of DNAJB9	BlackBoxEvent	XBP1(S) activates chaperone genes	endoplasmic reticulum membrane/nucleoplasm	0	16539657
+R-HSA-1791157	5	Expression of DNAJC3 (p58IPK)	BlackBoxEvent	XBP1(S) activates chaperone genes	endoplasmic reticulum lumen/nucleoplasm	0	8666242
+R-HSA-1791155	5	Expression of EDEM	BlackBoxEvent	XBP1(S) activates chaperone genes	endoplasmic reticulum membrane/nucleoplasm	0	16461360
+R-HSA-8953336	4	Expression of EXTL1	BlackBoxEvent	XBP1(S) activates chaperone genes	endoplasmic reticulum membrane/nucleoplasm	0	9037597
+R-HSA-8953356	4	Expression of EXTL2	BlackBoxEvent	XBP1(S) activates chaperone genes	endoplasmic reticulum membrane/nucleoplasm	0	9450183
+R-HSA-1791144	5	Expression of EXTL3	BlackBoxEvent	XBP1(S) activates chaperone genes	endoplasmic reticulum membrane/nucleoplasm	0	16539657
+R-HSA-1791114	5	Expression of FKBP14	BlackBoxEvent	XBP1(S) activates chaperone genes	endoplasmic reticulum membrane/nucleoplasm	0	16539657
+R-HSA-1791088	5	Expression of GFPT1	BlackBoxEvent	XBP1(S) activates chaperone genes	cytosol/nucleoplasm	0	16539657
+R-HSA-1791154	5	Expression of GOSR2	BlackBoxEvent	XBP1(S) activates chaperone genes	endoplasmic reticulum-Golgi intermediate compartment membrane/nucleoplasm	0	16539657
+R-HSA-1791054	5	Expression of GSK3A	BlackBoxEvent	XBP1(S) activates chaperone genes	cytosol/nucleoplasm	0	16539657
+R-HSA-1791112	4	Expression of HDGF	BlackBoxEvent	XBP1(S) activates chaperone genes	nucleoplasm	0	16539657
+R-HSA-1791066	5	Expression of HYOU1	BlackBoxEvent	XBP1(S) activates chaperone genes	endoplasmic reticulum lumen/nucleoplasm	0	16539657
+R-HSA-1791123	5	Expression of KDELR3	BlackBoxEvent	XBP1(S) activates chaperone genes	endoplasmic reticulum membrane/nucleoplasm	0	16539657
+R-HSA-1791177	5	Expression of KLHDC3	BlackBoxEvent	XBP1(S) activates chaperone genes	cytosol/nucleoplasm	0	16539657
+R-HSA-1791128	5	Expression of LMNA	BlackBoxEvent	XBP1(S) activates chaperone genes	nuclear envelope/nucleoplasm	0	16539657
+R-HSA-1791122	5	Expression of PDIA5	BlackBoxEvent	XBP1(S) activates chaperone genes	endoplasmic reticulum membrane/nucleoplasm	0	16539657
+R-HSA-1791131	5	Expression of PDIA6 (Protein disulfide-isomerase A6)	BlackBoxEvent	XBP1(S) activates chaperone genes	endoplasmic reticulum membrane/nucleoplasm	0	12204115
+R-HSA-1791071	5	Expression of PLA2G4B	BlackBoxEvent	XBP1(S) activates chaperone genes	cytosol/nucleoplasm	0	16539657
+R-HSA-1791096	5	Expression of PPP2R5B	BlackBoxEvent	XBP1(S) activates chaperone genes	cytosol/nucleoplasm	0	16539657
+R-HSA-1791167	5	Expression of SERP1 (RAMP4)	BlackBoxEvent	XBP1(S) activates chaperone genes	endoplasmic reticulum membrane/nucleoplasm	0	10601334
+R-HSA-1791134	5	Expression of SHC1	BlackBoxEvent	XBP1(S) activates chaperone genes	cytosol/nucleoplasm	0	16539657
+R-HSA-1791139	5	Expression of SRPR (SRP Receptor subunit alpha)	BlackBoxEvent	XBP1(S) activates chaperone genes	endoplasmic reticulum membrane/nucleoplasm	0	16539657
+R-HSA-1791060	5	Expression of SRPRB (SRP Receptor subunit beta)	BlackBoxEvent	XBP1(S) activates chaperone genes	endoplasmic reticulum membrane/nucleoplasm	0	16539657
+R-HSA-1791164	5	Expression of SSR1 (Trap alpha)	BlackBoxEvent	XBP1(S) activates chaperone genes	endoplasmic reticulum membrane/nucleoplasm	0	16539657
+R-HSA-1791108	5	Expression of SULT1A3	BlackBoxEvent	XBP1(S) activates chaperone genes	cytosol/nucleoplasm	0	16539657
+R-HSA-1791084	5	Expression of SYVN1 (HRD1)	BlackBoxEvent	XBP1(S) activates chaperone genes	endoplasmic reticulum membrane/nucleoplasm	0	18664523
+R-HSA-1791083	5	Expression of Sec12	BlackBoxEvent	XBP1(S) activates chaperone genes	endoplasmic reticulum membrane/nucleoplasm	0	16539657
+R-HSA-1791133	5	Expression of Sec31A	BlackBoxEvent	XBP1(S) activates chaperone genes	endoplasmic reticulum membrane/nucleoplasm	0	16539657
+R-HSA-1791156	4	Expression of TATDN2	BlackBoxEvent	XBP1(S) activates chaperone genes	nucleoplasm	0	16539657
+R-HSA-1791138	5	Expression of TPP1	BlackBoxEvent	XBP1(S) activates chaperone genes	lysosomal lumen/nucleoplasm	0	16539657
+R-HSA-1791057	4	Expression of TSPYL2	BlackBoxEvent	XBP1(S) activates chaperone genes	nucleoplasm	0	16539657
+R-HSA-1791137	5	Expression of Talin-1	BlackBoxEvent	XBP1(S) activates chaperone genes	cytosol/nucleoplasm	0	16539657
+R-HSA-1791169	5	Expression of WFS1	BlackBoxEvent	XBP1(S) activates chaperone genes	endoplasmic reticulum membrane/nucleoplasm	0	16539657
+R-HSA-1791172	5	Expression of WIPI1	BlackBoxEvent	XBP1(S) activates chaperone genes	Golgi membrane/nucleoplasm	0	16539657
+R-HSA-1791143	5	Expression of YIF1A	BlackBoxEvent	XBP1(S) activates chaperone genes	endoplasmic reticulum membrane/nucleoplasm	0	16539657
+R-HSA-1791186	4	Expression of ZBTB17	BlackBoxEvent	XBP1(S) activates chaperone genes	nucleoplasm	0	16539657

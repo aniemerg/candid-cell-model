@@ -1,0 +1,185 @@
+event_id	version	event	kind	parent	compartments	inferred_count	first_pmid
+R-HSA-114263	3	Oligomerization of BAK at the mitochondrial membrane	Reaction	Activation and oligomerization of BAK protein	mitochondrial outer membrane	0	12721291
+R-HSA-139895	3	tBID activates BAK protein	Reaction	Activation and oligomerization of BAK protein	mitochondrial outer membrane	0	10950869
+R-HSA-168848	4	tBID binds to inactive BAK protein	Reaction	Activation and oligomerization of BAK protein	mitochondrial outer membrane	0	10950869
+R-HSA-198347	6	AKT phosphorylates BAD	Reaction	Activation of BAD and translocation to mitochondria	cytosol	1	15183529
+R-HSA-139906	3	Activation of BAD by calcineurin	Reaction	Activation of BAD and translocation to mitochondria	cytosol	0	10195903
+R-HSA-139897	3	BAD displaces tBID from BCL-2 sequestration	Reaction	Activation of BAD and translocation to mitochondria	mitochondrial outer membrane	0	
+R-HSA-139899	3	Sequestration of BAD protein by 14-3-3	Reaction	Activation of BAD and translocation to mitochondria	cytosol	0	10949026
+R-HSA-139905	4	Translocation of activated BAD protein to mitochondria	Reaction	Activation of BAD and translocation to mitochondria	cytosol/mitochondrial outer membrane	0	10195903
+R-HSA-139918	4	Phosphorylation of BIM by JNK	Reaction	Activation of BIM and translocation to mitochondria	cytosol/plasma membrane	0	12591950
+R-HSA-139919	5	Translocation of BIM to mitochondria	Reaction	Activation of BIM and translocation to mitochondria	cytosol/mitochondrial outer membrane	0	10198631
+R-HSA-139908	4	Phosphorylation of DLC2 by MAPK8	Reaction	Activation of BMF and translocation to mitochondria	cytosol/plasma membrane	0	12591950
+R-HSA-139909	5	Translocation of BMF to mitochondria	Reaction	Activation of BMF and translocation to mitochondria	cytosol/mitochondrial outer membrane	0	11546872
+R-HSA-4331327	3	E2F1 binds PMAIP1 (NOXA) promoter	Reaction	Activation of NOXA and translocation to mitochondria	nucleoplasm	0	14684737
+R-HSA-4331331	6	TP53 binds the PMAIP1 (NOXA) promoter	Reaction	Activation of NOXA and translocation to mitochondria	nucleoplasm	0	10807576
+R-HSA-140214	6	TP53 stimulates PMAIP1 (NOXA) expression	BlackBoxEvent	Activation of NOXA and translocation to mitochondria	nucleoplasm	0	10807576
+R-HSA-140217	4	Transactivation of PMAIP1 (NOXA) by E2F1	BlackBoxEvent	Activation of NOXA and translocation to mitochondria	nucleoplasm	0	14684737
+R-HSA-140216	4	Translocation of PMAIP1 (NOXA) to mitochondria	Reaction	Activation of NOXA and translocation to mitochondria	cytosol/mitochondrial outer membrane	0	10807576
+R-HSA-4331324	3	E2F1 binds BBC3 (PUMA) promoter	Reaction	Activation of PUMA and translocation to mitochondria	nucleoplasm	0	14684737
+R-HSA-4331340	6	TP53 binds the BBC3 (PUMA) promoter	Reaction	Activation of PUMA and translocation to mitochondria	nucleoplasm	0	11463392
+R-HSA-139913	7	TP53 stimulates BBC3 (PUMA) expression	BlackBoxEvent	Activation of PUMA and translocation to mitochondria	nucleoplasm	0	11463392
+R-HSA-140221	4	Transactivation of BBC3 (PUMA) by E2F1	BlackBoxEvent	Activation of PUMA and translocation to mitochondria	nucleoplasm	0	14684737
+R-HSA-139914	4	Translocation of BBC3 (PUMA) protein to mitochondria	Reaction	Activation of PUMA and translocation to mitochondria	cytosol/mitochondrial outer membrane	0	
+R-HSA-114252	7	Cleavage of Procaspase-3 by the apoptosome	Reaction	Activation of caspases through apoptosome-mediated cleavage	cytosol	0	10206961
+R-HSA-114261	7	Cleavage of Procaspase-7 by the apoptosome	Reaction	Activation of caspases through apoptosome-mediated cleavage	cytosol	0	11701129
+R-HSA-139898	4	Caspase-8 activates BID by cleavage	Reaction	Activation, myristolyation of BID and translocation to mitochondria	cytosol	0	12804595
+R-HSA-139893	4	Granzyme-B activates BID by cleavage	Reaction	Activation, myristolyation of BID and translocation to mitochondria	cytosol	0	11114298
+R-HSA-141367	3	Myristoylation of tBID by NMT1	Reaction	Activation, myristolyation of BID and translocation to mitochondria	cytosol	0	11099414
+R-HSA-139920	3	Translocation of tBID to mitochondria	Reaction	Activation, myristolyation of BID and translocation to mitochondria	cytosol/mitochondrial outer membrane	0	11099414
+R-HSA-114275	3	Oligomerization of BAX at the mitochondrial membrane	Reaction	Activation, translocation and oligomerization of BAX	mitochondrial outer membrane	0	11136736
+R-HSA-114264	4	Translocation of activated BAX to the mitochondria	Reaction	Activation, translocation and oligomerization of BAX	cytosol/mitochondrial outer membrane	0	10629050
+R-HSA-139917	3	tBID activates BAX protein	Reaction	Activation, translocation and oligomerization of BAX	cytosol	0	10629050
+R-HSA-168849	4	tBID binds to inactive BAX protein	Reaction	Activation, translocation and oligomerization of BAX	cytosol	0	10629050
+R-HSA-211191	2	Association of DFF with alpha:beta importin	Reaction	Apoptosis induced DNA fragmentation	cytosol	0	17938174
+R-HSA-211224	2	Association of DFF40 with DFF45	Reaction	Apoptosis induced DNA fragmentation	cytosol	0	9108473
+R-HSA-211239	2	Association of DFF40 with chromatin	Reaction	Apoptosis induced DNA fragmentation	nucleoplasm	0	10318789
+R-HSA-266204	2	Association of HMGB1/HMGB2 with chromatin	Reaction	Apoptosis induced DNA fragmentation	nucleoplasm	0	18239742
+R-HSA-211190	3	Caspase 3-mediated cleavage of DFF45 (117)	Reaction	Apoptosis induced DNA fragmentation	nucleoplasm	0	9108473
+R-HSA-211186	2	Cleavage of DFF45 (224) by caspase-3	Reaction	Apoptosis induced DNA fragmentation	cytosol	0	9108473
+R-HSA-211247	3	Cleavage of DNA by DFF40	Reaction	Apoptosis induced DNA fragmentation	nucleoplasm	0	10713148
+R-HSA-211207	2	Cleaved fragments of DFF45 dissociate from DFF40	Reaction	Apoptosis induced DNA fragmentation	nucleoplasm	0	9108473
+R-HSA-9029667	2	DFF dissociates from importin-alpha:importin-beta	BlackBoxEvent	Apoptosis induced DNA fragmentation	nucleoplasm	0	17938174
+R-HSA-211193	3	Homodimerization of DFF40	Reaction	Apoptosis induced DNA fragmentation	nucleoplasm	0	10318789
+R-HSA-211206	2	Translocation of DFF to the nucleus	Reaction	Apoptosis induced DNA fragmentation	nuclear envelope	0	17938174
+R-HSA-211219	4	Translocation of caspase-3 to the nucleus	Reaction	Apoptosis induced DNA fragmentation	nuclear envelope	0	15569692
+R-HSA-202969	4	Caspase mediated cleavage of beta-catenin	Reaction	Apoptotic cleavage of cell adhesion proteins	cytosol	0	10748026
+R-HSA-202917	3	Caspase-mediated cleavage of Desmoglein 1	Reaction	Apoptotic cleavage of cell adhesion proteins	cytosol/plasma membrane	0	16286477
+R-HSA-351877	3	Caspase-mediated cleavage of Desmoglein 2	Reaction	Apoptotic cleavage of cell adhesion proteins	plasma membrane	0	17559062
+R-HSA-201631	4	Caspase-mediated cleavage of Desmoglein 3	Reaction	Apoptotic cleavage of cell adhesion proteins	cytosol/plasma membrane	0	11500511
+R-HSA-201636	3	Caspase-mediated cleavage of Desmoplakin	Reaction	Apoptotic cleavage of cell adhesion proteins	cytosol	0	11500511
+R-HSA-202939	4	Caspase-mediated cleavage of E-Cadherin	Reaction	Apoptotic cleavage of cell adhesion proteins	plasma membrane	0	11076937
+R-HSA-351913	3	Caspase-mediated cleavage of TJP1	Reaction	Apoptotic cleavage of cell adhesion proteins	plasma membrane	0	15054114
+R-HSA-351871	3	Caspase-mediated cleavage of Z0-2	Reaction	Apoptotic cleavage of cell adhesion proteins	plasma membrane	0	15054114
+R-HSA-351876	3	Caspase-mediated cleavage of occludin	Reaction	Apoptotic cleavage of cell adhesion proteins	cytosol	0	15054114
+R-HSA-201595	3	Caspase-mediated cleavage of plakophilin-1	Reaction	Apoptotic cleavage of cell adhesion proteins	plasma membrane	0	11500511
+R-HSA-212552	4	Caspase 3-mediated cleavage of PKC delta	Reaction	Apoptotic cleavage of cellular proteins	cytosol	0	8976194
+R-HSA-202947	4	Caspase mediated cleavage of APC	Reaction	Apoptotic cleavage of cellular proteins	cytosol	0	10200466
+R-HSA-351894	2	Caspase mediated cleavage of BAP31	Reaction	Apoptotic cleavage of cellular proteins	endoplasmic reticulum membrane	0	12668660
+R-HSA-202960	4	Caspase mediated cleavage of C-IAP1	Reaction	Apoptotic cleavage of cellular proteins	cytosol	0	11106668
+R-HSA-9029680	2	Caspase-7 translocates to the nucleus	BlackBoxEvent	Apoptotic cleavage of cellular proteins	nucleoplasm	0	10453075
+R-HSA-201630	3	Caspase-mediated cleavage of Acinus	Reaction	Apoptotic cleavage of cellular proteins	cytosol	0	10490026
+R-HSA-351849	3	Caspase-mediated cleavage of Etk	Reaction	Apoptotic cleavage of cellular proteins	cytosol	0	11278797
+R-HSA-201634	3	Caspase-mediated cleavage of FADK 1	Reaction	Apoptotic cleavage of cellular proteins	cytosol	0	9325343
+R-HSA-350651	3	Caspase-mediated cleavage of MASK	Reaction	Apoptotic cleavage of cellular proteins	cytosol	0	11741893
+R-HSA-351901	3	Caspase-mediated cleavage of MST3	Reaction	Apoptotic cleavage of cellular proteins	cytosol	0	12107159
+R-HSA-201603	4	Caspase-mediated cleavage of PKC theta	Reaction	Apoptotic cleavage of cellular proteins	cytosol	0	9252332
+R-HSA-201611	4	Caspase-mediated cleavage of Rock-1	Reaction	Apoptotic cleavage of cellular proteins	cytosol	0	16983089
+R-HSA-351936	3	Caspase-mediated cleavage of claspin	Reaction	Apoptotic cleavage of cellular proteins	nucleoplasm	0	16123041
+R-HSA-201640	4	Caspase-mediated cleavage of farnesyltransferase/geranyl- geranyltransferase subunit alpha	Reaction	Apoptotic cleavage of cellular proteins	cytosol	0	11313965
+R-HSA-352268	3	Cleavage of Satb1	Reaction	Apoptotic cleavage of cellular proteins	nucleoplasm	0	11463840
+R-HSA-351948	3	Mitochondrial recruitment of Drp1	Reaction	Apoptotic execution phase	cytosol/mitochondrial outer membrane	0	12668660
+R-HSA-351947	3	Nuclear translocation of catalytic domain of Mst3	Reaction	Apoptotic execution phase	nuclear envelope	0	12107159
+R-HSA-351863	2	Translocation of active caspase-8 to the mitochondrial membrane	Reaction	Apoptotic execution phase	cytosol/mitochondrial outer membrane	0	15254227
+R-HSA-9645692	2	C1QBP promotes translocation of p14ARF to the mitochondrial matrix	BlackBoxEvent	Apoptotic factor-mediated response	cytosol/mitochondrial matrix	0	18538737
+R-HSA-9645694	2	p14ARF binds C1QBP	Reaction	Apoptotic factor-mediated response	cytosol	0	18538737
+R-HSA-508162	4	BH3 only proteins associate with and inactivate anti-apoptotic BCL-XL	Reaction	BH3-only proteins associate with and inactivate anti-apoptotic BCL-2 members	mitochondrial outer membrane	0	10195903
+R-HSA-508163	4	BH3-only proteins associate with and inactivate anti-apoptotic BCL-2	Reaction	BH3-only proteins associate with and inactivate anti-apoptotic BCL-2 members	mitochondrial outer membrane	0	10198631
+R-HSA-6790025	5	Expression of BCL2, BCL2L1	BlackBoxEvent	BH3-only proteins associate with and inactivate anti-apoptotic BCL-2 members	mitochondrial outer membrane/nucleoplasm	0	10023775
+R-HSA-114352	4	Sequestration of tBID by BCL-2	Reaction	BH3-only proteins associate with and inactivate anti-apoptotic BCL-2 members	mitochondrial outer membrane	0	12624108
+R-HSA-9029690	2	Caspase-6 translocates to the nucleus	BlackBoxEvent	Breakdown of the nuclear lamina	nuclear envelope	0	18445618
+R-HSA-264865	3	Caspase-mediated cleavage of Lamin A	Reaction	Breakdown of the nuclear lamina	nuclear envelope/nucleoplasm	0	8655646
+R-HSA-264871	3	Caspase-mediated cleavage of Lamin B1	Reaction	Breakdown of the nuclear lamina	nuclear envelope/nucleoplasm	0	8978814
+R-HSA-5675456	3	FLIP(L) and procaspase-8 form heterodimer	Reaction	CASP8 activity is inhibited	cytosol/plasma membrane	0	11463813
+R-HSA-3465429	3	FLIP(S) and procaspase-8 form heterodimer	Reaction	CASP8 activity is inhibited	cytosol/plasma membrane	0	11463813
+R-HSA-2562564	3	Caspase-8 processing within TLR4 complex	Reaction	Caspase activation via Death Receptors in the presence of ligand	cytosol/endosome membrane	0	12181749
+R-HSA-418845	4	Activation of caspase-3	Reaction	Caspase activation via Dependence Receptors in the absence of ligand	cytosol/plasma membrane	0	12011067
+R-HSA-373705	3	Caspase cleavage of DCC	Reaction	Caspase activation via Dependence Receptors in the absence of ligand	cytosol/plasma membrane	0	11248093
+R-HSA-418846	3	Caspase cleavage of UNC5A	Reaction	Caspase activation via Dependence Receptors in the absence of ligand	cytosol/plasma membrane	1	
+R-HSA-418852	3	Caspase cleavage of UNC5B	Reaction	Caspase activation via Dependence Receptors in the absence of ligand	cytosol/plasma membrane	1	
+R-HSA-373700	2	Caspase-9 binds DCC:DIP13alpha complex	Reaction	Caspase activation via Dependence Receptors in the absence of ligand	cytosol/plasma membrane	0	11248093
+R-HSA-418849	2	DAPK binds UNC5B	Reaction	Caspase activation via Dependence Receptors in the absence of ligand	cytosol	1	
+R-HSA-373717	2	DCC interacts with DIP13alpha	Reaction	Caspase activation via Dependence Receptors in the absence of ligand	plasma membrane	0	11248093
+R-HSA-374699	3	UNC5A binds NRAGE	Reaction	Caspase activation via Dependence Receptors in the absence of ligand	cytosol	1	
+R-HSA-202966	4	Caspase mediated cleavage of HIP-55	Reaction	Caspase-mediated cleavage of cytoskeletal proteins	cytosol	0	11689006
+R-HSA-202967	4	Caspase mediated cleavage of alpha-II-Fodrin	Reaction	Caspase-mediated cleavage of cytoskeletal proteins	cytosol	0	9624143
+R-HSA-350319	3	Caspase mediated cleavage of vimentin at IDVD (259)	Reaction	Caspase-mediated cleavage of cytoskeletal proteins	cytosol	0	11423904
+R-HSA-201639	4	Caspase-mediated cleavage of GAS2	Reaction	Caspase-mediated cleavage of cytoskeletal proteins	cytosol	0	10564664
+R-HSA-201629	3	Caspase-mediated cleavage of Tau	Reaction	Caspase-mediated cleavage of cytoskeletal proteins	cytosol	0	10899937
+R-HSA-201608	4	Caspase-mediated cleavage of alpha adducin	Reaction	Caspase-mediated cleavage of cytoskeletal proteins	cytosol	0	10823823
+R-HSA-201622	3	Caspase-mediated cleavage of gelsolin	Reaction	Caspase-mediated cleavage of cytoskeletal proteins	cytosol	0	9323209
+R-HSA-201637	3	Caspase-mediated cleavage of plectin-1	Reaction	Caspase-mediated cleavage of cytoskeletal proteins	cytosol	0	10891503
+R-HSA-201628	3	Caspase-mediated cleavage of vimentin at DSVD (85)	Reaction	Caspase-mediated cleavage of cytoskeletal proteins	cytosol	0	11423904
+R-HSA-350318	2	Caspase-mediated cleavage of vimentin at TNLD (429)	Reaction	Caspase-mediated cleavage of cytoskeletal proteins	cytosol	0	10469173
+R-HSA-73945	5	FAS-mediated dimerization of procaspase-8	Reaction	Dimerization of procaspase-8	cytosol/plasma membrane	0	12912912
+R-HSA-141159	5	TNF-mediated dimerization of procaspase-8	Reaction	Dimerization of procaspase-8	cytosol	0	12620240
+R-HSA-141156	5	TRAIL-mediated dimerization of procaspase-8	Reaction	Dimerization of procaspase-8	cytosol/plasma membrane	0	10894160
+R-HSA-114254	6	CYCS binds to APAF1	Reaction	Formation of apoptosome	cytosol	0	23521171
+R-HSA-114256	6	CYCS:APAF1 binds procaspase-9	Reaction	Formation of apoptosome	cytosol	0	25313070
+R-HSA-114259	4	Cleavage of Procaspase‑9 to caspase‑9	Reaction	Formation of apoptosome	cytosol	0	9390557
+R-HSA-9627056	2	Procaspase 9 forms dimer	Reaction	Formation of apoptosome	cytosol	0	11734640
+R-HSA-9647680	3	CASP1 cleaves GSDMD	BlackBoxEvent	Pyroptosis	cytosol	0	26375003
+R-HSA-9686088	3	CASP3 cleaves GSDMD	BlackBoxEvent	Pyroptosis	cytosol	0	28392147
+R-HSA-9647632	3	CASP3 cleaves GSDME	BlackBoxEvent	Pyroptosis	cytosol	0	28045099
+R-HSA-9948146	1	CASP4 cleaves GSDMD	BlackBoxEvent	Pyroptosis	cytosol	0	26375003
+R-HSA-9947997	1	CASP5 cleaves GSDMD	BlackBoxEvent	Pyroptosis	cytosol	0	26375003
+R-HSA-9710106	3	ELANE cleaves GSDMD	BlackBoxEvent	Pyroptosis	cytosol	0	29539421
+R-HSA-9647631	4	GSDMD (1-275) binds PIPs	Reaction	Pyroptosis	cytosol/plasma membrane	0	29898893
+R-HSA-9710353	4	GSDMD (1-275) binds cardiolipin	Reaction	Pyroptosis	cytosol/mitochondrial outer membrane	0	27281216
+R-HSA-9710294	3	GSDMD expression mediated by IRF2, IRF1	BlackBoxEvent	Pyroptosis	cytosol/nucleoplasm	0	31113851
+R-HSA-9647619	3	GSDMD forms ring‐shaped oligomers	Reaction	Pyroptosis	plasma membrane	0	27281216
+R-HSA-9647645	3	GSDMD oligomerizes into arc-, slit-shaped structures	Reaction	Pyroptosis	cytosol/plasma membrane	0	29898893
+R-HSA-9647660	3	GSDME (1-270) binds PIPs	Reaction	Pyroptosis	cytosol/plasma membrane	0	28045099
+R-HSA-9710354	3	GSDME (1-270) binds cardiolipin	Reaction	Pyroptosis	cytosol/mitochondrial outer membrane	0	27281216
+R-HSA-9710306	3	GSDME expression mediated by TP53, TP63	BlackBoxEvent	Pyroptosis	cytosol/nucleoplasm	0	16897187
+R-HSA-9710254	3	GSDME oligomerizes	Reaction	Pyroptosis	cytosol/plasma membrane	0	27281216
+R-HSA-9710263	3	GZMB cleaves GSDME	BlackBoxEvent	Pyroptosis	cytosol	0	32188940
+R-HSA-6805981	5	HMGB1 release from cells	BlackBoxEvent	Pyroptosis	extracellular region/nucleoplasm	0	12110890
+R-HSA-9710295	3	IRF2 or IRF1 binds the GSDMD gene promoter	Reaction	Pyroptosis	nucleoplasm	0	31113851
+R-HSA-449058	5	Interleukin-1 family are secreted	BlackBoxEvent	Pyroptosis	plasma membrane	0	17641058
+R-HSA-114284	7	Release of Cytochrome c from mitochondria	Reaction	Pyroptosis	mitochondrial outer membrane	0	12660240
+R-HSA-9710323	3	TP53 or TP63 binds the GSDME gene	Reaction	Pyroptosis	nucleoplasm	0	16897187
+R-HSA-5620975	3	MLKL binds PIPs	Reaction	RIPK1-mediated regulated necrosis	cytosol/plasma membrane	0	24316671
+R-HSA-5218891	4	RIPK1:RIPK3 oligomer binds MLKL	Reaction	RIPK1-mediated regulated necrosis	cytosol	0	22265413
+R-HSA-5218905	3	RIPK1:RIPK3 oligomerizes to form amyloid-like fibrils	Polymerisation	RIPK1-mediated regulated necrosis	cytosol	0	22817896
+R-HSA-5218906	4	RIPK3 phosphorylates MLKL	Reaction	RIPK1-mediated regulated necrosis	cytosol	0	22265413
+R-HSA-3465448	2	Caspase-8 and FLIP(L) processing at DISC	BlackBoxEvent	Regulation by c-FLIP	cytosol	0	10837247
+R-HSA-3465459	2	FLIP(L) and procaspase-8 form heterodimer in FasL/CD95 signaling	Reaction	Regulation by c-FLIP	cytosol/plasma membrane	0	11384965
+R-HSA-3371360	4	FLIP(L) and procaspase-8 form heterodimer in TNF signaling	Reaction	Regulation by c-FLIP	cytosol	0	12620240
+R-HSA-3371359	2	FLIP(L) and procaspase-8 form heterodimer in TRAIL signaling	Reaction	Regulation by c-FLIP	cytosol/plasma membrane	0	11384965
+R-HSA-8867344	2	OMA1 hydrolyses OPA1	Reaction	Regulation of Apoptosis	mitochondrial inner membrane/mitochondrial matrix	0	19001017
+R-HSA-211731	2	Interaction of PAK-2p34 with RGH10/ PS-GAP results in accumulation of PAK-2p34 in the perinuclear region	Reaction	Regulation of PAK-2p34 activity by PS-GAP/RHG10	cytosol	1	15471851
+R-HSA-211716	2	Rho GTPase-activating protein 10 (RHG10) interacts with caspase-activated PAK-2p34	Reaction	Regulation of PAK-2p34 activity by PS-GAP/RHG10	cytosol	1	15471851
+R-HSA-211715	2	Proteasome mediated degradation of PAK-2p34	BlackBoxEvent	Regulation of activated PAK-2p34 by proteasome mediated degradation	cytosol	1	12853446
+R-HSA-211734	2	Ubiquitination of PAK-2p34	BlackBoxEvent	Regulation of activated PAK-2p34 by proteasome mediated degradation	cytosol	1	
+R-HSA-9687625	2	ATP binds MLKL	Reaction	Regulation of necroptotic cell death	cytosol	0	29930286
+R-HSA-5675470	3	BIRC2/3 (cIAP1/2) is autoubiquitinated	BlackBoxEvent	Regulation of necroptotic cell death	cytosol	0	16282325
+R-HSA-9793444	2	ITCH polyubiquitinates MLKL at K50	BlackBoxEvent	Regulation of necroptotic cell death	cytosol	0	34999730
+R-HSA-9688456	2	MLKL binds FLOT1, FLOT2	Reaction	Regulation of necroptotic cell death	plasma membrane	0	31138766
+R-HSA-9698844	2	MLKL binds HSP90:CDC37	Reaction	Regulation of necroptotic cell death	cytosol	0	26775703
+R-HSA-9687638	2	MLKL binds IP4, IP5 and IP6	Reaction	Regulation of necroptotic cell death	cytosol	0	29883610
+R-HSA-9793451	2	MLKL binds ITCH	Reaction	Regulation of necroptotic cell death	cytosol	0	34999730
+R-HSA-9688832	2	MLKL binds PDCD6IP and SDCBP	Reaction	Regulation of necroptotic cell death	cytosol	0	31138766
+R-HSA-9687828	2	O-GlcNAcylation of RIPK3 (TLR4 signaling)	Reaction	Regulation of necroptotic cell death	cytosol	0	30770249
+R-HSA-9686922	2	PELI1 binds activated RIPK1:RIPK3	Reaction	Regulation of necroptotic cell death	cytosol	0	29883609
+R-HSA-9686920	2	PELI1 ubiquitinates RIPK3 at K363	BlackBoxEvent	Regulation of necroptotic cell death	cytosol	0	29883609
+R-HSA-9793485	2	PRKN polyubiquitinates RIPK3	BlackBoxEvent	Regulation of necroptotic cell death	cytosol	0	31358971
+R-HSA-5357828	4	RIPK1 is cleaved by CASP8	BlackBoxEvent	Regulation of necroptotic cell death	cytosol	0	10521396
+R-HSA-9688459	2	RIPK3 binds HSP90:CDC37	Reaction	Regulation of necroptotic cell death	cytosol	0	25852146
+R-HSA-9688838	2	RIPK3 binds STUB1	Reaction	Regulation of necroptotic cell death	cytosol	0	26900751
+R-HSA-9793472	2	RIPK3 binds p-S9-PRKN	Reaction	Regulation of necroptotic cell death	cytosol	0	31358971
+R-HSA-9686930	2	RIPK3 is cleaved by CASP8	BlackBoxEvent	Regulation of necroptotic cell death	plasma membrane	0	17644308
+R-HSA-9688831	2	STUB1 ubiquitinates RIPK3 at K55, K363	BlackBoxEvent	Regulation of necroptotic cell death	cytosol	0	26900751
+R-HSA-6805507	2	APAF1 binds AVEN	Reaction	Regulation of the apoptosome activity	cytosol	0	10949025
+R-HSA-6804596	2	APAF1:CYCS binds APIP	Reaction	Regulation of the apoptosome activity	cytosol	0	24367089
+R-HSA-6805426	2	CARD8 binds CASP9(1-416)	Reaction	Regulation of the apoptosome activity	cytosol	0	11408476
+R-HSA-9627089	3	CASP9 is phosphorylated at T412	Reaction	Regulation of the apoptosome activity	cytosol	0	18083711
+R-HSA-6804652	2	UACA binds apoptosome	Reaction	Regulation of the apoptosome activity	cytosol	1	15271982
+R-HSA-9627078	3	XIAP binds CASP9	Reaction	Regulation of the apoptosome activity	cytosol	0	12620238
+R-HSA-6805811	2	Release of SEPT4 from mitochondria	BlackBoxEvent	Release of apoptotic factors from the mitochondria	cytosol/mitochondrial outer membrane	0	11146656
+R-HSA-114307	5	Release of SMAC (DIABLO) from mitochondria	Reaction	Release of apoptotic factors from the mitochondria	mitochondrial outer membrane	0	10929711
+R-HSA-9627106	2	SMAC (DIABLO) forms dimer	Reaction	Release of apoptotic factors from the mitochondria	cytosol	0	10972280
+R-HSA-9627350	2	SMAC (DIABLO) binds XIAP	Reaction	SMAC (DIABLO) binds to IAPs	cytosol	0	10972280
+R-HSA-114361	4	SMAC binds XIAP within apoptosome	Reaction	SMAC (DIABLO) binds to IAPs	cytosol	1	11084335
+R-HSA-114306	4	SMAC binds XIAP:Caspase-3	Reaction	SMAC (DIABLO) binds to IAPs	cytosol	1	11257231
+R-HSA-114354	5	SMAC binds XIAP:Caspase-7	Reaction	SMAC (DIABLO) binds to IAPs	cytosol	0	11257231
+R-HSA-114419	5	Dissociation of Caspase-3 from DIABLO:XIAP:Caspase-3	Reaction	SMAC(DIABLO)-mediated dissociation of IAP:caspase complexes	cytosol	1	12874265
+R-HSA-114392	4	Dissociation of Caspase-7 from DIABLO:XIAP:Caspase-7	Reaction	SMAC(DIABLO)-mediated dissociation of IAP:caspase complexes	cytosol	0	11257231
+R-HSA-114440	4	Dissociation of DIABLO:XIAP from the apoptosome complex	Reaction	SMAC(DIABLO)-mediated dissociation of IAP:caspase complexes	cytosol	1	10929711
+R-HSA-9627369	2	SEPT4 binds XIAP	Reaction	SMAC, XIAP-regulated apoptotic response	cytosol	0	21695558
+R-HSA-9627104	3	XIAP binds CASP3	Reaction	SMAC, XIAP-regulated apoptotic response	cytosol	0	11230124
+R-HSA-9627107	3	XIAP binds CASP7	Reaction	SMAC, XIAP-regulated apoptotic response	cytosol	0	11257230
+R-HSA-211650	2	Autophosphorylation of PAK-2p34 in the activation loop	Reaction	Stimulation of the cell death response by PAK-2p34	cytosol	1	
+R-HSA-211651	3	Cleavage of PAK-2 at 212	Reaction	Stimulation of the cell death response by PAK-2p34	cytosol	1	
+R-HSA-211583	2	Partial autophosphorylation of PAK-2 at Ser-19, Ser-20, Ser-55, Ser-192, and Ser-197	Reaction	Stimulation of the cell death response by PAK-2p34	cytosol	1	16204230
+R-HSA-211712	2	Proteolytic PAK-2p34 fragment translocates to the nucleus	Reaction	Stimulation of the cell death response by PAK-2p34	nuclear envelope	1	

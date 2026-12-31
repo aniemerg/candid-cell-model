@@ -1,0 +1,207 @@
+event_id	version	event	kind	parent	compartments	inferred_count	first_pmid
+R-HSA-9958874	2	26S proteasome degrades ubiquitinated RAC1, CDC42	BlackBoxEvent	Activation of STAT3 by cadherin engagement	cytosol/plasma membrane	1	
+R-HSA-9958869	1	Activated NFκB complex binds IL6 gene promoter	Reaction	Activation of STAT3 by cadherin engagement	nucleoplasm	0	2183031
+R-HSA-1067659	5	Assembly of hexameric IL-6 receptor	Reaction	Activation of STAT3 by cadherin engagement	plasma membrane	0	12829785
+R-HSA-9934411	3	CDH1 forms cis-clusters	Reaction	Activation of STAT3 by cadherin engagement	plasma membrane	0	25600236
+R-HSA-9934410	3	CDH1 forms homotypic trans-dimers	Reaction	Activation of STAT3 by cadherin engagement	extracellular region/plasma membrane	0	25600236
+R-HSA-9968598	1	CDH1,CDH11 promote stabilization of IL6ST protein	BlackBoxEvent	Activation of STAT3 by cadherin engagement	plasma membrane	1	
+R-HSA-9934486	2	CDH1-associated CTNNA1 binds F-actin	Reaction	Activation of STAT3 by cadherin engagement	cytosol/plasma membrane	0	25600236
+R-HSA-9934294	3	CDH1-associated CTNNA1 binds VCL	Reaction	Activation of STAT3 by cadherin engagement	cytosol/plasma membrane	0	38377188
+R-HSA-9833674	2	CDH11 forms homotypic trans dimers	Reaction	Activation of STAT3 by cadherin engagement	extracellular region/plasma membrane	1	
+R-HSA-9958873	1	Cell-to-cell contact through homophilic cadherin interactions inhibits RAC1/CDC42 ubiquitination	BlackBoxEvent	Activation of STAT3 by cadherin engagement	cytosol/plasma membrane	0	22036506
+R-HSA-1067640	4	IL6 binds IL6R-2	Reaction	Activation of STAT3 by cadherin engagement	extracellular region	0	2788034
+R-HSA-1067688	6	IL6:IL6R binds IL6ST:JAK1,JAK2,(TYK2)	Reaction	Activation of STAT3 by cadherin engagement	plasma membrane	0	2788034
+R-HSA-1067651	6	IL6:IL6R-2 binds IL6ST:JAK1, JAK2, (TYK2)	Reaction	Activation of STAT3 by cadherin engagement	extracellular region/plasma membrane	0	2261637
+R-HSA-1112510	5	IL6ST is tyrosine phosphorylated	BlackBoxEvent	Activation of STAT3 by cadherin engagement	cytosol/plasma membrane	0	16868551
+R-HSA-1112514	5	JAK activation	BlackBoxEvent	Activation of STAT3 by cadherin engagement	cytosol/plasma membrane	0	8134389
+R-HSA-1067646	6	JAK1,JAK2,(TYK2) bind IL6ST	Reaction	Activation of STAT3 by cadherin engagement	cytosol/plasma membrane	1	
+R-HSA-9958875	1	NFκB stimulates IL6 gene expression	BlackBoxEvent	Activation of STAT3 by cadherin engagement	extracellular region/nucleoplasm	0	18555777
+R-HSA-2730599	5	Phosphorylated STAT3 Dimer Translocates to the Nucleus	BlackBoxEvent	Activation of STAT3 by cadherin engagement	cytosol/nucleoplasm	1	
+R-HSA-2730595	6	Phosphorylated STAT3 Forms Dimers	Reaction	Activation of STAT3 by cadherin engagement	cytosol	1	
+R-HSA-9958872	1	RAC1, CDC42 activate NFκB	BlackBoxEvent	Activation of STAT3 by cadherin engagement	cytosol/nucleoplasm	0	23665120
+R-HSA-9958878	1	Tyrosine phosphorylated IL6ST binds STAT3	Reaction	Activation of STAT3 by cadherin engagement	cytosol/plasma membrane	0	8662591
+R-HSA-9958871	1	Tyrosine phosphorylation of STAT3 by IL6 receptor	Reaction	Activation of STAT3 by cadherin engagement	cytosol/plasma membrane	0	7510216
+R-HSA-9958877	1	p-Y705-STAT3 dissociates from IL6 receptor	Reaction	Activation of STAT3 by cadherin engagement	cytosol/plasma membrane	0	8140422
+R-HSA-5692437	2	ANG binds F-actin	Reaction	Adherens junctions interactions	extracellular region/plasma membrane	0	19354288
+R-HSA-433711	2	Cis-homodimerization of nectins	Reaction	Adherens junctions interactions	plasma membrane	0	9845526
+R-HSA-419001	2	Connection of adjacent cells through calcium-dependent trans-dimerization of cadherin	Reaction	Adherens junctions interactions	cell junction	0	9219219
+R-HSA-433725	2	Interaction of Afadin with F-actin	Reaction	Adherens junctions interactions	cytosol	1	
+R-HSA-419003	2	Interaction of Nectins with Afadin	Reaction	Adherens junctions interactions	cytosol/plasma membrane	0	10225955
+R-HSA-419002	2	Interaction of cadherin with Beta/gamma catenin, alpha catenin and p120 catenin	Reaction	Adherens junctions interactions	plasma membrane	0	7806582
+R-HSA-420592	2	Transhomodimerization of Nectin-like (Necl) proteins	Reaction	Adherens junctions interactions	cell junction	0	12050160
+R-HSA-419011	3	Transhomodimerization of Nectins	Reaction	Adherens junctions interactions	cell junction	0	10225955
+R-HSA-9833671	1	CDH11 forms heterotypic trans dimer with CDH24	BlackBoxEvent	CDH11 homotypic and heterotypic interactions	extracellular region/plasma membrane	1	
+R-HSA-9833672	1	CDH11 forms heterotypic trans dimer with CDH8	Reaction	CDH11 homotypic and heterotypic interactions	extracellular region/plasma membrane	1	10861224
+R-HSA-446391	2	Formation of the PINCH-ILK-parvin complex	Reaction	Cell-extracellular matrix interactions	cytosol	0	11331308
+R-HSA-430341	2	Mig-2 recruits Migfilin to the cell-ECM adhesions	Reaction	Cell-extracellular matrix interactions	cytosol	0	12679033
+R-HSA-430347	2	MigFilin associates with Filamin and F-actin	Reaction	Cell-extracellular matrix interactions	cytosol	0	12679033
+R-HSA-446364	2	Migfilin interacts with VASP	Reaction	Cell-extracellular matrix interactions	cytosol	0	16531412
+R-HSA-9934755	3	CBLL1 binds p-Y-CDH1	Reaction	Degradation of CDH1	cytosol/plasma membrane	0	18057010
+R-HSA-9934753	3	CBLL1 ubiquitinates CDH1	Reaction	Degradation of CDH1	cytosol/plasma membrane	0	18057010
+R-HSA-9934751	2	CDH1 is phosphorylated on tyrosine residues	Reaction	Degradation of CDH1	cytosol/plasma membrane	0	14517306
+R-HSA-9935547	2	Lysosomal degradation of ubiquitinated CDH1	BlackBoxEvent	Degradation of CDH1	lysosomal membrane	0	16481467
+R-HSA-9766219	2	MDM2 binds CDH1	BlackBoxEvent	Degradation of CDH1	cytosol/plasma membrane	0	16980628
+R-HSA-9766227	2	MDM2 mediates CDH1 ubiquitination	BlackBoxEvent	Degradation of CDH1	cytosol/plasma membrane	0	16980628
+R-HSA-9766223	1	Proteasome-dependent degradation of ubiquitinated CDH1	BlackBoxEvent	Degradation of CDH1	cytosol/early endosome membrane	0	16980628
+R-HSA-9934584	1	The complex of MDM2 and CDH1 translocates to early endosomes	BlackBoxEvent	Degradation of CDH1	early endosome membrane/plasma membrane	0	16980628
+R-HSA-9934752	2	Ubiquitinated CDH1 is endocytosed	BlackBoxEvent	Degradation of CDH1	endosome membrane/plasma membrane	0	18057010
+R-HSA-9935552	2	Ubiquitinated CDH1 translocates to lysosomes for degradation	BlackBoxEvent	Degradation of CDH1	early endosome membrane/lysosomal membrane	0	18057010
+R-HSA-432897	2	ILK interacts with beta-1 integrin	Reaction	Localization of the PINCH-ILK-PARVIN complex to focal adhesions	cytosol/plasma membrane	0	8538749
+R-HSA-446322	2	PARVA associates with Paxillin	Reaction	Localization of the PINCH-ILK-PARVIN complex to focal adhesions	cytosol/plasma membrane	0	18508764
+R-HSA-420586	2	Necl-1:Necl-2 trans heterodimer interaction	Reaction	Nectin/Necl trans heterodimerization	cell junction	0	15741237
+R-HSA-420584	2	Necl-1:Nectin 3 trans heterodimer interaction	Reaction	Nectin/Necl trans heterodimerization	cell junction	0	11544254
+R-HSA-420582	2	Necl-1:Nectin-1 trans heterodimer interaction	Reaction	Nectin/Necl trans heterodimerization	cell junction	0	11544254
+R-HSA-420595	2	Necl-2:Nectin 3 trans heterodimer interaction	Reaction	Nectin/Necl trans heterodimerization	cell junction	0	12759359
+R-HSA-420598	2	Nectin-1:Nectin-4 trans heterodimer formation	Reaction	Nectin/Necl trans heterodimerization	cell junction	0	11544254
+R-HSA-420580	2	Nectin-1:PVRL3 trans heterodimer formation	Reaction	Nectin/Necl trans heterodimerization	cell junction	0	11544254
+R-HSA-420591	2	Nectin-2:Nectin 3 trans heterodimer interaction	Reaction	Nectin/Necl trans heterodimerization	cell junction	0	11544254
+R-HSA-420593	2	PVR:PVRL3 trans heterodimer interaction	Reaction	Nectin/Necl trans heterodimerization	cell junction	0	12759359
+R-HSA-9768477	1	CTBP1,CTBP2 binds CDH1 gene promoter	Reaction	Negative Regulation of CDH1 Gene Transcription	nucleoplasm	0	12700765
+R-HSA-9765973	1	CTBP1,CTBP2 binds ZEB1	Reaction	Negative Regulation of CDH1 Gene Transcription	nucleoplasm	0	10359772
+R-HSA-9768511	1	CTBP1,CTBP2 represses CDH1 gene transcription	BlackBoxEvent	Negative Regulation of CDH1 Gene Transcription	cytosol/nucleoplasm	0	12700765
+R-HSA-9764827	1	DNTTIP1 and KDM1A repress CDH1 gene transcription	BlackBoxEvent	Negative Regulation of CDH1 Gene Transcription	cytosol/nucleoplasm	0	35008676
+R-HSA-9764811	1	DNTTIP1 binds CDH1 gene promoter	Reaction	Negative Regulation of CDH1 Gene Transcription	nucleoplasm	0	35008676
+R-HSA-9764826	1	DNTTIP1 recruits KDM1A to CDH1 gene promoter	Reaction	Negative Regulation of CDH1 Gene Transcription	nucleoplasm	0	18806873
+R-HSA-9765960	1	ERKs phosphorylate MCRIP1	Reaction	Negative Regulation of CDH1 Gene Transcription	nucleoplasm	0	25728771
+R-HSA-9768082	1	FOXQ1 bind CDH1 gene promoter	Reaction	Negative Regulation of CDH1 Gene Transcription	nucleoplasm	0	21285253
+R-HSA-9768079	1	FOXQ1 represses CDH1 gene transcription	BlackBoxEvent	Negative Regulation of CDH1 Gene Transcription	cytosol/nucleoplasm	0	21285253
+R-HSA-9765974	1	MCRIP1 binds CTBP1	Reaction	Negative Regulation of CDH1 Gene Transcription	nucleoplasm	0	25728771
+R-HSA-9766062	1	PKM and TGIF2 bind CDH1 gene promoter	Reaction	Negative Regulation of CDH1 Gene Transcription	nucleoplasm	0	25313085
+R-HSA-9766065	1	PKM and TGIF2 repress CDH1 gene transcription	BlackBoxEvent	Negative Regulation of CDH1 Gene Transcription	cytosol/nucleoplasm	0	25313085
+R-HSA-9764930	1	PRC2 (EZH2) core complex binds CDH1 gene promoter	Reaction	Negative Regulation of CDH1 Gene Transcription	nucleoplasm	0	25264103
+R-HSA-9764932	2	PRC2 (EZH2) core complex methylates nucleosomes at CDH1 gene promoter	Reaction	Negative Regulation of CDH1 Gene Transcription	nucleoplasm	0	18377425
+R-HSA-9764934	1	PRC2 (EZH2) mediates repression of CDH1 gene transcription	BlackBoxEvent	Negative Regulation of CDH1 Gene Transcription	cytosol/nucleoplasm	0	18377425
+R-HSA-9756414	4	SNAI1 binds the CDH1 gene	Reaction	Negative Regulation of CDH1 Gene Transcription	nucleoplasm	1	10655587
+R-HSA-9764752	1	SNAI1 represses CDH1 transcription	BlackBoxEvent	Negative Regulation of CDH1 Gene Transcription	cytosol/nucleoplasm	1	10655587
+R-HSA-9768533	3	SNAI2 binds CDH1 gene promoter	Reaction	Negative Regulation of CDH1 Gene Transcription	nucleoplasm	0	11912130
+R-HSA-9768484	1	SNAI2 represses CDH1 gene transcription	BlackBoxEvent	Negative Regulation of CDH1 Gene Transcription	cytosol/nucleoplasm	0	11912130
+R-HSA-9767922	1	TCF12 binds CDH1 gene promoter	Reaction	Negative Regulation of CDH1 Gene Transcription	nucleoplasm	0	17202424
+R-HSA-9767924	1	TCF12 represses CDH1 gene transcription	BlackBoxEvent	Negative Regulation of CDH1 Gene Transcription	cytosol/nucleoplasm	0	17202424
+R-HSA-9765742	1	TCF3 binds CDH1 gene promoter	Reaction	Negative Regulation of CDH1 Gene Transcription	nucleoplasm	0	26212009
+R-HSA-9765756	1	TCF3 represses CDH1 gene transcription	BlackBoxEvent	Negative Regulation of CDH1 Gene Transcription	cytosol/nucleoplasm	0	26212009
+R-HSA-9765015	1	TWIST1 binds CDH1 gene promoter	Reaction	Negative Regulation of CDH1 Gene Transcription	nucleoplasm	0	18062917
+R-HSA-9765788	2	TWIST1 recruits SETD8 to CDH1 gene promoter	Reaction	Negative Regulation of CDH1 Gene Transcription	nucleoplasm	0	21983900
+R-HSA-9765049	1	TWIST1 represses CDH1 gene transcription	BlackBoxEvent	Negative Regulation of CDH1 Gene Transcription	cytosol/nucleoplasm	0	18062917
+R-HSA-9765169	1	TWIST2 binds CDH1 gene promoter	Reaction	Negative Regulation of CDH1 Gene Transcription	nucleoplasm	0	26842802
+R-HSA-9765175	1	TWIST2 represses CDH1 gene transcription	BlackBoxEvent	Negative Regulation of CDH1 Gene Transcription	cytosol/nucleoplasm	0	26842802
+R-HSA-9767700	1	WT1 binds CDH1 gene promoter	Reaction	Negative Regulation of CDH1 Gene Transcription	nucleoplasm	0	10753894
+R-HSA-9767706	1	WT1 represses CDH1 gene transcription	BlackBoxEvent	Negative Regulation of CDH1 Gene Transcription	cytosol/nucleoplasm	0	10753894
+R-HSA-9767787	1	ZBTB33 binds CDH1 gene promoter	Reaction	Negative Regulation of CDH1 Gene Transcription	nucleoplasm	0	22949637
+R-HSA-9767779	1	ZBTB33 represses CDH1 gene transcription	BlackBoxEvent	Negative Regulation of CDH1 Gene Transcription	cytosol/nucleoplasm	0	22974583
+R-HSA-9764741	2	ZEB1 binds CDH1 gene promoter	Reaction	Negative Regulation of CDH1 Gene Transcription	cytosol/nucleoplasm	0	10949939
+R-HSA-9765850	2	ZEB1 recruits MPHOSPH8 (MPP8) to CDH1 gene promoter	Reaction	Negative Regulation of CDH1 Gene Transcription	nucleoplasm	0	20871592
+R-HSA-9765791	1	ZEB1 recruits SETD8 to CDH1 gene promoter	Reaction	Negative Regulation of CDH1 Gene Transcription	cytosol/nucleoplasm	0	26717907
+R-HSA-9764786	2	ZEB1 recruits SMARCA4 to CDH1 gene promoter	Reaction	Negative Regulation of CDH1 Gene Transcription	nucleoplasm	0	20418909
+R-HSA-9930711	1	ZEB1 recruits TLE1 and HDAC1/2 to CDH1 gene promoter	Reaction	Negative Regulation of CDH1 Gene Transcription	nucleoplasm	0	25446087
+R-HSA-9764778	1	ZEB1 represses CDH1 gene transcription	BlackBoxEvent	Negative Regulation of CDH1 Gene Transcription	nucleoplasm	0	20418909
+R-HSA-9765313	1	ZEB2 binds CDH1 gene promoter	Reaction	Negative Regulation of CDH1 Gene Transcription	nucleoplasm	0	16273209
+R-HSA-9765293	1	ZEB2 represses CDH1 gene transcription	BlackBoxEvent	Negative Regulation of CDH1 Gene Transcription	cytosol/nucleoplasm	0	23466526
+R-HSA-9768067	1	ZNF217 binds CDH1 gene promoter	Reaction	Negative Regulation of CDH1 Gene Transcription	nucleoplasm	0	17130829
+R-HSA-9768071	1	ZNF217 represses CDH1 gene transcription	BlackBoxEvent	Negative Regulation of CDH1 Gene Transcription	cytosol/nucleoplasm	0	17130829
+R-HSA-373714	3	Cis-Heterodimerization of nephrin and KIRREL	Reaction	Nephrin family interactions	plasma membrane	0	12660326
+R-HSA-451757	3	Heterodimerization of nephrin and KIRREL2, KIRREL3	Reaction	Nephrin family interactions	plasma membrane	0	15843475
+R-HSA-451377	2	Interaction of IQGAP1 with nephrin	Reaction	Nephrin family interactions	plasma membrane	0	10611248
+R-HSA-451403	2	Interaction of nephrin with adherens junction-associated proteins	Reaction	Nephrin family interactions	plasma membrane	1	
+R-HSA-373722	2	Nephrin binds CASK	Reaction	Nephrin family interactions	plasma membrane	1	
+R-HSA-373727	2	Nephrin binds CD2AP	Reaction	Nephrin family interactions	plasma membrane	1	
+R-HSA-373724	2	Nephrin binds NCK	Reaction	Nephrin family interactions	plasma membrane	0	16525419
+R-HSA-8981534	2	Nephrin dimer:KIRREL binds FYN	Reaction	Nephrin family interactions	plasma membrane	0	12668668
+R-HSA-373734	2	Nephrin interacts with Podocin	Reaction	Nephrin family interactions	plasma membrane	0	11562357
+R-HSA-532603	2	Nephrin mediated activation of N-WASP	Reaction	Nephrin family interactions	plasma membrane	0	11340081
+R-HSA-373732	3	Nephrin trans-homophilic interaction	Reaction	Nephrin family interactions	plasma membrane	0	10393930
+R-HSA-373747	3	Phosphorylation of nephrin by FYN	Reaction	Nephrin family interactions	plasma membrane	0	12668668
+R-HSA-451758	3	p85 associates with both p-Nephrin and CD2AP	Reaction	Nephrin family interactions	plasma membrane	1	
+R-HSA-9766286	1	ARID1A and SWI/SNF complex stimulate CDH1 gene transcription	BlackBoxEvent	Positive Regulation of CDH1 Gene Transcription	cytosol/nucleoplasm	0	24293408
+R-HSA-9766293	1	ARID1A binds CDH1 gene promoter	Reaction	Positive Regulation of CDH1 Gene Transcription	nucleoplasm	0	24293408
+R-HSA-9765371	1	FOXA2 binds CDH1 gene promoter	Reaction	Positive Regulation of CDH1 Gene Transcription	nucleoplasm	0	25779673
+R-HSA-9765372	2	FOXA2 stimulates CDH1 gene transcription	BlackBoxEvent	Positive Regulation of CDH1 Gene Transcription	cytosol/nucleoplasm	0	25779673
+R-HSA-9765542	1	FOXJ2 binds CDH1 gene promoter	Reaction	Positive Regulation of CDH1 Gene Transcription	nucleoplasm	0	30206221
+R-HSA-9765539	1	FOXJ2 stimulates CDH1 gene transcription	BlackBoxEvent	Positive Regulation of CDH1 Gene Transcription	cytosol/nucleoplasm	0	30206221
+R-HSA-9765326	1	KLF4 binds CDH1 gene promoter	Reaction	Positive Regulation of CDH1 Gene Transcription	nucleoplasm	0	20356845
+R-HSA-9765330	1	KLF4 stimulates CDH1 gene transcription	BlackBoxEvent	Positive Regulation of CDH1 Gene Transcription	cytosol/nucleoplasm	0	20356845
+R-HSA-9764866	1	KLF9 binds CDH1 gene promoter	Reaction	Positive Regulation of CDH1 Gene Transcription	nucleoplasm	0	30542730
+R-HSA-9764863	1	KLF9 stimulates CDH1 gene transcription	BlackBoxEvent	Positive Regulation of CDH1 Gene Transcription	cytosol/nucleoplasm	0	30542730
+R-HSA-9768288	1	RB1 and TFAP2A bind CDH1 gene promoter	Reaction	Positive Regulation of CDH1 Gene Transcription	nucleoplasm	0	12391156
+R-HSA-9768293	1	RB1 and TFAP2A stimulate CDH1 gene transcription	BlackBoxEvent	Positive Regulation of CDH1 Gene Transcription	cytosol/nucleoplasm	0	11969252
+R-HSA-9764791	1	SP1 binds CDH1 gene promoter	Reaction	Positive Regulation of CDH1 Gene Transcription	cytosol/nucleoplasm	0	17409452
+R-HSA-9764800	1	SP1 stimulates CDH1 gene transcription	BlackBoxEvent	Positive Regulation of CDH1 Gene Transcription	cytosol/nucleoplasm	0	17409452
+R-HSA-9817325	2	CDH1 associates with CTNND1	Reaction	Regulation of CDH1 Function	plasma membrane	0	20371349
+R-HSA-9817330	2	CDH1:CTNNB1 complex binds CTNNA1	Reaction	Regulation of CDH1 Function	cytosol/plasma membrane	0	21937720
+R-HSA-9816153	1	MYC,MYCN bind MIR9-3 gene locus	Reaction	Regulation of CDH1 mRNA translation by microRNAs	nucleoplasm	0	20173740
+R-HSA-9816148	1	MYC,MYCN stimulate MIR9-3 gene transcription	BlackBoxEvent	Regulation of CDH1 mRNA translation by microRNAs	cytosol/nucleoplasm	0	20173740
+R-HSA-9768643	2	miR-10b binds CDH1 mRNA	Reaction	Regulation of CDH1 mRNA translation by microRNAs	cytosol	0	25875782
+R-HSA-9768618	2	miR-10b inhibits CDH1 mRNA translation	BlackBoxEvent	Regulation of CDH1 mRNA translation by microRNAs	cytosol/endoplasmic reticulum membrane	0	25875782
+R-HSA-9768616	2	miR-9 binds CDH1 mRNA	Reaction	Regulation of CDH1 mRNA translation by microRNAs	cytosol	0	20173740
+R-HSA-9768614	2	miR-9 inhibits CDH1 mRNA translation	BlackBoxEvent	Regulation of CDH1 mRNA translation by microRNAs	cytosol/endoplasmic reticulum membrane	0	20173740
+R-HSA-9932988	2	CANX binds Glu1Man9GlcNAc2-CDH1	BlackBoxEvent	Regulation of CDH1 posttranslational processing and trafficking to plasma membrane	endoplasmic reticulum membrane	0	18491227
+R-HSA-9935209	2	CDH1 binds to PIP5K1C	Reaction	Regulation of CDH1 posttranslational processing and trafficking to plasma membrane	Golgi membrane/cytosol	0	17261850
+R-HSA-9816276	1	CDH1 is N-glycosylated on asparagine residues in endoplasmic reticulum	BlackBoxEvent	Regulation of CDH1 posttranslational processing and trafficking to plasma membrane	endoplasmic reticulum membrane/lumenal side of endoplasmic reticulum membrane	0	16682414
+R-HSA-9816277	2	CDH1 is O-mannosylated	BlackBoxEvent	Regulation of CDH1 posttranslational processing and trafficking to plasma membrane	endoplasmic reticulum membrane/lumenal side of endoplasmic reticulum membrane	0	24101494
+R-HSA-9816275	1	CDH1 is proteolytically cleaved in Golgi	Reaction	Regulation of CDH1 posttranslational processing and trafficking to plasma membrane	Golgi lumen/Golgi membrane	0	11689440
+R-HSA-9816273	2	CDH1 translocates from ER to Golgi	BlackBoxEvent	Regulation of CDH1 posttranslational processing and trafficking to plasma membrane	Golgi membrane/endoplasmic reticulum membrane	0	11689440
+R-HSA-9816278	1	CDH1 translocates to the plasma membrane	BlackBoxEvent	Regulation of CDH1 posttranslational processing and trafficking to plasma membrane	Golgi membrane/plasma membrane	0	11689440
+R-HSA-9934330	2	CDH1:CTNNB1,JUP complex binds to ANK3	Reaction	Regulation of CDH1 posttranslational processing and trafficking to plasma membrane	cytosol/plasma membrane	0	17620337
+R-HSA-9933194	2	CTNNB1, JUP bind CDH1	Reaction	Regulation of CDH1 posttranslational processing and trafficking to plasma membrane	cytosol/endoplasmic reticulum membrane	0	11689440
+R-HSA-9933380	2	Cytosolic tail of CDH1 is phosphorylated	Reaction	Regulation of CDH1 posttranslational processing and trafficking to plasma membrane	cytosol/endoplasmic reticulum membrane	0	10837139
+R-HSA-9932913	2	Glucosidase II removes glucose residue from Glu1Man9GlucNAc2-CDH1	BlackBoxEvent	Regulation of CDH1 posttranslational processing and trafficking to plasma membrane	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	15189166
+R-HSA-9932352	2	Glucosidase II removes glucose residue from Glu2Man9GlucNAc2-CDH1	BlackBoxEvent	Regulation of CDH1 posttranslational processing and trafficking to plasma membrane	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	15189166
+R-HSA-9932344	1	MOGS removes terminal glucose from Glu3Man9GlcNAc2-CDH1	BlackBoxEvent	Regulation of CDH1 posttranslational processing and trafficking to plasma membrane	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	28763000
+R-HSA-9932162	2	Removal of CDH1 signal peptide	BlackBoxEvent	Regulation of CDH1 posttranslational processing and trafficking to plasma membrane	endoplasmic reticulum membrane	0	30068367
+R-HSA-9761474	1	AMOT-2 binds CDH11	Reaction	Regulation of CDH11 function	plasma membrane	0	25466890
+R-HSA-9762246	1	ANGPTL4 binds CDH11	Reaction	Regulation of CDH11 function	extracellular region/plasma membrane	0	28740178
+R-HSA-9762333	1	ANGPTL4 binds to CDH11v	Reaction	Regulation of CDH11 function	extracellular region/plasma membrane	0	28740178
+R-HSA-9761421	1	CDH11 associates with catenins	Reaction	Regulation of CDH11 function	plasma membrane	0	25466890
+R-HSA-9761452	1	CTNNA1 binds to CDH11-bound CTNNB1	Reaction	Regulation of CDH11 function	plasma membrane	1	
+R-HSA-9762282	1	CTNNB1 dissociates from CDH11 upon ANGPTL4 binding	Reaction	Regulation of CDH11 function	cytosol/plasma membrane	0	28740178
+R-HSA-9759522	1	Membrane-bound CDH11 is cleaved to produce secreted CDH11 isoform	BlackBoxEvent	Regulation of CDH11 function	extracellular region/plasma membrane	0	10320525
+R-HSA-9761110	1	BHLHE22 homodimer binds intron 1 of CDH11 gene	Reaction	Regulation of CDH11 gene transcription	nucleoplasm	1	
+R-HSA-9761095	1	BHLHE22 homodimerizes	Reaction	Regulation of CDH11 gene transcription	nucleoplasm	1	
+R-HSA-9761120	1	BHLHE22 recruits PRDM8 to intron 1 of CDH11 gene	Reaction	Regulation of CDH11 gene transcription	nucleoplasm	1	
+R-HSA-9760965	1	CDH11 gene is transcribed into nascent CDH11 mRNA	BlackBoxEvent	Regulation of CDH11 gene transcription	nucleoplasm	1	15699330
+R-HSA-9759496	1	CDH11 nascent mRNA is spliced into the canonical splicing isoform	BlackBoxEvent	Regulation of CDH11 gene transcription	cytosol/nucleoplasm	0	10320525
+R-HSA-9759502	1	CDH11 nascent mRNA is spliced into the variant splicing isoform	BlackBoxEvent	Regulation of CDH11 gene transcription	cytosol/nucleoplasm	0	10320525
+R-HSA-9761065	1	FOXF1 binds CDH11 gene promoter	Reaction	Regulation of CDH11 gene transcription	nucleoplasm	1	
+R-HSA-9761047	1	HEYL binds CDH11 gene promoter	Reaction	Regulation of CDH11 gene transcription	nucleoplasm	0	32463580
+R-HSA-9760641	1	HOXC8 binds CDH11 gene promoter	Reaction	Regulation of CDH11 gene transcription	nucleoplasm	0	24810778
+R-HSA-9760399	1	ILF3 and HOXC8 bind CDH11 gene promoter	Reaction	Regulation of CDH11 gene transcription	nucleoplasm	0	24810778
+R-HSA-9760652	1	ILF3 binds CDH11 gene promoter	Reaction	Regulation of CDH11 gene transcription	nucleoplasm	0	29296180
+R-HSA-9760402	1	ILF3 binds HOXC8	Reaction	Regulation of CDH11 gene transcription	nucleoplasm	0	29296180
+R-HSA-9761025	1	ZEB2 and SP1 bind CDH11 gene promoter	Reaction	Regulation of CDH11 gene transcription	nucleoplasm	0	24130169
+R-HSA-9761027	1	ZEB2 binds SP1	Reaction	Regulation of CDH11 gene transcription	nucleoplasm	0	22227038
+R-HSA-9759513	1	CDH11 canonical mRNA is translated into CDH11 canonical protein isoform	BlackBoxEvent	Regulation of CDH11 mRNA translation by microRNAs	cytosol/plasma membrane	0	10320525
+R-HSA-9759516	1	CDH11 variant mRNA is translated to CDH11 variant protein isoform	BlackBoxEvent	Regulation of CDH11 mRNA translation by microRNAs	nucleoplasm/plasma membrane	0	10320525
+R-HSA-9759950	1	miR-200c-3p binds CDH11 mRNA	Reaction	Regulation of CDH11 mRNA translation by microRNAs	cytosol	0	23497265
+R-HSA-9759809	1	miR-451a binds CDH11 mRNA	Reaction	Regulation of CDH11 mRNA translation by microRNAs	cytosol	1	29417701
+R-HSA-9773218	2	CDH19 associates with catenins	BlackBoxEvent	Regulation of CDH19 Expression and Function	plasma membrane	1	
+R-HSA-9773208	1	CDH19 gene expression is stimulated by SOX10	BlackBoxEvent	Regulation of CDH19 Expression and Function	nucleoplasm	1	
+R-HSA-9774168	1	CDH19 gene expression is stimulated by ZC3H12A	BlackBoxEvent	Regulation of CDH19 Expression and Function	nucleoplasm/plasma membrane	0	18364357
+R-HSA-9773192	1	SOX10 binds CDH19 gene promoter	Reaction	Regulation of CDH19 Expression and Function	nucleoplasm	1	
+R-HSA-9774195	1	ZC3H12A binds CDH19 gene promoter	Reaction	Regulation of CDH19 Expression and Function	nucleoplasm	0	18364357
+R-HSA-446372	2	Association of PARVA with TESK1	Reaction	Regulation of cytoskeletal remodeling and cell spreading by IPP complex components	cytosol	0	15817463
+R-HSA-430308	2	PARVB interacts with Alpha-actinin	Reaction	Regulation of cytoskeletal remodeling and cell spreading by IPP complex components	cytosol	0	15159419
+R-HSA-432946	2	PARVB/Affixin interacts with alpha PIX	Reaction	Regulation of cytoskeletal remodeling and cell spreading by IPP complex components	cytosol	0	12499396
+R-HSA-430311	2	Rsu-1 interacts with Pinch1	Reaction	Regulation of cytoskeletal remodeling and cell spreading by IPP complex components	cytosol	0	18436335
+R-HSA-373745	2	SDK1 homophillic interaction	Reaction	SDK interactions	plasma membrane	0	12230981
+R-HSA-373741	2	SDK2 homophillic interaction	Reaction	SDK interactions	plasma membrane	0	12230981
+R-HSA-9958891	1	SRC downregulates CDH11	BlackBoxEvent	SRC activates STAT3 in a quantitative manner, through Cadherin-11 (CDH11), RAC1 and gp130 (IL6ST)	plasma membrane	1	
+R-HSA-9958889	1	SRC phosphorylates CDH1	Reaction	SRC activates STAT3 in a quantitative manner, through Cadherin-11 (CDH11), RAC1 and gp130 (IL6ST)	cytosol/plasma membrane	0	14517306
+R-HSA-9958892	1	SRC promotes RAC1 and CDC42 activation by phosphorylating RAC1 and CDC42 GEFs	BlackBoxEvent	SRC activates STAT3 in a quantitative manner, through Cadherin-11 (CDH11), RAC1 and gp130 (IL6ST)	cytosol/plasma membrane	0	17686471
+R-HSA-9970163	1	SRC-phosphorylated RAC1,(CDC42) GEFs activate RAC1,(CDC42)	BlackBoxEvent	SRC activates STAT3 in a quantitative manner, through Cadherin-11 (CDH11), RAC1 and gp130 (IL6ST)	cytosol/plasma membrane	0	17686471
+R-HSA-391156	3	Phosphorylation of ITIM motif in SIRP alpha	Reaction	Signal regulatory protein family interactions	cytosol/plasma membrane	2	
+R-HSA-391158	2	SIRP alpha binds CD47	Reaction	Signal regulatory protein family interactions	plasma membrane	0	10572074
+R-HSA-210274	3	SIRP beta binds TYROBP	Reaction	Signal regulatory protein family interactions	plasma membrane	0	10604985
+R-HSA-391168	2	SIRP gamma binds CD47	Reaction	Signal regulatory protein family interactions	plasma membrane	0	10572074
+R-HSA-391155	3	SIRPA binds SFTPA oligomer, SFTPD oligomer	Reaction	Signal regulatory protein family interactions	extracellular region/plasma membrane	0	14531999
+R-HSA-391153	3	p-4Y-SIRPA:CD47 binds GRB2-1	Reaction	Signal regulatory protein family interactions	cytosol/plasma membrane	0	9062191
+R-HSA-391152	3	p-4Y-SIRPA:CD47 binds PTK2B	Reaction	Signal regulatory protein family interactions	cytosol/plasma membrane	0	10469599
+R-HSA-391150	3	p-4Y-SIRPA:CD47 binds PTPN6,PTPN11	Reaction	Signal regulatory protein family interactions	cytosol/plasma membrane	2	
+R-HSA-391157	3	p-4Y-SIRPA:CD47 binds SKAP2	Reaction	Signal regulatory protein family interactions	cytosol/plasma membrane	0	10469599
+R-HSA-391151	3	p-4Y-SIRPA:CD47:SKAP2 binds FYB	Reaction	Signal regulatory protein family interactions	cytosol/plasma membrane	0	10469599
+R-HSA-420019	2	Claudins create paired strands through homophilic and heterophilic cis and trans interactions	Reaction	Tight junction interactions	cell junction	1	
+R-HSA-419981	2	Recruitment of PAR-3:PAR-6:aPKC complex to tight junctions	Reaction	Tight junction interactions	cytosol/plasma membrane	0	11447115
+R-HSA-446089	3	BP180 interacts extracellularly with Laminin 332	Reaction	Type I hemidesmosome assembly	extracellular region/plasma membrane	0	12482924
+R-HSA-432952	3	BP180 interacts intracellularly with plectin and integrin beta4	Reaction	Type I hemidesmosome assembly	plasma membrane	0	12482924
+R-HSA-446077	3	BP230 interacts with keretin K5/K14	Reaction	Type I hemidesmosome assembly	cytosol/plasma membrane	0	12802069
+R-HSA-432956	3	BP230 is recruited to the hemidesmosome	Reaction	Type I hemidesmosome assembly	extracellular region/plasma membrane	0	10637308
+R-HSA-446083	3	CD151 interacts with BP180 and the integrin alpha 6 subunit	Reaction	Type I hemidesmosome assembly	cytosol/plasma membrane	0	10811835
+R-HSA-432909	2	Interaction of Plectin with Integrin beta 4	Reaction	Type I hemidesmosome assembly	cytosol/plasma membrane	0	19242489

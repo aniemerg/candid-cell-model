@@ -1,0 +1,118 @@
+event_id	version	event	kind	parent	compartments	inferred_count	first_pmid
+R-HSA-9646685	3	Aggresome dissociates from dynein and microtubule	Reaction	Aggrephagy	microtubule organizing center	0	10491388
+R-HSA-9646383	3	Dynein motors transport misfolded proteins	Reaction	Aggrephagy	cytosol/microtubule organizing center	1	10491388
+R-HSA-9640480	3	E2 enzyme UBE2N:UBE2V1 binds ubiquitin	Reaction	Aggrephagy	cytosol	1	10089880
+R-HSA-9641096	3	Misfolded proteins bind PRKN:UBE2N:UBE2V1:Ub	Reaction	Aggrephagy	cytosol	0	17846173
+R-HSA-9640114	3	Misfolded proteins translocate from cilium to cytosol	Reaction	Aggrephagy	cilium/cytosol	1	24200693
+R-HSA-9646390	3	Misfolded proteins:HDAC6:Dynein motor binds microtubule	Reaction	Aggrephagy	cytosol	1	12024216
+R-HSA-9641089	3	Parkin binds Ub:UBE2N:UBE2V1	Reaction	Aggrephagy	cytosol	0	17846173
+R-HSA-9641111	3	Parkin transfers Ub to misfolded proteins	Reaction	Aggrephagy	cytosol	0	17846173
+R-HSA-9646348	3	PolyUb-Misfolded Proteins:HDAC6 bind dynein motor	Reaction	Aggrephagy	cytosol	0	14675537
+R-HSA-9646354	3	PolyUb-Misfolded Proteins:HDAC6 dissociate from complex	Reaction	Aggrephagy	cytosol	1	17785525
+R-HSA-9646679	3	PolyUb-Misfolded proteins bind vimentin to form aggresome	Reaction	Aggrephagy	microtubule organizing center	0	9864362
+R-HSA-9646347	3	PolyUb-misfolded proteins bind VCP:HDAC6:HSP90:HSF1	Reaction	Aggrephagy	cytosol	1	17785525
+R-HSA-9641109	3	PolyUb:misfolded proteins dissociate from PRKN:UBE2N:UBE2V1	Reaction	Aggrephagy	cytosol	0	17846173
+R-HSA-9639698	3	ROS positively regulates misfolding of cilia proteins	Reaction	Aggrephagy	cilium	1	23515720
+R-HSA-9641127	4	Ub:misfolded proteins polymerize to PolyUb:misfolded proteins	Polymerisation	Aggrephagy	cytosol	0	17846173
+R-HSA-9626038	3	EEF1A1 binds GTP	Reaction	Chaperone Mediated Autophagy	cytosol/lysosomal membrane	1	20797626
+R-HSA-9626034	3	EEF1A1 dissociates from p-GFAP	Reaction	Chaperone Mediated Autophagy	lysosomal membrane	1	20797626
+R-HSA-9626067	3	EEF1A1:GTP translocates from lysosomal membrane to cytosol	Reaction	Chaperone Mediated Autophagy	cytosol/lysosomal membrane	1	20797626
+R-HSA-9625197	3	GFAP binds LAMP2a multimer	Reaction	Chaperone Mediated Autophagy	lysosomal lumen/lysosomal membrane	1	20797626
+R-HSA-9626276	3	HSP90 dissociates from LAMP2a	Reaction	Chaperone Mediated Autophagy	lysosomal lumen/lysosomal membrane	1	18644871
+R-HSA-9626253	4	HSPA8 binds LAMP2a multimers	Reaction	Chaperone Mediated Autophagy	cytosol/lysosomal membrane	1	18644871
+R-HSA-9615721	5	HSPA8 binds substrate	Reaction	Chaperone Mediated Autophagy	cytosol	1	2204156
+R-HSA-9622840	3	HSPA8 dissociates from LAMP2A-bound substrate	Reaction	Chaperone Mediated Autophagy	cytosol/lysosomal membrane	1	18644871
+R-HSA-9626235	3	HSPA8 dissociates from LAMP2a	Reaction	Chaperone Mediated Autophagy	cytosol/lysosomal membrane	1	18644871
+R-HSA-9625188	3	HSPA8 transports unfolded substrate to lysosomal lumen for degradation	Reaction	Chaperone Mediated Autophagy	lysosomal lumen/lysosomal membrane	1	9038169
+R-HSA-9626256	3	HSPA8:LAMP2a multimers depolymerizes to monomers	Depolymerisation	Chaperone Mediated Autophagy	cytosol/lysosomal membrane	1	18644871
+R-HSA-9620197	3	HSPA8:Substrate binds LAMP2a	Reaction	Chaperone Mediated Autophagy	cytosol/lysosomal membrane	1	11082038
+R-HSA-9626060	3	HSPA8:Substrate dissociates from LAMP2a multimer	Reaction	Chaperone Mediated Autophagy	lysosomal lumen/lysosomal membrane	1	9038169
+R-HSA-9622831	4	Substrate:LAMP2a binds HSP90	Reaction	Chaperone Mediated Autophagy	lysosomal lumen/lysosomal membrane	1	18644871
+R-HSA-9624158	4	Substrate:LAMP2a:HSP90 polymerizes	Polymerisation	Chaperone Mediated Autophagy	lysosomal lumen/lysosomal membrane	1	18644871
+R-HSA-9625196	3	Unfolded substrate in LAMP2a multimeric complex binds HSPA8	Reaction	Chaperone Mediated Autophagy	lysosomal lumen/lysosomal membrane	1	9038169
+R-HSA-9626046	4	p-GFAP binds EEF1A1	Reaction	Chaperone Mediated Autophagy	lysosomal membrane	1	20797626
+R-HSA-9626242	3	p-GFAP:GFAP dissociates from LAMP2a multimer	Reaction	Chaperone Mediated Autophagy	lysosomal membrane	1	20797626
+R-HSA-9626039	3	pGFAP binds GFAP in LAMP2a multimer	Reaction	Chaperone Mediated Autophagy	lysosomal membrane	1	20797626
+R-HSA-9631068	3	HSPA8:substrate binds late endosomal phospholipids	Reaction	Late endosomal microautophagy	cytosol/late endosome membrane	1	21238931
+R-HSA-9631065	3	Substrate translocates into late endosomal lumen	Reaction	Late endosomal microautophagy	cytosol/late endosome lumen/late endosome membrane	1	21238931
+R-HSA-9613352	4	PLINs bind HSPA8	Reaction	Lipophagy	cytosol/lipid droplet	1	25961502
+R-HSA-9613513	4	PLINs:HSPA8 binds PRKAA2	Reaction	Lipophagy	cytosol/lipid droplet	1	25961502
+R-HSA-9613565	3	PRKAA2 dissociate from p-PLINs:HSPA8	BlackBoxEvent	Lipophagy	cytosol/lipid droplet	1	25961502
+R-HSA-9613530	3	PRKAA2 phosphorylates PLINs	BlackBoxEvent	Lipophagy	cytosol/lipid droplet	1	25961502
+R-HSA-9613666	3	p-PLINs translocate from lipid droplet surface to cytosol	BlackBoxEvent	Lipophagy	cytosol/lipid droplet	1	25961502
+R-HSA-1632843	4	AMBRA1 binds DYNLL1,DYNLL2	Reaction	Macroautophagy	cytosol	0	20921139
+R-HSA-5678313	6	AMBRA1:DYNLL1,DYNLL2 binds BECN1 complex	Reaction	Macroautophagy	cytosol	0	20921139
+R-HSA-5665868	6	AMPK (complex) phosphorylates ULK1 (complex)	Reaction	Macroautophagy	cytosol	0	21258367
+R-HSA-5682690	6	ATG10 dissociates from ATG12:ATG5	Reaction	Macroautophagy	cytosol	0	16963840
+R-HSA-5683588	6	ATG10 transfers ATG12 from ATG10 to ATG5	Reaction	Macroautophagy	cytosol	0	16963840
+R-HSA-5681999	6	ATG10 transfers ATG12 from ATG7 to ATG10	Reaction	Macroautophagy	cytosol	1	
+R-HSA-5682010	6	ATG10:ATG12 binds ATG5	Reaction	Macroautophagy	cytosol	0	16963840
+R-HSA-5683583	6	ATG10:ATG12:ATG7 dimer dissociates	Reaction	Macroautophagy	cytosol	1	
+R-HSA-5681980	6	ATG12 binds ATG7 dimer	Reaction	Macroautophagy	cytosol	0	11096062
+R-HSA-9020616	5	ATG12 forms a thioester bond with ATG7 dimer	Reaction	Macroautophagy	cytosol	0	11096062
+R-HSA-5682893	6	ATG12:ATG7:CysO572-ATG7 binds ATG10	Reaction	Macroautophagy	cytosol	1	
+R-HSA-5678490	7	ATG16L1 complex transfers LC3 from ATG3 to PE	Reaction	Macroautophagy	cytosol/phagophore assembly site membrane	0	11825910
+R-HSA-5681981	7	ATG3 transfers LC3 from ATG7 to ATG3	Reaction	Macroautophagy	cytosol	0	11825910
+R-HSA-5682012	7	ATG5:ATG12 binds ATG16L1	Reaction	Macroautophagy	cytosol	0	23202584
+R-HSA-9936620	1	ATG5:ATG12 binds ATG16L2	Reaction	Macroautophagy	cytosol	0	31636955
+R-HSA-5683593	7	ATG7:ATG3:LC3 dissociates	Reaction	Macroautophagy	cytosol	0	11825910
+R-HSA-5672817	6	Active MTORC1 binds the ULK1 complex	Reaction	Macroautophagy	cytosol/endosome membrane	0	19211835
+R-HSA-5672010	7	Active MTORC1 phosphorylates ULK1	Reaction	Macroautophagy	lysosomal membrane	0	21258367
+R-HSA-5682388	9	Autophagosome maturation	BlackBoxEvent	Macroautophagy	autophagosome membrane/phagophore assembly site membrane	0	25568151
+R-HSA-5678315	6	BECN1 complex, p-AMBRA1 dissociate from DYNLL1,DYNLL2	Reaction	Macroautophagy	cytosol	0	20921139
+R-HSA-5672012	7	Beclin-1 complex phosphorylates PtdIns	Reaction	Macroautophagy	cytosol/endoplasmic reticulum membrane	0	7628435
+R-HSA-5679266	6	Beclin-1 complex translocates to the ER	Reaction	Macroautophagy	cytosol/endoplasmic reticulum membrane	0	20713597
+R-HSA-5682011	8	LC3 binds ATG7 dimer	BlackBoxEvent	Macroautophagy	cytosol	0	22170151
+R-HSA-5682377	6	LC3 de-lipidation by ATG4	Reaction	Macroautophagy	cytosol/phagophore assembly site membrane	0	19322194
+R-HSA-5681987	4	LC3 is cleaved by ATG4	Reaction	Macroautophagy	cytosol	0	15187094
+R-HSA-5682896	7	LC3:ATG7 dimer binds ATG3	Reaction	Macroautophagy	cytosol	0	22170151
+R-HSA-5679206	4	MTMR14, MTMR3 dephosphorylate PI3P	Reaction	Macroautophagy	cytosol/endoplasmic reticulum membrane	0	19590496
+R-HSA-5675790	7	MTORC1 dissociates from ULK complex	Reaction	Macroautophagy	cytosol/endosome membrane	0	19211835
+R-HSA-5672017	7	Rheb in the MTORC1 complex hydrolyses GTP	Reaction	Macroautophagy	lysosomal membrane	0	18439900
+R-HSA-5682385	7	The phagophore extends from the PIP3-enriched structure	BlackBoxEvent	Macroautophagy	endoplasmic reticulum membrane/phagophore assembly site membrane	0	19855179
+R-HSA-5672008	7	Thr-180 of ULK1 is phosphorylated	BlackBoxEvent	Macroautophagy	cytosol	0	21819378
+R-HSA-5679239	6	ULK complex translocates to the ER	Reaction	Macroautophagy	cytosol/endoplasmic reticulum membrane	0	23727157
+R-HSA-5683925	5	ULK1 is dephosphorylated	BlackBoxEvent	Macroautophagy	cytosol	0	21383122
+R-HSA-1632857	6	ULK1 phosphorylates AMBRA1:BECN1 complex	Reaction	Macroautophagy	cytosol	0	20921139
+R-HSA-5675868	6	ULK1 phosphorylates ATG13 and RB1CC1	Reaction	Macroautophagy	cytosol	0	19211835
+R-HSA-5679205	6	ULK1 phosphorylates Beclin-1	Reaction	Macroautophagy	cytosol/endoplasmic reticulum membrane	0	23685627
+R-HSA-5679255	6	WIPI2 binds ATG12:ATG5:ATG16L	Reaction	Macroautophagy	cytosol/phagophore assembly site membrane	0	24954904
+R-HSA-5676229	4	WIPIs bind PI3P	Reaction	Macroautophagy	cytosol/phagophore assembly site membrane	0	17618624
+R-HSA-5672011	5	p-AMPK:AMP binds the ULK complex	Reaction	Macroautophagy	cytosol	0	21205641
+R-HSA-5673768	7	p-AMPK:AMP phosphorylates Raptor in the MTORC1 complex	Reaction	Macroautophagy	cytosol/lysosomal membrane	0	18439900
+R-HSA-5205663	3	LC3 binds the autophagosome membrane Atg5-Atg12 complex	Reaction	PINK1-PRKN Mediated Mitophagy	phagocytic vesicle	0	20712405
+R-HSA-9824892	1	MAP1LC3B binds p-S-OPTN bound to Ub-mitochondria	Reaction	PINK1-PRKN Mediated Mitophagy	cytosol	0	21617041
+R-HSA-9840807	1	OPTN binds ATG9A	Reaction	PINK1-PRKN Mediated Mitophagy	mitochondrial outer membrane/phagophore assembly site membrane	0	32556086
+R-HSA-9824888	1	OPTN, TBK1 bind ubiquitinated MOM proteins	Reaction	PINK1-PRKN Mediated Mitophagy	cytosol/mitochondrial outer membrane	0	25294927
+R-HSA-9834076	1	PINK1 is autophosphorylated	Reaction	PINK1-PRKN Mediated Mitophagy	mitochondrial outer membrane	0	24189060
+R-HSA-9835011	1	PINK1 phosphorylates PRKN at S65	Reaction	PINK1-PRKN Mediated Mitophagy	mitochondrial outer membrane	0	25969509
+R-HSA-9834945	1	PINK1 phosphorylates Ub on MOM proteins	Reaction	PINK1-PRKN Mediated Mitophagy	mitochondrial outer membrane	0	24751536
+R-HSA-9835009	1	PRKN binds p-S-Ub:MOM proteins	BlackBoxEvent	PINK1-PRKN Mediated Mitophagy	mitochondrial outer membrane	0	20126261
+R-HSA-9834070	1	PRKN ubiquitinates MOM substrates	BlackBoxEvent	PINK1-PRKN Mediated Mitophagy	mitochondrial outer membrane	0	19432818
+R-HSA-5205681	3	Pink1 is cleaved on healthy mitochondria	Reaction	PINK1-PRKN Mediated Mitophagy	mitochondrial intermembrane space	0	20126261
+R-HSA-5205661	3	Pink1 is recruited from the cytoplasm to the mitochondria	Reaction	PINK1-PRKN Mediated Mitophagy	cytosol	0	20126261
+R-HSA-9824894	1	TBK1 is phosphorylated within TBK1:OPTN:Ub-mitochondrial proteins	Reaction	PINK1-PRKN Mediated Mitophagy	cytosol/mitochondrial outer membrane	0	26365381
+R-HSA-5205672	3	Uncleaved Pink1 accumulates in damaged mitochondria	Reaction	PINK1-PRKN Mediated Mitophagy	mitochondrial outer membrane	0	20126261
+R-HSA-9824897	1	p-S-TBK1 phosphorylates OPTN	Reaction	PINK1-PRKN Mediated Mitophagy	cytosol/mitochondrial outer membrane	0	27035970
+R-HSA-5205673	4	p62 binds ubiquitinated mitochondrial substrates	Reaction	PINK1-PRKN Mediated Mitophagy	cytosol	0	20712405
+R-HSA-5205649	3	p62 links damaged mitochondria to LC3	Reaction	PINK1-PRKN Mediated Mitophagy	cytosol	0	20712405
+R-HSA-9664850	3	ATM binds PEX5	Reaction	Pexophagy	cytosol	0	26344566
+R-HSA-9664862	3	ATM dimer:PEX5 phosphorylates PEX5	Reaction	Pexophagy	peroxisomal membrane	0	26344566
+R-HSA-9664888	4	ATM dimer:p-PEX5 ubiquitinates to form ATM dimer:Ub-p-PEX5	Reaction	Pexophagy	peroxisomal membrane	0	26344566
+R-HSA-9664879	3	ATM:PEX5 binds ATM	Reaction	Pexophagy	peroxisomal membrane	0	20966255
+R-HSA-9664883	3	ATM:PEX5 translocates from cytosol to peroxisomal membrane	Reaction	Pexophagy	cytosol/peroxisomal membrane	0	26344566
+R-HSA-9664855	3	MAP1LC3B binds ATM dimer:Ub-p-PEX5:SQSTM1	Reaction	Pexophagy	peroxisomal membrane	0	17580304
+R-HSA-9664880	3	MAP1LC3B binds ATM dimer:Ub-p-PEX5:SQSTM1:NBR1	Reaction	Pexophagy	peroxisomal membrane	0	19398892
+R-HSA-9664881	3	NBR1 binds ATM:Ub-p-PEX5:SQSTM1	Reaction	Pexophagy	peroxisomal membrane	0	19398892
+R-HSA-9664867	3	NBR1 binds MAP1LC3B	Reaction	Pexophagy	peroxisomal membrane	0	19250911
+R-HSA-9664871	3	NBR1 translocates from cytosol to perixosomal membrane	BlackBoxEvent	Pexophagy	cytosol/peroxisomal membrane	1	25440060
+R-HSA-9664892	3	SQSTM1 binds ATM dimer:Ub-p-PEX5	Reaction	Pexophagy	cytosol/peroxisomal membrane	0	26344566
+R-HSA-9674131	3	USP30 binds ATM dimer:Ub-p-PEX5	Reaction	Pexophagy	peroxisomal membrane	0	30700497
+R-HSA-9674127	3	USP30 deubiquitinates ATM dimer:Ub-p-PEX5	Reaction	Pexophagy	peroxisomal membrane	0	30700497
+R-HSA-8948039	5	FUNDC1 is phosphorylated by CK2	Reaction	Receptor Mediated Mitophagy	cytosol	0	24746696
+R-HSA-8948146	5	FUNDC1 is phosphorylated by ULK1 at Ser17	Reaction	Receptor Mediated Mitophagy	mitochondrial outer membrane	0	24671035
+R-HSA-8959571	3	LC3 binds the autophagosome membrane Atg5-Atg12 complex	Reaction	Receptor Mediated Mitophagy	phagocytic vesicle	0	20712405
+R-HSA-8959573	4	Phosphorylated FUNDC1 links damaged mitochondria to LC3	Reaction	Receptor Mediated Mitophagy	cytosol	0	22267086
+R-HSA-8948136	3	ULK1 Translocates to the mitochondria	Reaction	Receptor Mediated Mitophagy	mitochondrial outer membrane	0	24671035
+R-HSA-8948143	4	p-S13, FUNDC1 is phosphorylated by CK2 at Tyr18	Reaction	Receptor Mediated Mitophagy	cytosol	0	24746696
+R-HSA-8948139	3	p-S13-FUNDC1 is dephosphorylated by PGAM5	Reaction	Receptor Mediated Mitophagy	cytosol	0	24746696

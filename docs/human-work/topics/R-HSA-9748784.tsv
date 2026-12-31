@@ -1,0 +1,3 @@
+event_id	version	event	kind	parent	compartments	inferred_count	first_pmid
+R-HSA-9645220	5	SLC16A1:BSG cotransports monocarboxylates, H+ from extracellular region to cytosol	Reaction		cytosol/extracellular region/plasma membrane	0	10590411
+R-HSA-174931	5	UGTs transfer GlcA from UDP-GlcA to O-centre substrates	Reaction		endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	16258079

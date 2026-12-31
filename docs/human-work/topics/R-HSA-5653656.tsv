@@ -1,0 +1,248 @@
+event_id	version	event	kind	parent	compartments	inferred_count	first_pmid
+R-HSA-6811417	2	ARFGAP, cargo, vSNARES and p24 proteins bind COPI vesicles at Golgi	Reaction	COPI-dependent Golgi-to-ER retrograde traffic	Golgi membrane	0	10052452
+R-HSA-6811418	2	ARFGAPs stimulate ARF GTPase activity at the Golgi membrane	Reaction	COPI-dependent Golgi-to-ER retrograde traffic	Golgi membrane	0	19631211
+R-HSA-6811412	2	Active ARF recruits coatomer to the Golgi	Reaction	COPI-dependent Golgi-to-ER retrograde traffic	Golgi membrane	0	10318838
+R-HSA-6811427	2	COPI vesicle uncoating at the ER	BlackBoxEvent	COPI-dependent Golgi-to-ER retrograde traffic	endoplasmic reticulum membrane	0	19151722
+R-HSA-6811411	2	GBF1 recruits ARF:GDP to the Golgi	Reaction	COPI-dependent Golgi-to-ER retrograde traffic	Golgi membrane	0	16030262
+R-HSA-6811414	2	GBF1 stimulates nucleotide exchange on ARF	Reaction	COPI-dependent Golgi-to-ER retrograde traffic	Golgi membrane	0	12047556
+R-HSA-6811422	2	NSF ATPase activity dissociates cis-SNARE at the ER	Reaction	COPI-dependent Golgi-to-ER retrograde traffic	endoplasmic reticulum membrane	0	10445031
+R-HSA-6811425	2	NSF and SNAPs bind cis-SNARE at the ER membrane	Reaction	COPI-dependent Golgi-to-ER retrograde traffic	endoplasmic reticulum membrane	0	16912714
+R-HSA-6811415	2	RAB:GTP recruits GBF1 to the Golgi membrane	Reaction	COPI-dependent Golgi-to-ER retrograde traffic	Golgi membrane	0	12047556
+R-HSA-6811426	2	Retrograde COPI vesicles bind kinesin and microtubules	Reaction	COPI-dependent Golgi-to-ER retrograde traffic	transport vesicle	0	17113389
+R-HSA-6811423	2	Retrograde vesicle is tethered at the ER by the NRZ complex and t-SNAREs	Reaction	COPI-dependent Golgi-to-ER retrograde traffic	endoplasmic reticulum membrane	0	11493604
+R-HSA-8849353	4	Dynein drives COPI-independent retrograde traffic from the Golgi to the ER	BlackBoxEvent	COPI-independent Golgi-to-ER retrograde traffic	endoplasmic reticulum membrane	0	10559986
+R-HSA-8849345	2	LPAAT3 acylates lysophosphatidylcholine to yield phosphatidylcholine	Reaction	COPI-independent Golgi-to-ER retrograde traffic	Golgi membrane	0	12925777
+R-HSA-8848484	2	PLA2s hydrolyze phospholipids at the Golgi membrane	Reaction	COPI-independent Golgi-to-ER retrograde traffic	Golgi membrane	0	10359595
+R-HSA-8850041	2	RAB3GAP1:RAB3GAP2 promotes nucleotide exchange on RAB18	Reaction	COPI-independent Golgi-to-ER retrograde traffic	endoplasmic reticulum membrane	0	18664496
+R-HSA-8850040	2	RAB3GAP1:RAB3GAP2 recruits RAB18:GCDP to ER	Reaction	COPI-independent Golgi-to-ER retrograde traffic	endoplasmic reticulum membrane	0	15914536
+R-HSA-8849348	2	RAB6:GTP and BICD homodimers bind COPI-independent Golgi-to-ER retrograde cargo	Reaction	COPI-independent Golgi-to-ER retrograde traffic	Golgi membrane	0	10359595
+R-HSA-8849350	2	RAB6:GTP displaces PAFAH1B1 from dynein:dynactin complex	Reaction	COPI-independent Golgi-to-ER retrograde traffic	Golgi membrane	0	11483508
+R-HSA-6807875	3	ARFGAP, cargo, v-SNAREs and p24 proteins bind nascent COPI complex	Reaction	COPI-mediated anterograde transport	endoplasmic reticulum-Golgi intermediate compartment membrane	0	10052452
+R-HSA-6807877	2	ARFGAPs stimulate ARF GTPase activity	Reaction	COPI-mediated anterograde transport	endoplasmic reticulum-Golgi intermediate compartment membrane	0	19631211
+R-HSA-6807872	2	Active ARF recruits coatomer	Reaction	COPI-mediated anterograde transport	endoplasmic reticulum-Golgi intermediate compartment membrane	0	10318838
+R-HSA-6809010	2	COPI vesicle uncoating	BlackBoxEvent	COPI-mediated anterograde transport	Golgi membrane	0	19164740
+R-HSA-6809003	2	ERGIC-to-Golgi vesicles bind dynein:dynactin	Reaction	COPI-mediated anterograde transport	transport vesicle	0	11461920
+R-HSA-6807866	2	GBF1 recruits ARF:GDP to the ERGIC	Reaction	COPI-mediated anterograde transport	endoplasmic reticulum-Golgi intermediate compartment membrane	0	11726511
+R-HSA-6807868	2	GBF1 stimulates ARF nucleotide exchange	Reaction	COPI-mediated anterograde transport	endoplasmic reticulum-Golgi intermediate compartment membrane	0	12047556
+R-HSA-6809015	2	NSF ATPase activity dissociates cis-SNARE at cis-Golgi	BlackBoxEvent	COPI-mediated anterograde transport	Golgi membrane	0	10445031
+R-HSA-6807864	2	RAB1:GTP recruits GBF1 to the ERGIC	Reaction	COPI-mediated anterograde transport	endoplasmic reticulum-Golgi intermediate compartment membrane	0	12047556
+R-HSA-6809006	2	Vesicle is tethered through binding GOLGA2:GORASP1, GOLGB1 and the COG complex	Reaction	COPI-mediated anterograde transport	Golgi membrane	0	10679020
+R-HSA-6809014	2	cis-Golgi cis-SNARE binds NSF and SNAPs	Reaction	COPI-mediated anterograde transport	Golgi membrane	0	16912714
+R-HSA-6809011	2	cis-Golgi t-SNAREs bind YKT6 on tethered vesicle	Reaction	COPI-mediated anterograde transport	Golgi membrane	0	12388752
+R-HSA-5694446	3	BET1:GOSR2:STX5 bind v-SNARES on tethered vesicle	Reaction	COPII-mediated vesicle transport	endoplasmic reticulum-Golgi intermediate compartment membrane	0	10747087
+R-HSA-5694439	2	COPII coat binds TRAPPCII and RAB1:GDP	Reaction	COPII-mediated vesicle transport	COPII-coated ER to Golgi transport vesicle	0	17287728
+R-HSA-5694441	4	CSNK1D phosphorylates SEC23	Reaction	COPII-mediated vesicle transport	endoplasmic reticulum-Golgi intermediate compartment membrane	0	21532587
+R-HSA-5694522	2	Inner coat assembly and cargo binding	Reaction	COPII-mediated vesicle transport	endoplasmic reticulum membrane	0	10825291
+R-HSA-5694527	2	Loss of SAR1B GTPase	Reaction	COPII-mediated vesicle transport	cytosol/endoplasmic reticulum membrane	0	10825291
+R-HSA-5694425	3	NSF ATPase activity dissociates cis-SNARE	Reaction	COPII-mediated vesicle transport	endoplasmic reticulum-Golgi intermediate compartment membrane	0	10445031
+R-HSA-5694423	3	NSF and SNAPs bind cis-SNARE complex	Reaction	COPII-mediated vesicle transport	endoplasmic reticulum-Golgi intermediate compartment membrane	0	16912714
+R-HSA-5694409	2	Nucleotide exchange on RAB1	Reaction	COPII-mediated vesicle transport	COPII-coated ER to Golgi transport vesicle	0	19656848
+R-HSA-5694421	2	PP6 dephosphorylates SEC24	Reaction	COPII-mediated vesicle transport	cytosol	0	21532587
+R-HSA-5694418	2	RAB1:GTP binds USO1 and GORASP1:GOLGA2	Reaction	COPII-mediated vesicle transport	Golgi membrane	0	10679020
+R-HSA-203977	3	SAR1 Activation And Membrane Binding	Reaction	COPII-mediated vesicle transport	cytosol/endoplasmic reticulum membrane	0	10825291
+R-HSA-5694417	2	SEC16 complex binds SAR1B:GTP:SEC23:SEC24	Reaction	COPII-mediated vesicle transport	endoplasmic reticulum membrane	0	12235121
+R-HSA-204008	4	SEC31:SEC13 and v-SNARE recruitment	Reaction	COPII-mediated vesicle transport	cytosol/endoplasmic reticulum membrane	0	10788476
+R-HSA-6814831	2	TBC1D20 binds RAB1:GTP	Reaction	COPII-mediated vesicle transport	endoplasmic reticulum-Golgi intermediate compartment membrane	0	17562788
+R-HSA-6814833	2	TBC1D20 stimulates GTPase activity of RAB1, resulting in hydrolysis of GTP	Reaction	COPII-mediated vesicle transport	endoplasmic reticulum-Golgi intermediate compartment membrane	0	17684057
+R-HSA-203973	3	Vesicle budding	Reaction	COPII-mediated vesicle transport	COPII-coated ER to Golgi transport vesicle/endoplasmic reticulum membrane	0	10825291
+R-HSA-5694445	2	CNIH1 binds TFGA and AREG precursors	Reaction	Cargo concentration in the ER	endoplasmic reticulum membrane	0	17607000
+R-HSA-5694442	2	CNIH2,3 bind GRIA1	Reaction	Cargo concentration in the ER	endoplasmic reticulum membrane	0	19265014
+R-HSA-5694431	2	Hexameric LMAN1:MCFD2 bind glycosylated Factor V and VIII precursors	Reaction	Cargo concentration in the ER	endoplasmic reticulum membrane	0	17010120
+R-HSA-5694428	3	LMAN family proteins bind glycosylated cargo	Reaction	Cargo concentration in the ER	endoplasmic reticulum membrane	0	10559958
+R-HSA-5694436	3	MIA2 and MIA3 dissociate from procollagen VII vesicle	Reaction	Cargo concentration in the ER	endoplasmic reticulum membrane	0	19269366
+R-HSA-5694435	3	MIA2 and MIA3 load procollagen VII into COPII vesicles	Reaction	Cargo concentration in the ER	endoplasmic reticulum membrane	0	21525241
+R-HSA-5694433	3	MIA2 binds PREB	Reaction	Cargo concentration in the ER	endoplasmic reticulum membrane	0	25202031
+R-HSA-5694427	2	MIA3 binds procollagen VII	Reaction	Cargo concentration in the ER	endoplasmic reticulum membrane	0	19269366
+R-HSA-5694415	2	SEC24A,B:SEC23A bind SEC22B	Reaction	Cargo concentration in the ER	endoplasmic reticulum membrane	0	17499046
+R-HSA-5694413	2	SEC4C,D bind GOSR2 and STX5	Reaction	Cargo concentration in the ER	endoplasmic reticulum membrane	0	18843296
+R-HSA-5694410	2	TMED2:TMED10 tetramer binds GPI anchored proteins	Reaction	Cargo concentration in the ER	endoplasmic reticulum membrane	0	12237308
+R-HSA-8866268	3	ADBRK1,2 phosphorylate AVPR2	Reaction	Cargo recognition for clathrin-mediated endocytosis	plasma membrane	0	15671180
+R-HSA-8863718	3	AGFG1 binds VAMP7	Reaction	Cargo recognition for clathrin-mediated endocytosis	plasma membrane	0	10613896
+R-HSA-8866283	4	ARBB recruits GPCRs into clathrin-coated pits	Reaction	Cargo recognition for clathrin-mediated endocytosis	plasma membrane	0	10097102
+R-HSA-8866269	3	ARRB bind GPCRs	Reaction	Cargo recognition for clathrin-mediated endocytosis	plasma membrane	0	12464600
+R-HSA-8863723	3	COP9 and TOR1 deneddylate STON2	BlackBoxEvent	Cargo recognition for clathrin-mediated endocytosis	cytosol	0	21102408
+R-HSA-8863472	3	DAB2 binds LRP2	Reaction	Cargo recognition for clathrin-mediated endocytosis	plasma membrane	0	10769163
+R-HSA-8866279	3	Epsin family proteins bind ubiquitinated cargo	Reaction	Cargo recognition for clathrin-mediated endocytosis	plasma membrane	0	10567358
+R-HSA-8863471	3	LDLR is bound by DAB2 and ARH	Reaction	Cargo recognition for clathrin-mediated endocytosis	plasma membrane	0	11247302
+R-HSA-8863721	3	NEDD8-STON binds TOR1 hexamer and COP9 complex	Reaction	Cargo recognition for clathrin-mediated endocytosis	cytosol	0	21102408
+R-HSA-8867613	3	PICALM binds R-SNAREs	Reaction	Cargo recognition for clathrin-mediated endocytosis	plasma membrane	0	10436022
+R-HSA-8863463	3	STON2 binds SYT proteins	Reaction	Cargo recognition for clathrin-mediated endocytosis	plasma membrane	0	11454741
+R-HSA-8863727	3	STON2 is neddylated	BlackBoxEvent	Cargo recognition for clathrin-mediated endocytosis	cytosol	0	21102408
+R-HSA-8866275	3	UBQLNs bind UIM-containing adaptor proteins	Reaction	Cargo recognition for clathrin-mediated endocytosis	cytosol	0	10983987
+R-HSA-8856813	3	AAK1 phosphorylates AP-2 mu subunit at T156	Reaction	Clathrin-mediated endocytosis	plasma membrane	0	11516654
+R-HSA-8868660	4	Auxilin recruits HSPA8:ATP to the clathrin-coated vesicle	Reaction	Clathrin-mediated endocytosis	clathrin-coated endocytic vesicle membrane	0	17978091
+R-HSA-8868236	3	BAR domain proteins recruit dynamin	Reaction	Clathrin-mediated endocytosis	plasma membrane	0	12952949
+R-HSA-8867756	3	CLASP proteins and cargo are recruited to the nascent clathrin-coated pit	Reaction	Clathrin-mediated endocytosis	plasma membrane	0	16516836
+R-HSA-8868071	3	Clathrin recruits PIK3C2A	Reaction	Clathrin-mediated endocytosis	plasma membrane	0	10766823
+R-HSA-8868659	4	Clathrin recruits auxilins to the clathrin-coated vesicle	Reaction	Clathrin-mediated endocytosis	clathrin-coated endocytic vesicle membrane	0	10625686
+R-HSA-8868072	3	Clathrin-associated PIK3C2A phosphorylates PI(4)P to PI(3,4)P2	Reaction	Clathrin-mediated endocytosis	plasma membrane	0	10766823
+R-HSA-8871193	4	Dissociation of AAK1 and dephosphorylation of AP-2 mu2	BlackBoxEvent	Clathrin-mediated endocytosis	clathrin-coated endocytic vesicle membrane	0	10559924
+R-HSA-8869438	3	Dissociation of clathrin-associated proteins	BlackBoxEvent	Clathrin-mediated endocytosis	clathrin-coated endocytic vesicle membrane	0	11231140
+R-HSA-8868661	4	Dynamin-mediated GTP hydrolysis promotes vesicle scission	Reaction	Clathrin-mediated endocytosis	clathrin-coated endocytic vesicle membrane/plasma membrane	0	10559861
+R-HSA-8868651	3	Endophilins recruit synaptojanins to the clathrin-coated pit	Reaction	Clathrin-mediated endocytosis	plasma membrane	0	10535736
+R-HSA-8867754	4	F- and N- BAR domain proteins bind the clathrin-coated pit	Reaction	Clathrin-mediated endocytosis	plasma membrane	0	12057195
+R-HSA-8862280	4	FCHo proteins bind nascent clathrin-coated pit	Reaction	Clathrin-mediated endocytosis	plasma membrane	0	17158794
+R-HSA-8868658	4	HSPA8-mediated ATP hydrolysis promotes vesicle uncoating	Reaction	Clathrin-mediated endocytosis	clathrin-coated endocytic vesicle membrane	0	17978091
+R-HSA-8871196	3	Initial binding of AP-2 and clathrin to PI(4,5)P2	Reaction	Clathrin-mediated endocytosis	plasma membrane	0	10559856
+R-HSA-8868066	3	PIP5K1C phosphorylates PI(4)P to PI(4,5)P2	Reaction	Clathrin-mediated endocytosis	plasma membrane	0	16707488
+R-HSA-8871194	4	RAB5 and GAPVD1 bind AP-2	Reaction	Clathrin-mediated endocytosis	clathrin-coated endocytic vesicle membrane	0	10559924
+R-HSA-8856808	4	Recruitment of AP-2 complex and clathrin	Reaction	Clathrin-mediated endocytosis	plasma membrane	0	11516654
+R-HSA-8868230	3	SNX9 recruits components of the actin polymerizing machinery	Reaction	Clathrin-mediated endocytosis	plasma membrane	0	11517213
+R-HSA-8868648	3	SYNJ hydrolyze PI(4,5)P2 to PI(4)P	Reaction	Clathrin-mediated endocytosis	plasma membrane	0	10535736
+R-HSA-917730	2	Cargo Recognition And Sorting	Reaction	Endosomal Sorting Complex Required For Transport (ESCRT)	plasma membrane	0	14624836
+R-HSA-917696	3	Cargo Sequestration	Reaction	Endosomal Sorting Complex Required For Transport (ESCRT)	cytosol/endosome membrane	0	15218037
+R-HSA-917693	2	ESCRT Disassembly	Reaction	Endosomal Sorting Complex Required For Transport (ESCRT)	endosome membrane	0	11563910
+R-HSA-917700	2	MVB Vesicle Formation	Reaction	Endosomal Sorting Complex Required For Transport (ESCRT)	cytosol/endosome membrane	0	16371348
+R-HSA-196026	3	Dab2 is recruited to the junctional plaques	Reaction	Formation of annular gap junctions	plasma membrane	0	17108328
+R-HSA-196017	3	Dynamin is recruited to the gap junction plaque	Reaction	Formation of annular gap junctions	plasma membrane	0	17108328
+R-HSA-190790	2	Assembly of gap junction plaques	Reaction	Gap junction assembly	plasma membrane	0	17200141
+R-HSA-190682	3	Connexin synthesis (generic)	BlackBoxEvent	Gap junction assembly	endoplasmic reticulum membrane	0	10191254
+R-HSA-191737	2	Docking of connexons into junctional, double-membrane spanning channels	Reaction	Gap junction assembly	cytosol/plasma membrane	1	
+R-HSA-190788	2	Formation of junctional channels	Reaction	Gap junction assembly	plasma membrane	0	1850831
+R-HSA-190877	3	Insertion of connexons into the plasma membrane resulting in the formation of hemi-channels	Reaction	Gap junction assembly	cytosol/plasma membrane	1	
+R-HSA-1629787	4	Synthesis of Cx26	BlackBoxEvent	Gap junction assembly	endoplasmic reticulum membrane	1	
+R-HSA-191072	4	Synthesis of Cx43	BlackBoxEvent	Gap junction assembly	endoplasmic reticulum membrane	0	15536180
+R-HSA-190693	5	Synthesis of GJB1 (Cx32)	BlackBoxEvent	Gap junction assembly	endoplasmic reticulum membrane	0	7929580
+R-HSA-190519	3	Internalization of gap junction plaques	Reaction	Gap junction degradation	plasma membrane	0	17108328
+R-HSA-190829	3	Lysosomal degradation of gap junction plaques	BlackBoxEvent	Gap junction degradation	cytosol	0	
+R-HSA-8874979	2	ACBD3 binds GOLGB1	Reaction	Golgi Associated Vesicle Biogenesis	Golgi membrane	0	11590181
+R-HSA-429815	3	Formation Of Bloc-1 Complex	Reaction	Golgi Associated Vesicle Biogenesis	cytosol	0	15102850
+R-HSA-434362	3	Recruitment Of Cytoplasmic Proteins To Vesicles	Reaction	Golgi Associated Vesicle Biogenesis	cytosol	0	17116749
+R-HSA-421833	2	Vamp And trans-Golgi Network AP-1 Binding Coupled With Cargo Capture	Reaction	Golgi Associated Vesicle Biogenesis	cytosol	0	11694590
+R-HSA-421831	2	trans-Golgi Network Coat Assembly	Reaction	Golgi Associated Vesicle Biogenesis	Golgi membrane/cytosol	0	10394364
+R-HSA-421836	2	trans-Golgi Network Derived Vesicle Uncoating	Reaction	Golgi Associated Vesicle Biogenesis	cytosol	0	11994746
+R-HSA-421835	2	trans-Golgi Network Vesicle Scission	Reaction	Golgi Associated Vesicle Biogenesis	cytosol	0	11604418
+R-HSA-8847875	2	ARF1:GTP binds Golgin TRIP11	Reaction	Intra-Golgi traffic	Golgi membrane	0	10189370
+R-HSA-8847638	2	ATP hydrolysis by NSF disassembles the cis-SNARE at the Golgi membrane	Reaction	Intra-Golgi traffic	Golgi membrane	0	19164740
+R-HSA-8847880	2	CYTH proteins bind ARF1:GTP	Reaction	Intra-Golgi traffic	Golgi membrane	0	10652308
+R-HSA-8847883	2	CYTH proteins stimulate ARF1 GTPase activity	Reaction	Intra-Golgi traffic	Golgi membrane	0	10652516
+R-HSA-8847635	2	Formation of cis-SNARE complex and membrane fusion in intra-Golgi retrograde traffic	BlackBoxEvent	Intra-Golgi traffic	Golgi membrane	0	19164740
+R-HSA-8847637	2	NSF and SNAPs bind the cis-SNARE at the Golgi	Reaction	Intra-Golgi traffic	Golgi membrane	0	19164740
+R-HSA-8847887	2	RAB33B:GTP binds RIC1:RGP1	Reaction	Intra-Golgi traffic	Golgi membrane	0	20163571
+R-HSA-8847544	3	The COG complex and CUX1 and GOLGA5 dimers contribute to intra-Golgi vesicle tethering	Reaction	Intra-Golgi traffic	Golgi membrane	0	11718716
+R-HSA-8849748	2	The COG complex binds RABs at the Golgi membrane	Reaction	Intra-Golgi traffic	Golgi membrane	0	18256213
+R-HSA-6811433	2	The COG tethering complex interacts with numerous SNAREs at the Golgi membrane	Reaction	Intra-Golgi traffic	Golgi membrane	0	12011112
+R-HSA-5671702	3	AP1G2 binds HGS and CHMP2A	Reaction	Lysosome Vesicle Biogenesis	Golgi membrane/cytosol	0	11333915
+R-HSA-5229132	2	AP4 binds APP	Reaction	Lysosome Vesicle Biogenesis	trans-Golgi network membrane	0	10436028
+R-HSA-5229111	4	AP4 transports APP from trans-Golgi network to endosome lumen	BlackBoxEvent	Lysosome Vesicle Biogenesis	endosome lumen/trans-Golgi network membrane	0	20230749
+R-HSA-5333658	2	CLAT:AP1:CLVS bind PI(3,5)P2	Reaction	Lysosome Vesicle Biogenesis	clathrin-coated endocytic vesicle membrane/lysosomal membrane/trans-Golgi network membrane	0	19651769
+R-HSA-432712	2	Vamp And trans-Golgi Network AP-1 Binding Coupled With Cargo Capture On Lysosome Vesicle Destined Golgi Membrane	Reaction	Lysosome Vesicle Biogenesis	cytosol	0	11694590
+R-HSA-432688	2	trans-Golgi Network Derived Lysosomal Vesicle Uncoating	Reaction	Lysosome Vesicle Biogenesis	cytosol	0	11994746
+R-HSA-432707	2	trans-Golgi Network Lysosomal Vesicle Scission	Reaction	Lysosome Vesicle Biogenesis	cytosol	0	11604418
+R-HSA-432706	2	trans-Golgi Network Lysosome Vesicle Destined Membrane Coat Assembly	Reaction	Lysosome Vesicle Biogenesis	Golgi membrane/cytosol	0	10394364
+R-HSA-190520	3	Association of Golgi transport vesicles with microtubules	Reaction	Microtubule-dependent trafficking of connexons from Golgi to the plasma membrane	cytosol	0	12149451
+R-HSA-190782	2	Budding of connexon-containing transport vesicles from the Golgi	Reaction	Microtubule-dependent trafficking of connexons from Golgi to the plasma membrane	cytosol	0	12149451
+R-HSA-190687	3	Connexin oligomerization in ER-Golgi-Intermediate Compartment	Reaction	Oligomerization of connexins into connexons	endoplasmic reticulum-Golgi intermediate compartment	1	10646523
+R-HSA-190662	3	Connexin oligomerization in Trans-Golgi Network (TGN)	Reaction	Oligomerization of connexins into connexons	Golgi membrane	1	
+R-HSA-190681	3	Connexin oligomerization in endoplasmic reticulum membrane	Reaction	Oligomerization of connexins into connexons	endoplasmic reticulum membrane	0	9184217
+R-HSA-8933446	2	Active AKT phosphorylates DENND1A and DENND1B in response to insulin signaling	Reaction	RAB GEFs exchange GTP for GDP on RABs	cytosol	0	22762500
+R-HSA-8877612	2	DENND1s exchange GTP for GDP on RAB35	Reaction	RAB GEFs exchange GTP for GDP on RABs	cytosol/recycling endosome membrane	0	16950109
+R-HSA-8876454	2	DENND3 exchanges GTP for GDP on RAB12	Reaction	RAB GEFs exchange GTP for GDP on RABs	cytosol/recycling endosome membrane	0	20937701
+R-HSA-8876188	2	DENND4s exchange GTP for GDP on RAB10	Reaction	RAB GEFs exchange GTP for GDP on RABs	cytoplasmic vesicle membrane/cytosol	0	16641372
+R-HSA-8877813	2	DENND5A,B exchange GTP for GDP on RAB39	Reaction	RAB GEFs exchange GTP for GDP on RABs	Golgi membrane/cytosol	0	12684051
+R-HSA-8876616	2	DENND6A,B exchange GTP for GDP on RAB14	Reaction	RAB GEFs exchange GTP for GDP on RABs	cytosol/recycling endosome membrane	0	12475894
+R-HSA-8877760	3	HPS1:HPS4 exchange GTP for GDP on RAB32 and RAB38	Reaction	RAB GEFs exchange GTP for GDP on RABs	cytosol/melanosome membrane	0	11917121
+R-HSA-8877308	2	MADD exchanges GTP for GDP on RAB27	Reaction	RAB GEFs exchange GTP for GDP on RABs	cytosol/melanosome membrane	0	16571673
+R-HSA-8877451	3	MON1:CCZ1 exchanges GTP for GDP on RAB7	Reaction	RAB GEFs exchange GTP for GDP on RABs	cytosol/lysosomal membrane	0	11179213
+R-HSA-8876615	2	RAB13 GEFs exchange GTP for GDP on RAB13	Reaction	RAB GEFs exchange GTP for GDP on RABs	cell junction/cytosol	0	12058051
+R-HSA-8876837	2	RAB21 GEFs exchange GTP for GDP on RAB21	Reaction	RAB GEFs exchange GTP for GDP on RABs	cytosol/early endosome membrane	0	15561770
+R-HSA-8875318	2	RAB3 GEFs exchange GTP for GDP on RAB3A	Reaction	RAB GEFs exchange GTP for GDP on RABs	cytosol/secretory granule membrane	0	11516400
+R-HSA-8877311	2	RAB31 GEFs exchange GTP for GDP on RAB31	Reaction	RAB GEFs exchange GTP for GDP on RABs	cytosol/early endosome membrane	0	11746448
+R-HSA-8877998	2	RAB3GAP1:RAB3GAP2 exchanges GTP for GDP on RAB18	Reaction	RAB GEFs exchange GTP for GDP on RABs	cytosol/endoplasmic reticulum membrane	0	15914536
+R-HSA-8875320	2	RAB5 GEFs exchange GTP for GDP on RAB5	Reaction	RAB GEFs exchange GTP for GDP on RABs	cytosol/early endosome membrane	0	10818110
+R-HSA-8876190	2	RAB8 GEFs exchange GTP for GDP on RAB8	Reaction	RAB GEFs exchange GTP for GDP on RABs	cytosol/trans-Golgi network membrane	0	12221131
+R-HSA-8876191	3	RAB9 GEFs exchange GTP for GDP on RAB9	Reaction	RAB GEFs exchange GTP for GDP on RABs	cytosol/trans-Golgi network membrane	0	18367545
+R-HSA-8876193	2	RIC1-RGP1 exchanges GTP for GDP on RAB6	Reaction	RAB GEFs exchange GTP for GDP on RABs	cytosol/trans-Golgi network membrane	0	10990452
+R-HSA-8877475	2	TRAPPC complexes exchange GTP for GDP on RAB1	Reaction	RAB GEFs exchange GTP for GDP on RABs	cytosol/transport vesicle membrane	0	11038176
+R-HSA-8933452	2	YWHAE dimer binds phosphorylated DENND1 proteins	Reaction	RAB GEFs exchange GTP for GDP on RABs	cytosol	0	22762500
+R-HSA-8876446	2	p-ULK1 phosphorylates DENND3	Reaction	RAB GEFs exchange GTP for GDP on RABs	cytosol	0	20937701
+R-HSA-191656	2	Closure of gap junction	Reaction	Regulation of gap junction activity	plasma membrane	0	12907686
+R-HSA-191636	2	Phosphorylation of Cx43 by c-src	Reaction	Regulation of gap junction activity	cytosol/plasma membrane	0	12506110
+R-HSA-191654	2	c-src associates with Cx43 in gap junctions	Reaction	Regulation of gap junction activity	cytosol/plasma membrane	0	11124251
+R-HSA-6814086	2	ARFRP1 recruits ARL1 to the TGN	Reaction	Retrograde transport at the Trans-Golgi-Network	trans-Golgi network membrane	0	12620188
+R-HSA-6814091	2	ARL1 recruits TGN Golgin homodimers	Reaction	Retrograde transport at the Trans-Golgi-Network	trans-Golgi network membrane	0	10209123
+R-HSA-6814094	2	ARL1:GTP binds ARFIP2	Reaction	Retrograde transport at the Trans-Golgi-Network	cytosol	0	11303027
+R-HSA-6814096	2	ARL1:GTP binds SCOC	Reaction	Retrograde transport at the Trans-Golgi-Network	cytosol	0	11303027
+R-HSA-6814678	2	ATP hydrolysis by NSF disassembles the cis-SNARE at the TGN	Reaction	Retrograde transport at the Trans-Golgi-Network	trans-Golgi network membrane	0	10445031
+R-HSA-6814670	2	ATP hydrolysis by RHOBTB3 promotes PLIN3 dissociation	Reaction	Retrograde transport at the Trans-Golgi-Network	transport vesicle	0	19490898
+R-HSA-6814682	2	Fusion of early-endosome derived vesicles at the TGN	BlackBoxEvent	Retrograde transport at the Trans-Golgi-Network	trans-Golgi network membrane	0	21421921
+R-HSA-6814671	2	Fusion of late-endosome derived vesicles at the TGN	BlackBoxEvent	Retrograde transport at the Trans-Golgi-Network	trans-Golgi network membrane	0	21421921
+R-HSA-6814683	2	NSF-dependent ATP hydrolysis disassembles the cis-SNARE at the TGN	Reaction	Retrograde transport at the Trans-Golgi-Network	trans-Golgi network membrane	0	10445031
+R-HSA-6814090	2	NatC acetylates ARFFRP1	Reaction	Retrograde transport at the Trans-Golgi-Network	cytosol	1	15077113
+R-HSA-8847534	2	RAB43 hydrolyses GTP	Reaction	Retrograde transport at the Trans-Golgi-Network	trans-Golgi network membrane	0	17562788
+R-HSA-8847537	2	RAB43:GTP binds USP8NL	Reaction	Retrograde transport at the Trans-Golgi-Network	trans-Golgi network membrane	0	17562788
+R-HSA-6811431	3	RAB6:GTP binds the GARP and COG complexes, t-SNAREs and endosome-derived vesicles	Reaction	Retrograde transport at the Trans-Golgi-Network	trans-Golgi network membrane	0	10637310
+R-HSA-6814675	2	RAB9 binds RHOBTB3, bringing late endosome-derived vesicles to the TGN	Reaction	Retrograde transport at the Trans-Golgi-Network	trans-Golgi network membrane	0	11359012
+R-HSA-6811428	2	RIC1:RGP1 recruits RAB6:GDP to the TGN	Reaction	Retrograde transport at the Trans-Golgi-Network	trans-Golgi network membrane	0	10865125
+R-HSA-6811429	2	RIC1:RGP1 stimulates nucleotide RAB6 nucleotide exchange	Reaction	Retrograde transport at the Trans-Golgi-Network	trans-Golgi network membrane	0	10990452
+R-HSA-6814676	2	SNAPs and NSF hexamer bind cis-SNARE at the TGN	Reaction	Retrograde transport at the Trans-Golgi-Network	trans-Golgi network membrane	0	16912714
+R-HSA-6814088	2	SYS1 binds AcM-ARFRP1	Reaction	Retrograde transport at the Trans-Golgi-Network	trans-Golgi network membrane	0	15077113
+R-HSA-6814674	2	Tethering of late endosome-derived vesicles by GARP, STX10:ST16:VTI1A and Golgins	Reaction	Retrograde transport at the Trans-Golgi-Network	trans-Golgi network membrane	0	16885419
+R-HSA-6814684	2	cis-SNARE binds SNAPs and NSF hexamer at the TGN	Reaction	Retrograde transport at the Trans-Golgi-Network	trans-Golgi network membrane	0	16912714
+R-HSA-2203480	2	COLEC11 binds ligands	Reaction	Scavenging by Class A Receptors	extracellular region	0	17179669
+R-HSA-2187261	2	COLEC12 (SCARA4) binds ligands	Reaction	Scavenging by Class A Receptors	extracellular region/plasma membrane	0	11564734
+R-HSA-2981040	2	COLEC12:ligand is endocytosed	BlackBoxEvent	Scavenging by Class A Receptors	endocytic vesicle membrane/plasma membrane	0	19073604
+R-HSA-2173781	2	MARCO (SCARA2) binds ligands	Reaction	Scavenging by Class A Receptors	extracellular region/plasma membrane	1	10224290
+R-HSA-2247510	2	MARCO:ligand is endocytosed	BlackBoxEvent	Scavenging by Class A Receptors	endocytic vesicle membrane/plasma membrane	0	16237101
+R-HSA-3221843	2	MSR1 (SCARA1) binds collagen	Reaction	Scavenging by Class A Receptors	extracellular region/plasma membrane	1	
+R-HSA-2173778	2	MSR1 (SCARA1, SR-A) binds ligands	Reaction	Scavenging by Class A Receptors	extracellular region/plasma membrane	1	10686426
+R-HSA-2507854	2	MSR1:ligand (SCARA1:ligand, SR-A:ligand) is endocytosed	BlackBoxEvent	Scavenging by Class A Receptors	endocytic vesicle membrane/plasma membrane	0	10722588
+R-HSA-2187266	2	SCARA5 binds ligands	Reaction	Scavenging by Class A Receptors	extracellular region/plasma membrane	1	20360967
+R-HSA-2299677	2	SCARA5:ligand is endocytosed	BlackBoxEvent	Scavenging by Class A Receptors	endocytic vesicle membrane/plasma membrane	1	
+R-HSA-9968214	1	CD5L (AIM) binds damage-associated patterns (DAMPs)	Reaction	Scavenging by Class B Receptors	extracellular region	0	34525359
+R-HSA-2187264	2	Platelet glycoprotein IV (CD36) binds ligands	Reaction	Scavenging by Class B Receptors	extracellular region/plasma membrane	1	10734051
+R-HSA-2247512	2	Platelet glycoprotein IV:ligand (CD36:ligand) is endocytosed	BlackBoxEvent	Scavenging by Class B Receptors	endocytic vesicle membrane/plasma membrane	0	12947091
+R-HSA-2197646	2	SCARB1 (SR-BI, CLA-1) binds ligands	Reaction	Scavenging by Class B Receptors	extracellular region/plasma membrane	0	10103054
+R-HSA-2512800	2	SCARB1:ligand is endocytosed	BlackBoxEvent	Scavenging by Class B Receptors	endocytic vesicle membrane/plasma membrane	0	10103054
+R-HSA-8878603	2	SSC5D binds ligands	Reaction	Scavenging by Class B Receptors	extracellular region	1	27790215
+R-HSA-2197770	2	STAB1 (FEEL-1) binds ligands	Reaction	Scavenging by Class H Receptors	extracellular region/plasma membrane	0	12077138
+R-HSA-2247513	2	STAB1:ligand is endocytosed	BlackBoxEvent	Scavenging by Class H Receptors	endocytic vesicle membrane/plasma membrane	0	12473645
+R-HSA-2203479	2	STAB2 (FEEL-2) binds ligands	Reaction	Scavenging by Class H Receptors	extracellular region/plasma membrane	0	12077138
+R-HSA-2247511	2	STAB2:ligand is endocytosed	BlackBoxEvent	Scavenging by Class H Receptors	endocytic vesicle membrane/plasma membrane	0	12473645
+R-HSA-2203516	3	Alpha-1-Microglobulin is cleaved	BlackBoxEvent	Scavenging of heme from plasma	extracellular region	0	11877257
+R-HSA-2168888	2	Alpha1-Microglobulin binds heme	Reaction	Scavenging of heme from plasma	extracellular region	0	11877257
+R-HSA-2168887	2	Ferriheme is transferred from Albumin to Hemopexin	Reaction	Scavenging of heme from plasma	extracellular region	0	4074707
+R-HSA-2168884	3	Ferriheme is transferred from Methemoglobin to Hemopexin	Reaction	Scavenging of heme from plasma	extracellular region	0	20430887
+R-HSA-2168885	2	Haptoglobin binds Hemoglobin	Reaction	Scavenging of heme from plasma	extracellular region	0	1252417
+R-HSA-2168889	2	Haptoglobin-related Protein binds Hemoglobin	Reaction	Scavenging of heme from plasma	extracellular region	0	16046400
+R-HSA-2168883	2	Haptoglobin:Hemoglobin binds CD163	Reaction	Scavenging of heme from plasma	extracellular region/plasma membrane	0	11196644
+R-HSA-2230938	2	Hemoglobin:Haptoglobin:CD163 is endocytosed	BlackBoxEvent	Scavenging of heme from plasma	endocytic vesicle membrane/plasma membrane	0	11196644
+R-HSA-2168886	3	Hemopexin binds Hemes	Reaction	Scavenging of heme from plasma	extracellular region	0	1008494
+R-HSA-2168897	2	LRP1 (CD91) binds Hemopexin:heme	Reaction	Scavenging of heme from plasma	extracellular region/plasma membrane	0	15947085
+R-HSA-2230983	2	LRP1:Hemopexin:heme is endocytosed	BlackBoxEvent	Scavenging of heme from plasma	endocytic vesicle membrane/plasma membrane	0	15947085
+R-HSA-2168881	2	Truncated Alpha-1-Microglobulin binds heme	Reaction	Scavenging of heme from plasma	extracellular region	0	11877257
+R-HSA-8854173	5	TBC RabGAPs accelerate GTP hydrolysis by RAB35	Reaction	TBC/RABGAPs	clathrin-coated endocytic vesicle membrane/cytosol	0	20404108
+R-HSA-8854293	2	TBC1D10A (EPI64) binds ARF6:GTP	Reaction	TBC/RABGAPs	microvillus/recycling endosome membrane	0	22219378
+R-HSA-8854209	2	TBC1D10A binds JFC1	Reaction	TBC/RABGAPs	microvillus/microvillus membrane	0	22219378
+R-HSA-8854303	2	TBC1D11 binds RAB6	Reaction	TBC/RABGAPs	Golgi membrane/cytosol	0	10202141
+R-HSA-8854759	2	TBC1D14 binds RAB11 and ULK1	Reaction	TBC/RABGAPs	recycling endosome membrane	0	22613832
+R-HSA-8854329	4	TBC1D15 accelerates GTP hydrolysis by RAB7	Reaction	TBC/RABGAPs	cytosol/lysosomal membrane	0	16055087
+R-HSA-8854604	4	TBC1D16 accelerates GTP hydrolysis by RAB4A	Reaction	TBC/RABGAPs	cytoplasmic vesicle membrane	0	23019362
+R-HSA-8854182	2	TBC1D17 binds OPTN:RAB8A	Reaction	TBC/RABGAPs	recycling endosome/recycling endosome membrane	0	22854040
+R-HSA-8854588	2	TBC1D25 (OATL1) binds ATG8 homologues	Reaction	TBC/RABGAPs	autophagosome/autophagosome membrane	0	21383079
+R-HSA-8854612	4	TBC1D25 accelerates GTP hydrolysis by RAB33B	Reaction	TBC/RABGAPs	autophagosome membrane	0	21383079
+R-HSA-8854255	4	TBC1D2A accelerates GTP hydrolysis by RAB7	Reaction	TBC/RABGAPs	cytosol/lysosomal membrane	0	20116244
+R-HSA-8854222	2	TBC1D3 associates with RAB5	Reaction	TBC/RABGAPs	early endosome membrane	0	18199687
+R-HSA-8854302	2	TBC1D7 binds the TSC1-TSC2 complex	Reaction	TBC/RABGAPs	cytosol	0	17658474
+R-HSA-1454689	3	14-3-3 Binds p-S237-TBC1D1	Reaction	Translocation of SLC2A4 (GLUT4) to the plasma membrane	cytosol	1	17995453
+R-HSA-1445149	3	14-3-3 binds p-5S,T642-AS160 (TBC1D4)	Reaction	Translocation of SLC2A4 (GLUT4) to the plasma membrane	cytoplasmic vesicle membrane/cytosol	1	16880201
+R-HSA-1454699	2	AMPK-alpha2 phosphorylates TBC1D1	Reaction	Translocation of SLC2A4 (GLUT4) to the plasma membrane	cytoplasmic vesicle membrane/cytosol	1	17995453
+R-HSA-2316347	3	RAB4A:GTP binds KIF3 and activates KIF3	Reaction	Translocation of SLC2A4 (GLUT4) to the plasma membrane	cytoplasmic vesicle membrane/cytosol	1	
+R-HSA-2255343	3	RAB8A,10,13,14 exchange GDP for GTP	Reaction	Translocation of SLC2A4 (GLUT4) to the plasma membrane	cytoplasmic vesicle membrane	2	20631154
+R-HSA-1445143	6	RAB8A,10,13,14 hydrolyze GTP	Reaction	Translocation of SLC2A4 (GLUT4) to the plasma membrane	cytoplasmic vesicle membrane	1	15971998
+R-HSA-2255342	3	RALA exchanges GDP for GTP	Reaction	Translocation of SLC2A4 (GLUT4) to the plasma membrane	cytoplasmic vesicle membrane	1	2550440
+R-HSA-1458485	5	RALA hydrolyzes GTP	Reaction	Translocation of SLC2A4 (GLUT4) to the plasma membrane	cytoplasmic vesicle membrane	1	8664345
+R-HSA-2316349	2	RALA:GTP binds MYO1C:CALM1 and activates MYO1C	Reaction	Translocation of SLC2A4 (GLUT4) to the plasma membrane	cytoplasmic vesicle membrane/cytosol	1	
+R-HSA-1449574	3	SLC2A4 (GLUT4) vesicle fuses with the plasma membrane	BlackBoxEvent	Translocation of SLC2A4 (GLUT4) to the plasma membrane	cytoplasmic vesicle membrane/plasma membrane	1	
+R-HSA-2316352	8	SLC2A4 (GLUT4) vesicle translocates and docks at the plasma membrane	BlackBoxEvent	Translocation of SLC2A4 (GLUT4) to the plasma membrane	cytoplasmic vesicle membrane/plasma membrane	1	
+R-HSA-1445144	4	p-AKT1,p-AKT2 phosphorylates AS160 (TBC1D4)	BlackBoxEvent	Translocation of SLC2A4 (GLUT4) to the plasma membrane	cytoplasmic vesicle membrane/cytosol	1	15919790
+R-HSA-5260201	2	p-AKT2 phosphorylates C2CD5	Reaction	Translocation of SLC2A4 (GLUT4) to the plasma membrane	cytosol/plasma membrane	1	21907143
+R-HSA-1449597	6	p-AKT2 phosphorylates Myosin 5A	Reaction	Translocation of SLC2A4 (GLUT4) to the plasma membrane	cytosol/plasma membrane	1	
+R-HSA-1458463	3	p-AKT2 phosphorylates RGC2	Reaction	Translocation of SLC2A4 (GLUT4) to the plasma membrane	cytosol/plasma membrane	1	
+R-HSA-190698	3	Transport of connexins to the ER-Golgi intermediate compartment	Reaction	Transport of connexins along the secretory pathway	cytosol	1	
+R-HSA-190686	3	Transport of connexins to the Trans-Golgi Network (TGN)	Reaction	Transport of connexins along the secretory pathway	cytosol	1	
+R-HSA-451056	4	Microtubule-independent trafficking of connexons to the plasma membrane	Reaction	Transport of connexons to the plasma membrane	cytosol	0	11719551
+R-HSA-376369	4	Vamp2 associated secretory vesicle to plasma membrane transport	Reaction	trans-Golgi Network Vesicle Budding	plasma membrane	0	11994746
+R-HSA-376357	4	Vamp7 associated Lysosome to Plasma membrane transport	Reaction	trans-Golgi Network Vesicle Budding	cytosol	0	11101518
+R-HSA-376364	5	Vamp8 associated secretory vesicle to plasma membrane transport	Reaction	trans-Golgi Network Vesicle Budding	cytosol	0	16984405
+R-HSA-350769	3	trans-Golgi Network Coat Activation	Reaction	trans-Golgi Network Vesicle Budding	cytosol	0	8810314

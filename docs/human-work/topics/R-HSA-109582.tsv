@@ -1,0 +1,339 @@
+event_id	version	event	kind	parent	compartments	inferred_count	first_pmid
+R-HSA-418581	3	Activated P2Y purinoceptor 1 binds G-protein Gq	Reaction	ADP signalling through P2Y purinoceptor 1	plasma membrane	1	8733591
+R-HSA-418576	2	Dissociation of the P2Y purinoceptor 1:Gq complex	Reaction	ADP signalling through P2Y purinoceptor 1	extracellular region/plasma membrane	0	18577758
+R-HSA-418579	2	Gq activation by P2Y purinoceptor 1	Reaction	ADP signalling through P2Y purinoceptor 1	cytosol/plasma membrane	1	14742685
+R-HSA-417908	3	P2RY1 binds ADP	Reaction	ADP signalling through P2Y purinoceptor 1	extracellular region/plasma membrane	0	8666290
+R-HSA-428941	2	P2Y purinoceptor 1 activates MAP kinase p38 alpha	BlackBoxEvent	ADP signalling through P2Y purinoceptor 1	cytosol	0	10759852
+R-HSA-428961	2	Phosphorylation of cPLA2 by MAPK p38 alpha	Reaction	ADP signalling through P2Y purinoceptor 1	cytosol/endoplasmic reticulum membrane	0	8910365
+R-HSA-418662	2	Src activation following P2Y purinoceptor activation	BlackBoxEvent	ADP signalling through P2Y purinoceptor 1	cytosol	0	15187029
+R-HSA-392187	3	Activated P2Y purinoceptor 12 binds G-protein Gi	Reaction	ADP signalling through P2Y purinoceptor 12	plasma membrane	0	11196645
+R-HSA-392202	2	Dissociation of the P2Y purinoceptor 12:Gi complex	Reaction	ADP signalling through P2Y purinoceptor 12	extracellular region/plasma membrane	0	18577758
+R-HSA-392195	2	Gi activation by P2Y purinoceptor 12	Reaction	ADP signalling through P2Y purinoceptor 12	cytosol/plasma membrane	0	11196645
+R-HSA-390663	5	ADRA2A,B,C bind ADR,NAd	Reaction	Adrenaline signalling through Alpha-2 adrenergic receptor	extracellular region/plasma membrane	0	2172775
+R-HSA-9853809	1	ANO6 exposes PS, PE on the platelet membrane	BlackBoxEvent	Amplification and propagation of coagulation cascade	cytoplasmic side of plasma membrane/external side of plasma membrane/plasma membrane	0	21107324
+R-HSA-9670673	2	FIX is secreted	BlackBoxEvent	Amplification and propagation of coagulation cascade	endoplasmic reticulum lumen/extracellular region	0	3733688
+R-HSA-9661625	2	FVIII is secreted	BlackBoxEvent	Amplification and propagation of coagulation cascade	endoplasmic reticulum lumen/extracellular region	0	26473492
+R-HSA-158333	5	factor IX -> factor IXa + factor IX activation peptide (factor XIa catalyst)	Reaction	Amplification and propagation of coagulation cascade	extracellular region/plasma membrane	0	11342438
+R-HSA-5607023	2	factor IXa associates with cell membrane	Reaction	Amplification and propagation of coagulation cascade	extracellular region/plasma membrane	0	3017409
+R-HSA-140696	5	factor V -> factor Va + factor V activation peptide (thrombin catalyst)	Reaction	Amplification and propagation of coagulation cascade	extracellular region	0	14982929
+R-HSA-158118	5	factor VIII + von Willebrand factor multimer -> factor VIII:von Willibrand factor multimer	Reaction	Amplification and propagation of coagulation cascade	extracellular region	0	2505252
+R-HSA-158278	6	factor VIIIa + factor IXa -> factor VIIIa:factor IXa	Reaction	Amplification and propagation of coagulation cascade	extracellular region/plasma membrane	0	20004170
+R-HSA-5607043	3	factor VIIIa associates with cell membrane	Reaction	Amplification and propagation of coagulation cascade	extracellular region/plasma membrane	0	2104832
+R-HSA-140686	5	factor Va + factor Xa -> Va:Xa complex (prothrombinase)	Reaction	Amplification and propagation of coagulation cascade	extracellular region/plasma membrane	0	12384508
+R-HSA-158164	4	factor X -> factor Xa + factor X activation peptide (VIIIa:IXa catalyst)	Reaction	Amplification and propagation of coagulation cascade	extracellular region/plasma membrane	0	2110473
+R-HSA-158145	5	factor XI + platelet glycoprotein (GP) Ib:IX:V complex -> factor XI:platelet glycoprotein (GP) Ib:IX:V complex	Reaction	Amplification and propagation of coagulation cascade	extracellular region/plasma membrane	0	15317813
+R-HSA-426043	2	2-AG hydrolysis to arachidonate by MAGL	Reaction	Arachidonate production from DAG	cytosol/plasma membrane	0	18096503
+R-HSA-5694462	2	ABHD6,12 hydrolyse 3AG	Reaction	Arachidonate production from DAG	cytosol/plasma membrane	0	21418147
+R-HSA-426032	2	DAG is metabolized by DAGL to 2-AG	Reaction	Arachidonate production from DAG	plasma membrane	0	10348910
+R-HSA-204434	2	BSG (basigin) binds Integrin alpha3beta1, alpha6beta1	Reaction	Basigin interactions	plasma membrane	0	9360995
+R-HSA-375131	2	Basigin binds CD98 complex	Reaction	Basigin interactions	plasma membrane	0	15901826
+R-HSA-204485	4	Basigin binds CyPA	Reaction	Basigin interactions	extracellular region/plasma membrane	0	11943775
+R-HSA-204392	2	Basigin binds MCT1, MCT3 and MCT4	Reaction	Basigin interactions	plasma membrane	0	10921872
+R-HSA-375133	2	Basigin binds Mannose-carrying cell recognition molecules	Reaction	Basigin interactions	plasma membrane	0	12558975
+R-HSA-375135	2	Basigin binds Matrix metalloproteinase-1	Reaction	Basigin interactions	extracellular region/plasma membrane	0	10706100
+R-HSA-204600	2	Basigin homodimerises	Reaction	Basigin interactions	plasma membrane	0	10880960
+R-HSA-204465	2	Basigin interacts with CD43	Reaction	Basigin interactions	plasma membrane	0	17996943
+R-HSA-204549	2	Caveolin-1 binds Basigin	Reaction	Basigin interactions	Golgi membrane	0	14707126
+R-HSA-204500	2	CyP60 chaperones Basigin	Reaction	Basigin interactions	Golgi lumen/Golgi membrane	0	15946952
+R-HSA-141040	5	Activated thrombin:thrombomodulin cleaves PROCR:Protein C to PROCR:Activated protein C	Reaction	Cell surface interactions at the vascular wall	extracellular region/plasma membrane	0	15705565
+R-HSA-114577	2	Binding of GPVI:Fc Epsilon R1 gamma receptor complex with collagen	Reaction	Cell surface interactions at the vascular wall	extracellular region/plasma membrane	0	9295288
+R-HSA-202702	2	CD177 binds PECAM-1	Reaction	Cell surface interactions at the vascular wall	plasma membrane	0	17116209
+R-HSA-202703	2	CD47 binds SIRP	Reaction	Cell surface interactions at the vascular wall	plasma membrane	0	16691243
+R-HSA-202722	2	CD48 binds CD244	Reaction	Cell surface interactions at the vascular wall	plasma membrane	0	10764623
+R-HSA-202714	2	CD58 binds CD2	Reaction	Cell surface interactions at the vascular wall	plasma membrane	0	14529530
+R-HSA-5676133	2	CD74 binds MIF	Reaction	Cell surface interactions at the vascular wall	extracellular region/plasma membrane	0	12782713
+R-HSA-202713	2	CD84 homodimerises	Reaction	Cell surface interactions at the vascular wall	plasma membrane	0	11564780
+R-HSA-8867097	2	CD99 binds CD99L2	Reaction	Cell surface interactions at the vascular wall	plasma membrane	1	
+R-HSA-199093	2	CXADR binds to AMICA1	Reaction	Cell surface interactions at the vascular wall	plasma membrane	0	15800062
+R-HSA-2870221	2	E-selectin binds E-selectin ligand	Reaction	Cell surface interactions at the vascular wall	plasma membrane	0	21659548
+R-HSA-8867240	2	EPCAM binds itself to form homotypic cell adhesion	Reaction	Cell surface interactions at the vascular wall	plasma membrane	0	10606205
+R-HSA-202726	2	F11R dimerises	Reaction	Cell surface interactions at the vascular wall	plasma membrane	0	16783819
+R-HSA-8858428	2	FCAMR binds IgA	Reaction	Cell surface interactions at the vascular wall	extracellular region/plasma membrane	0	11779189
+R-HSA-202717	3	Heterodimerization of CEACAMs	Reaction	Cell surface interactions at the vascular wall	plasma membrane	0	17167768
+R-HSA-202723	4	Integrin alpha5beta1 binds FN1 dimer	Reaction	Cell surface interactions at the vascular wall	extracellular region/plasma membrane	0	15721307
+R-HSA-202718	2	Integrin alphaLbeta2 (LFA-1) binds F11R (JAM-A)	Reaction	Cell surface interactions at the vascular wall	plasma membrane	0	11812992
+R-HSA-202727	2	Integrin alphaMbeta2 (MAC1) binds JAM3	Reaction	Cell surface interactions at the vascular wall	plasma membrane	0	17379836
+R-HSA-202704	2	Integrin alphaXbeta2 binds JAM3	Reaction	Cell surface interactions at the vascular wall	plasma membrane	0	12208882
+R-HSA-202721	2	JAM2 binds JAM3	Reaction	Cell surface interactions at the vascular wall	plasma membrane	0	16297198
+R-HSA-202709	2	JAM2 dimerises	Reaction	Cell surface interactions at the vascular wall	plasma membrane	0	17525755
+R-HSA-202731	2	JAM3 dimerises	Reaction	Cell surface interactions at the vascular wall	plasma membrane	0	17099249
+R-HSA-202710	3	MERTK receptor binds ligands (Gas6 or Protein S)	Reaction	Cell surface interactions at the vascular wall	extracellular region/plasma membrane	0	16737840
+R-HSA-203130	2	OLR1 binds to oxidized LDL	Reaction	Cell surface interactions at the vascular wall	extracellular region/plasma membrane	0	11256994
+R-HSA-202724	2	P-selectin binds P-selectin ligand	Reaction	Cell surface interactions at the vascular wall	plasma membrane	0	14615387
+R-HSA-8870732	2	PSGs bind proteoglycans and TGF-beta1	Reaction	Cell surface interactions at the vascular wall	extracellular region/plasma membrane	0	21193412
+R-HSA-203156	2	Platelet-derived TREM-1 ligand binds to TREM-1	Reaction	Cell surface interactions at the vascular wall	plasma membrane	0	17452516
+R-HSA-8858498	2	SL (surrogate light chain) binds IgH to form pre-BCR	Reaction	Cell surface interactions at the vascular wall	plasma membrane	0	8166770
+R-HSA-5635741	2	TRAIL receptor-4 binds TRAIL receptor-1 or TRAIL receptor-2	Reaction	Cell surface interactions at the vascular wall	plasma membrane	0	24764293
+R-HSA-8858435	2	TSPAN7 binds PICK1	Reaction	Cell surface interactions at the vascular wall	plasma membrane	1	
+R-HSA-114683	3	Phosphorylation of Platelet Sec-1	Reaction	Disinhibition of SNARE formation	cytosol	0	10194441
+R-HSA-114684	3	Phosphorylation of Syntaxin-4	Reaction	Disinhibition of SNARE formation	cytosol/plasma membrane	0	10856305
+R-HSA-158893	3	alpha-2-antiplasmin + plasmin -> alpha-2-antiplasmin:plasmin	Reaction	Dissolution of Fibrin Clot	extracellular region	0	134998
+R-HSA-158781	3	crosslinked fibrin multimer + tissue plasminogen activator (one-chain) -> crosslinked fibrin multimer:tissue plasminogen activator (one-chain)	Reaction	Dissolution of Fibrin Clot	extracellular region	0	2962641
+R-HSA-158784	3	crosslinked fibrin multimer:tissue plasminogen activator (one-chain) + plasminogen -> crosslinked fibrin multimer:tissue plasminogen activator (one-chain):plasminogen	Reaction	Dissolution of Fibrin Clot	extracellular region	0	2318848
+R-HSA-158747	3	crosslinked fibrin multimer:tissue plasminogen activator (one-chain) -> crosslinked fibrin multimer:tissue plasminogen activator (two-chain)	Reaction	Dissolution of Fibrin Clot	extracellular region	0	2496749
+R-HSA-158750	4	crosslinked fibrin multimer:tissue plasminogen activator (one-chain):plasminogen -> crosslinked fibrin multimer:tissue plasminogen activator (one-chain) + plasmin	Reaction	Dissolution of Fibrin Clot	extracellular region	0	23193360
+R-HSA-158756	3	crosslinked fibrin multimer:tissue plasminogen activator (two-chain) + plasminogen -> crosslinked fibrin multimer:tissue plasminogen activator (two-chain):plasminogen	Reaction	Dissolution of Fibrin Clot	extracellular region	0	2962641
+R-HSA-158744	3	crosslinked fibrin multimer:tissue plasminogen activator (two-chain):plasminogen -> crosslinked fibrin multimer:tissue plasminogen activator (two-chain) + plasmin	Reaction	Dissolution of Fibrin Clot	extracellular region	0	2318848
+R-HSA-158766	4	fibrin multimer, crosslinked -> fibrin digestion products (plasmin)	Reaction	Dissolution of Fibrin Clot	extracellular region	0	2318848
+R-HSA-158795	3	fibrin multimer, crosslinked:tissue plasminogen activator (one-chain) + plasminogen activator inhibitor 1 -> fibrin multimer, crosslinked:tissue plasminogen activator (one-chain):plasminogen activator inhibitor 1	Reaction	Dissolution of Fibrin Clot	extracellular region	0	2503541
+R-HSA-158800	3	fibrin multimer, crosslinked:tissue plasminogen activator (two-chain) + plasminogen activator inhibitor 1 -> fibrin multimer, crosslinked:tissue plasminogen activator (two-chain):plasminogen activator inhibitor 1	Reaction	Dissolution of Fibrin Clot	extracellular region	0	2503541
+R-HSA-158722	3	histidine-rich glycoprotein + plasminogen <-> histidine-rich glycoprotein:plasminogen	Reaction	Dissolution of Fibrin Clot	extracellular region	0	3011081
+R-HSA-158721	3	histidine-rich glycoprotein:plasminogen <-> histidine-rich glycoprotein + plasminogen	Reaction	Dissolution of Fibrin Clot	extracellular region	0	3011081
+R-HSA-158941	4	plasminogen + histidine-rich glycoprotein -> plasminogen:histidine-rich glycoprotein	Reaction	Dissolution of Fibrin Clot	extracellular region/plasma membrane	0	
+R-HSA-158982	3	plasminogen:histidine-rich glycoprotein -> plasmin + histidine-rich glycoprotein (uPA [one-chain] catalyst)	Reaction	Dissolution of Fibrin Clot	extracellular region/plasma membrane	0	1829461
+R-HSA-158925	3	plasminogen:histidine-rich glycoprotein -> plasmin + histidine-rich glycoprotein (uPA [two-chain] catalyst)	Reaction	Dissolution of Fibrin Clot	extracellular region/plasma membrane	0	1829461
+R-HSA-158942	3	urokinase plasminogen activator (one-chain):uPAR -> urokinase plasminogen activator (two-chain):uPAR	Reaction	Dissolution of Fibrin Clot	extracellular region/plasma membrane	0	2935528
+R-HSA-159005	3	urokinase plasminogen activator (two-chain):uPAR + plasminogen activator inhibitor 1 (PAI-1) -> PAI-1:urokinase plasminogen activator (two-chain):uPAR	Reaction	Dissolution of Fibrin Clot	extracellular region/plasma membrane	0	2544876
+R-HSA-159001	3	urokinase plasminogen activator (two-chain):uPAR + plasminogen activator inhibitor 2 (PAI-2) -> PAI-2:urokinase plasminogen activator (two-chain):uPAR	Reaction	Dissolution of Fibrin Clot	extracellular region/plasma membrane	0	2166055
+R-HSA-158959	3	urokinase plasminogen activator + urokinase plasminogen activator receptor (uPAR) -> urokinase plasminogen activator:uPAR	Reaction	Dissolution of Fibrin Clot	extracellular region/plasma membrane	0	1846368
+R-HSA-425861	2	Activation of Protein Kinase C novel isoforms	Reaction	Effects of PIP2 hydrolysis	cytosol/plasma membrane	0	19033211
+R-HSA-139941	3	Binding of IP3 to IP3 receptor	Reaction	Effects of PIP2 hydrolysis	cytosol/platelet dense tubular network membrane	0	11413485
+R-HSA-392831	2	Calcium and Diacylglycerol activate CalDAG-GEFs (RasGRPs)	Reaction	Effects of PIP2 hydrolysis	cytosol/plasma membrane	1	
+R-HSA-426209	2	DAG activation of TRPC channels	Reaction	Effects of PIP2 hydrolysis	plasma membrane	0	11805119
+R-HSA-426240	2	DAG kinase produces phosphatidic acid from DAG	Reaction	Effects of PIP2 hydrolysis	cytosol/plasma membrane	0	11080611
+R-HSA-139854	3	IP3R tetramer:I(1,4,5)P3:4xCa2+ transports Ca2+ from platelet dense tubular system to cytosol	Reaction	Effects of PIP2 hydrolysis	platelet dense tubular network membrane	0	1693919
+R-HSA-434798	2	CRAC translocates calcium from the extracellular region to the cytosol	Reaction	Elevation of cytosolic Ca2+ levels	plasma membrane	1	
+R-HSA-426223	2	Cation influx mediated by TRPC3/6/7	Reaction	Elevation of cytosolic Ca2+ levels	plasma membrane	0	11805119
+R-HSA-139855	3	P2X1-mediated entry of Ca++ from plasma	Reaction	Elevation of cytosolic Ca2+ levels	plasma membrane	0	2457808
+R-HSA-434700	3	STIM1 activation of CRAC	Reaction	Elevation of cytosolic Ca2+ levels	plasma membrane	1	17452328
+R-HSA-9936440	1	FXI + kininogen -> FXI:kininogen	Reaction	FXIIa, PKa-dependent activation of coagulation pathway	extracellular region	0	12944405
+R-HSA-9936451	1	FXI:kininogen + GPIb:IX:V -> FXI:kininogen:GPIb:IX:V	Reaction	FXIIa, PKa-dependent activation of coagulation pathway	extracellular region/plasma membrane	0	10501658
+R-HSA-9936467	1	factor IX -> factor IXa + factor IX activation peptide (kallikrein catalyst)	Reaction	FXIIa, PKa-dependent activation of coagulation pathway	extracellular region	0	31766871
+R-HSA-9936430	1	factor XI:kininogen:GPIb:IX:V complex -> factor XIa:kininogen:GPIb:IX:V complex (XIIa catalyst)	Reaction	FXIIa, PKa-dependent activation of coagulation pathway	extracellular region/plasma membrane	0	1998667
+R-HSA-158300	6	factor XI:platelet glycoprotein (GP) Ib:IX:V complex -> factor XIa:platelet glycoprotein (GP) Ib:IX:V complex (XIIa catalyst)	Reaction	FXIIa, PKa-dependent activation of coagulation pathway	extracellular region/plasma membrane	0	1998667
+R-HSA-1008248	4	Adenylate Kinase 3 is a GTP-AMP phosphotransferase	Reaction	Factors involved in megakaryocyte development and platelet production	mitochondrial matrix	0	218813
+R-HSA-1013833	3	Cables link CDK5 and ABL1	Reaction	Factors involved in megakaryocyte development and platelet production	cytosol	1	
+R-HSA-1013881	3	Cables1 links CDK2 and WEE1	Reaction	Factors involved in megakaryocyte development and platelet production	nucleoplasm	1	
+R-HSA-1011598	3	DOCKs bind to RhoGEFs	Reaction	Factors involved in megakaryocyte development and platelet production	cytosol	0	12134158
+R-HSA-992708	3	Dual-specific AKAPs bind type I and II PKA regulatory subunits	Reaction	Factors involved in megakaryocyte development and platelet production	cytosol	0	9065479
+R-HSA-1011576	3	EHD proteins interact with Rabenosyn-5	Reaction	Factors involved in megakaryocyte development and platelet production	endosome membrane	0	15020713
+R-HSA-994034	4	Expression of Interferon-alpha and beta	BlackBoxEvent	Factors involved in megakaryocyte development and platelet production	extracellular region	0	20627800
+R-HSA-1008220	4	Expression of globin genes under control of the beta globin control region	BlackBoxEvent	Factors involved in megakaryocyte development and platelet production	cytosol	0	11895428
+R-HSA-994169	3	F-actin capping protein binds to the barbed end of elongating F-actin	Reaction	Factors involved in megakaryocyte development and platelet production	cytosol	1	
+R-HSA-879459	3	F-actin capping protein is a heterodimer	Reaction	Factors involved in megakaryocyte development and platelet production	cytosol	0	9331217
+R-HSA-994106	3	HP1 alpha binds Histone H3K9(me)3	Reaction	Factors involved in megakaryocyte development and platelet production	nucleoplasm	0	11242053
+R-HSA-994020	4	IRF1 binds the promoters of Interferon alpha and beta	Reaction	Factors involved in megakaryocyte development and platelet production	nucleoplasm	0	3409321
+R-HSA-994038	4	IRF2 binds the promoters of Interferon alpha and beta	Reaction	Factors involved in megakaryocyte development and platelet production	nucleoplasm	0	1630448
+R-HSA-994140	4	ITPK1 converts Ins-1,3,4-P3 to Ins-1,3,4,5-P4	Reaction	Factors involved in megakaryocyte development and platelet production	cytosol	0	11042108
+R-HSA-2267372	4	ITPK1 converts Ins-1,3,4-P3 to Ins-1,3,4,6-P4	Reaction	Factors involved in megakaryocyte development and platelet production	cytosol	0	11042108
+R-HSA-994137	4	ITPK1 converts Ins-3,4,5,6-P4 to Ins-1,3,4,5,6-P5	Reaction	Factors involved in megakaryocyte development and platelet production	cytosol	0	8662638
+R-HSA-997263	3	JMJD1C demethylates H3K9 mono- and di-methylation	Reaction	Factors involved in megakaryocyte development and platelet production	nucleoplasm	0	20530532
+R-HSA-994148	3	LRRC16A binds F-actin capping protein	Reaction	Factors involved in megakaryocyte development and platelet production	cytosol	0	16054028
+R-HSA-8865107	2	MICAL1 produces NADP+, H2O2	BlackBoxEvent	Factors involved in megakaryocyte development and platelet production	cytosol	0	26845023
+R-HSA-992703	3	Mitofusins trans-interact linking mitochondria prior to fusion	Reaction	Factors involved in megakaryocyte development and platelet production	mitochondrial outer membrane	0	11950885
+R-HSA-1008200	3	NFE2 binds the beta globin locus control region	Reaction	Factors involved in megakaryocyte development and platelet production	nucleoplasm	0	8816476
+R-HSA-1008240	3	NFE2 is a heterodimer	Reaction	Factors involved in megakaryocyte development and platelet production	nucleoplasm	1	
+R-HSA-983285	3	RAD51B binds RAD51C	Reaction	Factors involved in megakaryocyte development and platelet production	nucleoplasm	0	11744692
+R-HSA-983218	3	RAD51B:RAD51C binds single-stranded DNA	Reaction	Factors involved in megakaryocyte development and platelet production	nucleoplasm	0	11751636
+R-HSA-996727	3	REST recruits the BHC complex	Reaction	Factors involved in megakaryocyte development and platelet production	nucleoplasm	0	12032298
+R-HSA-1011600	3	Rabenosyn-5 connects Rab5 to VPS-45	Reaction	Factors involved in megakaryocyte development and platelet production	endosome membrane	0	11062261
+R-HSA-997237	3	SH2B proteins bind JAK2	Reaction	Factors involved in megakaryocyte development and platelet production	cytosol	0	19293402
+R-HSA-996755	3	ZFPM proteins bind GATA proteins	Reaction	Factors involved in megakaryocyte development and platelet production	nucleoplasm	0	9230307
+R-HSA-992696	3	p53, SIN3A and MYB form a complex	Reaction	Factors involved in megakaryocyte development and platelet production	nucleoplasm	1	
+R-HSA-114560	3	Adhesion of integrin αIIbβ3 to fibrin network	Reaction	Fibrin formation	extracellular region/plasma membrane	0	10605720
+R-HSA-140847	4	factor XIII cleaved tetramer + 2 Ca++ -> factor XIIIa + 2 factor XIII B chain	Reaction	Fibrin formation	extracellular region	0	2866798
+R-HSA-140851	4	fibrin multimer -> fibrin multimer, crosslinked + NH4+	BlackBoxEvent	Fibrin formation	extracellular region	0	27363989
+R-HSA-140842	4	n fibrin monomers -> fibrin multimer	Reaction	Fibrin formation	extracellular region	0	16533041
+R-HSA-9921091	1	αIIbβ3:fibrin multimer ->αIIbβ3:fibrin multimer, crosslinked + NH4+	BlackBoxEvent	Fibrin formation	extracellular region	0	26721892
+R-HSA-443831	2	14-3-3-zeta binds Raf1	Reaction	GP1b-IX-V activation signalling	cytosol	0	7935795
+R-HSA-443418	3	GP1b signaling involves c-Src	BlackBoxEvent	GP1b-IX-V activation signalling	plasma membrane	0	16102041
+R-HSA-430076	3	GP1b-IX-V binds 14-3-3-zeta	Reaction	GP1b-IX-V activation signalling	cytosol/plasma membrane	0	10627461
+R-HSA-430096	3	GP1b-IX-V binds filamin	Reaction	GP1b-IX-V activation signalling	cytosol/plasma membrane	0	11700320
+R-HSA-443402	2	GP1b-IX-V:13-3-3-zeta complexes with p85 PI3K	Reaction	GP1b-IX-V activation signalling	cytosol/plasma membrane	0	10887121
+R-HSA-430073	3	GPIb-IX-V binding to 14-3-3 zeta is reduced by shear stress	Reaction	GP1b-IX-V activation signalling	cytosol/plasma membrane	0	2010539
+R-HSA-114670	3	GPIb-IX-V binds to vWF:Collagen complex	Reaction	GP1b-IX-V activation signalling	extracellular region/plasma membrane	0	1939645
+R-HSA-443439	2	c-Src binds Raf1	Reaction	GP1b-IX-V activation signalling	cytosol	0	7517401
+R-HSA-114671	3	vWF binds to collagen	Reaction	GP1b-IX-V activation signalling	extracellular region	0	3872140
+R-HSA-139842	3	Binding of Syk tyrosine kinase	Reaction	GPVI-mediated activation cascade	cytosol/plasma membrane	0	
+R-HSA-5684836	2	CLEC1B dimer binds PDPN	Reaction	GPVI-mediated activation cascade	plasma membrane	0	17616532
+R-HSA-114600	3	Fyn/Lyn-mediated phosphorylation of FcR1 gamma	Reaction	GPVI-mediated activation cascade	cytosol/plasma membrane	0	9028946
+R-HSA-5684169	2	G6B binds PTPN6,PTPN11	Reaction	GPVI-mediated activation cascade	cytosol/plasma membrane	0	18955485
+R-HSA-437118	3	GPVI stimulates PI3K beta, gamma	BlackBoxEvent	GPVI-mediated activation cascade	cytosol	0	19700402
+R-HSA-437195	3	PDPK1 activates PRKCZ	Reaction	GPVI-mediated activation cascade	cytosol/plasma membrane	1	9768361
+R-HSA-437192	4	PDPK1 binds PRKCZ	Reaction	GPVI-mediated activation cascade	cytosol/plasma membrane	1	9768361
+R-HSA-434637	4	PI(3,4,5)P3 binds VAV1,2,3	Reaction	GPVI-mediated activation cascade	cytosol/plasma membrane	1	9438848
+R-HSA-437162	2	PI3K alpha, beta, gamma convert PIP2 to PIP3	Reaction	GPVI-mediated activation cascade	cytosol/plasma membrane	0	7624799
+R-HSA-434633	3	PIP2 binds inhibiting VAV	Reaction	GPVI-mediated activation cascade	cytosol/plasma membrane	1	9438848
+R-HSA-2316429	6	PIP3 recruits PDPK1 to the membrane	Reaction	GPVI-mediated activation cascade	cytosol/plasma membrane	0	9895304
+R-HSA-114689	5	PLC gamma 2-mediated PIP2 hydrolysis	Reaction	GPVI-mediated activation cascade	cytosol/plasma membrane	0	2841328
+R-HSA-429497	5	SLP-76 stimulates PLC gamma 2	BlackBoxEvent	GPVI-mediated activation cascade	plasma membrane	0	10469124
+R-HSA-453200	5	SYK autophosphorylates	Reaction	GPVI-mediated activation cascade	cytosol/plasma membrane	0	11481033
+R-HSA-429449	3	Syk activation leads to SLP-76 activation	Reaction	GPVI-mediated activation cascade	plasma membrane	0	10026222
+R-HSA-434836	3	Syk/Lck phosphorylate LAT	Reaction	GPVI-mediated activation cascade	cytosol/plasma membrane	0	16938345
+R-HSA-5684806	2	Unknown kinase phosphorylates CLEC1B dimer:PDPN	BlackBoxEvent	GPVI-mediated activation cascade	cytosol/plasma membrane	0	16174766
+R-HSA-442273	6	VAV1 is a GEF for Rho/Rac family GTPases	Reaction	GPVI-mediated activation cascade	cytosol	0	18589439
+R-HSA-442291	3	VAV2 is a GEF for Rho/Rac family kinases	Reaction	GPVI-mediated activation cascade	cytosol	0	18589439
+R-HSA-442314	3	VAV3 is a GEF for Rho/Rac family kinases	Reaction	GPVI-mediated activation cascade	cytosol	0	18589439
+R-HSA-430158	2	p-SLP-76 binds VAV	Reaction	GPVI-mediated activation cascade	cytosol	0	11262396
+R-HSA-437932	3	p-Y348-SYK binds VAV family	Reaction	GPVI-mediated activation cascade	cytosol	2	
+R-HSA-453183	3	p-Y348-SYK dissociates	Reaction	GPVI-mediated activation cascade	cytosol/plasma membrane	0	8617742
+R-HSA-437936	3	p-Y348-SYK phosphorylates VAV family	Reaction	GPVI-mediated activation cascade	cytosol	1	8986718
+R-HSA-5684801	4	p-Y7-CLEC1B dimer:PDPN binds SYK	Reaction	GPVI-mediated activation cascade	cytosol/plasma membrane	0	16174766
+R-HSA-354165	2	Interaction of SOS with GRB2 bound to FADK1	Reaction	GRB2:SOS provides linkage to MAPK signaling for Integrins	cytosol/plasma membrane	0	
+R-HSA-354087	3	Recruitment of GRB2 to p-PTK2	Reaction	GRB2:SOS provides linkage to MAPK signaling for Integrins	cytosol/plasma membrane	0	12005431
+R-HSA-9822513	1	TF:FVII+FX -> TF:FVII:FXa + FX activation peptide (TF:F7 catalyst)	Reaction	Initiation of coagulation cascade	extracellular region/plasma membrane	0	22652793
+R-HSA-9929060	1	TF:FVII:FXa ->TF:FVIIa:FXa (FXa catalyst)	Reaction	Initiation of coagulation cascade	extracellular region/plasma membrane	0	11438726
+R-HSA-9929051	1	TF:FVIIa+FIX -> TF:FVIIa:FIXa + FIX activation peptide (TF:F7a catalyst)	Reaction	Initiation of coagulation cascade	extracellular region/plasma membrane	0	2040636
+R-HSA-9822514	2	TF:FVIIa+FX -> TF:FVIIa:FXa + FX activation peptide (TF:F7a catalyst)	Reaction	Initiation of coagulation cascade	extracellular region/plasma membrane	0	11438726
+R-HSA-9929054	1	TF:FVIIa:FIXa ->TF:FVIIa + FIXa	Reaction	Initiation of coagulation cascade	extracellular region/plasma membrane	0	2248955
+R-HSA-9822512	1	TF:FVIIa:FXa ->TF:FVIIa + FXa	Reaction	Initiation of coagulation cascade	extracellular region/plasma membrane	0	11438726
+R-HSA-9769737	1	factor V -> factor Va intermediate + factor V activation peptide (FXa catalyst)	Reaction	Initiation of coagulation cascade	extracellular region	0	14982929
+R-HSA-9930790	1	factor V -> factor Va intermediate + factor V activation peptide (thrombin catalyst)	Reaction	Initiation of coagulation cascade	extracellular region	0	12163491
+R-HSA-140769	5	factor VII -> factor VIIa	Reaction	Initiation of coagulation cascade	extracellular region	0	8639673
+R-HSA-9822522	1	factor VIII -> factor VIIIa + factor VIII B chain+ factor VIII A3 acidic polypeptide +VWF multimer (TF:FVIIa:FXa catalyst)	Reaction	Initiation of coagulation cascade	extracellular region/plasma membrane	0	20735721
+R-HSA-9933742	2	factor Va intermediate + factor Xa -> factor Va intermediate:factor Xa	Reaction	Initiation of coagulation cascade	extracellular region/plasma membrane	0	12163491
+R-HSA-9930792	2	factor Va intermediate -> factor Va	Reaction	Initiation of coagulation cascade	extracellular region/plasma membrane	0	12163491
+R-HSA-140761	4	sequestered tissue factor -> tissue factor	Reaction	Initiation of coagulation cascade	plasma membrane	0	23006890
+R-HSA-140748	4	tissue factor (TF) + activated factor VII (F7a) -> TF:F7a complex	Reaction	Initiation of coagulation cascade	extracellular region/plasma membrane	0	22652793
+R-HSA-140783	5	tissue factor (TF) + factor VII (F7) -> TF:F7 complex	Reaction	Initiation of coagulation cascade	extracellular region/plasma membrane	0	1874730
+R-HSA-432096	2	Activated integrin alphaIIb beta3 binds SHC1	Reaction	Integrin signaling	cytosol/plasma membrane	0	8631894
+R-HSA-354173	3	Activation of Rap1 by cytosolic GEFs	Reaction	Integrin signaling	cytosol/plasma membrane	0	15334074
+R-HSA-939265	3	Activation of Rap1 by membrane-associated GEFs	Reaction	Integrin signaling	cytosol/plasma membrane	0	15334074
+R-HSA-354097	2	Activation of Talin	Reaction	Integrin signaling	cytosol/plasma membrane	0	17624957
+R-HSA-354073	3	Autophosphorylation of PTK2 at Y397	Reaction	Integrin signaling	cytosol/plasma membrane	0	11476890
+R-HSA-377640	2	Autophosphorylation of SRC	Reaction	Integrin signaling	cytosol/plasma membrane	0	16005629
+R-HSA-377641	2	Clustering of Integrin alphaIIb beta3 complexes	Reaction	Integrin signaling	plasma membrane	0	15157149
+R-HSA-377643	2	Dephosphorylation of inactive SRC by PTPB1	Reaction	Integrin signaling	cytosol/plasma membrane	0	16005629
+R-HSA-432110	2	Integrin alpha IIb beta3 T779 phosphorylation blocks SHC binding	Reaction	Integrin signaling	plasma membrane	0	10896934
+R-HSA-354077	2	Integrin alphaIIb beta3 activation	Reaction	Integrin signaling	plasma membrane	0	10446041
+R-HSA-354149	2	Interaction of integrin alphaIIb beta3 with Fibrinogen	Reaction	Integrin signaling	extracellular region/plasma membrane	0	10446041
+R-HSA-354124	3	Phosphorylation of pPTK2 by SRC	Reaction	Integrin signaling	cytosol/plasma membrane	0	11476890
+R-HSA-377644	2	Release of CSK from SRC	Reaction	Integrin signaling	cytosol/plasma membrane	0	16005629
+R-HSA-443905	2	SHC1 bound to integrin alphaIIb beta3 is phosphorylated somehow	BlackBoxEvent	Integrin signaling	plasma membrane	0	10964917
+R-HSA-443910	2	SHC1 dissociates from integrin alphaIIb beta3	BlackBoxEvent	Integrin signaling	plasma membrane	0	10964917
+R-HSA-429441	2	SYK activation by SRC	Reaction	Integrin signaling	cytosol/plasma membrane	0	7513017
+R-HSA-429415	2	SYK binds to integrin alphaIIb beta3	Reaction	Integrin signaling	cytosol/plasma membrane	0	9351824
+R-HSA-354066	3	Translocation of PTK2 to Focal complexes	Reaction	Integrin signaling	cytosol/plasma membrane	0	11476890
+R-HSA-354060	2	Translocation of RIAM to plasma membrane	Reaction	Integrin signaling	cytosol/plasma membrane	0	15469846
+R-HSA-984671	3	Chromokinesins form dimers	Reaction	Kinesins	cytosol	0	15326200
+R-HSA-983194	3	Kinesin-1 is a heterotetramer	Reaction	Kinesins	cytosol	0	1607388
+R-HSA-984821	3	Kinesin-12 is a dimer	Reaction	Kinesins	cytosol	1	
+R-HSA-990489	3	Kinesin-13 is a dimer	Reaction	Kinesins	cytosol	0	17538014
+R-HSA-990478	3	Kinesin-14 is a dimer	Reaction	Kinesins	cytosol	1	
+R-HSA-984708	3	Kinesin-2 is a heterotrimer	Reaction	Kinesins	cytosol	1	
+R-HSA-984733	3	Kinesin-3 is a dimer	Reaction	Kinesins	cytosol	0	19338388
+R-HSA-984606	3	Kinesin-5 is a homotetramer	Reaction	Kinesins	cytosol	0	8548803
+R-HSA-984648	3	Kinesin-6 and RACGAP1 form the heterotetrameric complex centralspindlin	Reaction	Kinesins	cytosol	0	11782313
+R-HSA-984689	3	Kinesin-7 is a dimer	Reaction	Kinesins	cytosol	0	18342609
+R-HSA-984609	3	Kinesin-8 is a dimer	Reaction	Kinesins	cytosol	1	17346968
+R-HSA-984775	3	Kinesin-9 is a dimer	Reaction	Kinesins	cytosol	1	
+R-HSA-983266	5	Kinesins bind microtubules	Reaction	Kinesins	cytosol	0	15326200
+R-HSA-983259	3	Kinesins move along microtubules consuming ATP	BlackBoxEvent	Kinesins	cytosol	0	12368902
+R-HSA-392143	3	NO binds to Guanylate Cyclase	Reaction	Nitric oxide stimulates guanylate cyclase	cytosol	1	
+R-HSA-418436	2	Nitric Oxide Synthase (NOS) produces Nitric Oxide (NO)	Reaction	Nitric oxide stimulates guanylate cyclase	cytosol	0	19089323
+R-HSA-210283	2	Interaction of PECAM-1 and PLC gamma1	Reaction	PECAM1 interactions	cytosol/plasma membrane	0	10350061
+R-HSA-210290	2	Interaction of PECAM-1 and SHIP	Reaction	PECAM1 interactions	cytosol/plasma membrane	0	10350061
+R-HSA-210277	2	Interaction of PECAM-1 and SHP-1	Reaction	PECAM1 interactions	cytosol/plasma membrane	0	9774457
+R-HSA-210294	2	Interaction of PECAM-1 and SHP-2	Reaction	PECAM1 interactions	cytosol/plasma membrane	0	9054388
+R-HSA-210304	2	Interaction of integrin alphaVbeta3 with PECAM1	Reaction	PECAM1 interactions	plasma membrane	0	7542249
+R-HSA-210291	3	Phosphorylation of PECAM-1 by Fyn or Lyn or c-Src	Reaction	PECAM1 interactions	cytosol/plasma membrane	0	10858437
+R-HSA-210285	2	Trans-homophilic interaction of PECAM-1	Reaction	PECAM1 interactions	plasma membrane	0	10425179
+R-HSA-9822532	1	ADAMTS13 cleaves VWF multimer	BlackBoxEvent	Platelet Adhesion to exposed collagen	extracellular region	0	17901248
+R-HSA-114563	2	Collagen type I binds integrin alpha1beta1, alpha2beta1, alpha10beta1	Reaction	Platelet Adhesion to exposed collagen	extracellular region/plasma membrane	1	
+R-HSA-432295	2	GPVI binds Fyn and Lyn	Reaction	Platelet Adhesion to exposed collagen	cytosol/plasma membrane	0	11943772
+R-HSA-210282	2	Interaction of GPVI and FceRI gamma	Reaction	Platelet Adhesion to exposed collagen	plasma membrane	0	16102042
+R-HSA-9822539	1	VWF multimer binds to collagen type I	Reaction	Platelet Adhesion to exposed collagen	extracellular region	0	12447349
+R-HSA-429529	3	Thrombin binding to GP1b:IX:V	Reaction	Platelet Aggregation (Plug Formation)	extracellular region/plasma membrane	0	12855811
+R-HSA-443926	2	Thrombopoietin binds the thrombopoietin receptor	Reaction	Platelet Aggregation (Plug Formation)	extracellular region/plasma membrane	1	
+R-HSA-429157	4	ABCC4 accumulation of dense granule contents	Reaction	Platelet degranulation	cytosol/platelet dense granule lumen/platelet dense granule membrane	0	15297306
+R-HSA-351341	3	Exocytosis of Proactivator polypeptide	Reaction	Platelet degranulation	extracellular region/lysosomal lumen	0	14630798
+R-HSA-481007	4	Exocytosis of platelet alpha granule contents	Reaction	Platelet degranulation	plasma membrane	0	23640497
+R-HSA-481009	4	Exocytosis of platelet dense granule content	Reaction	Platelet degranulation	plasma membrane	0	1435334
+R-HSA-482775	2	Release of (inferred) platelet cytosolic components	Reaction	Platelet degranulation	cytosol	1	14630798
+R-HSA-351323	2	Release of 78 kDa glucose-regulated protein	Reaction	Platelet degranulation	endoplasmic reticulum membrane/extracellular region	1	6457647
+R-HSA-350745	2	Release of Calumenin	Reaction	Platelet degranulation	endoplasmic reticulum lumen/extracellular region	1	6457647
+R-HSA-482772	2	Release of platelet cytosolic components	Reaction	Platelet degranulation	cytosol	0	14630798
+R-HSA-482770	2	Release of platelet secretory granule components	Reaction	Platelet degranulation	extracellular region/secretory granule lumen	0	14630798
+R-HSA-481044	4	Surface deployment of platelet alpha granule membrane components	Reaction	Platelet degranulation	plasma membrane	0	8467233
+R-HSA-481010	4	Surface deployment of platelet dense granule membrane components	Reaction	Platelet degranulation	plasma membrane	0	1435334
+R-HSA-419490	3	Binding of ATP to P2X receptors	Reaction	Platelet homeostasis	extracellular region/plasma membrane	0	10228183
+R-HSA-8869206	2	PAFAH2 hydrolyses PAF to lyso-PAF and acetate	Reaction	Platelet homeostasis	cytosol/endoplasmic reticulum membrane	0	21882811
+R-HSA-8948034	2	FGR binds LDL:LRP8	Reaction	Platelet sensitization by LDL	cytosol/plasma membrane	0	15459198
+R-HSA-432129	3	FGR binds and phosphorylates LRP8	Reaction	Platelet sensitization by LDL	cytosol/plasma membrane	0	15459198
+R-HSA-432148	2	Fgr may phosphorylate p38 MAPK	BlackBoxEvent	Platelet sensitization by LDL	cytosol	0	10754332
+R-HSA-432121	2	LDL binds to LRP8	Reaction	Platelet sensitization by LDL	extracellular region/plasma membrane	0	15459198
+R-HSA-432143	2	PECAM-1 binds PP2A	Reaction	Platelet sensitization by LDL	cytosol/plasma membrane	0	12775720
+R-HSA-435244	4	PECAM1 is phosphorylated	BlackBoxEvent	Platelet sensitization by LDL	extracellular region/plasma membrane	0	12775720
+R-HSA-392852	3	Activated prostacyclin receptor binds G-protein Gs	Reaction	Prostacyclin signalling through prostacyclin receptor	plasma membrane	0	16460020
+R-HSA-392874	2	Dissociation of the Prostacyclin receptor:Gs complex	Reaction	Prostacyclin signalling through prostacyclin receptor	extracellular region/plasma membrane	1	18577758
+R-HSA-392870	3	Gs activation by prostacyclin receptor	Reaction	Prostacyclin signalling through prostacyclin receptor	plasma membrane	0	15980156
+R-HSA-391942	3	IP receptor can bind prostacyclin	Reaction	Prostacyclin signalling through prostacyclin receptor	extracellular region/plasma membrane	0	12446735
+R-HSA-418365	3	ATP2A1-3 transport cytosolic Ca2+ to dense tubular network lumen	Reaction	Reduction of cytosolic Ca++ levels	platelet dense tubular network membrane	0	2953725
+R-HSA-418309	2	ATP2B1-4 transport cytosolic Ca2+ to extracellular region	Reaction	Reduction of cytosolic Ca++ levels	plasma membrane	0	2844759
+R-HSA-425661	5	SLC8A1,2,3 exchange 3Na+ for Ca2+	Reaction	Reduction of cytosolic Ca++ levels	cytosol/extracellular region/plasma membrane	0	12406570
+R-HSA-9934645	1	ADAMTS13 cleaves VWF multimer bound to FVIII	BlackBoxEvent	Regulation of clotting cascade	extracellular region	0	18492805
+R-HSA-9854657	1	ANO5, ANO6 expose PS, PE on endothelial cells	BlackBoxEvent	Regulation of clotting cascade	cytoplasmic side of plasma membrane/external side of plasma membrane/plasma membrane	0	36951953
+R-HSA-5604929	2	Activated protein C binds Protein S	Reaction	Regulation of clotting cascade	extracellular region/plasma membrane	0	10026158
+R-HSA-5591040	2	Activated protein C cleaves Factor Va intermediate form for Factor Va	Reaction	Regulation of clotting cascade	extracellular region/plasma membrane	0	7499257
+R-HSA-5607002	3	Activated protein C cleaves factor VIIIa	Reaction	Regulation of clotting cascade	extracellular region/plasma membrane	0	8144529
+R-HSA-141026	3	Activated protein C cleaves factor Va to factor Vi intermediate form	Reaction	Regulation of clotting cascade	extracellular region/plasma membrane	0	2538457
+R-HSA-5603467	2	Activated protein C is released from PROCR	Reaction	Regulation of clotting cascade	plasma membrane	0	17635713
+R-HSA-5607058	2	Activated protein C:PROCR binds F2R	Reaction	Regulation of clotting cascade	plasma membrane	0	12052963
+R-HSA-9823284	1	FXa binds SERPINC1:HS	Reaction	Regulation of clotting cascade	extracellular region/plasma membrane	0	12907439
+R-HSA-9669959	1	Factor IXa binds protein S	Reaction	Regulation of clotting cascade	extracellular region/plasma membrane	0	29419409
+R-HSA-9670014	2	Factor VIIIa dissociates	Reaction	Regulation of clotting cascade	extracellular region	0	1618828
+R-HSA-5578883	4	Heparin cofactor 2 (SERPIND1) binds activated thrombin (factor IIa)	Reaction	Regulation of clotting cascade	extracellular region	0	3863104
+R-HSA-5591052	3	PROCR binds Protein C	Reaction	Regulation of clotting cascade	extracellular region/plasma membrane	0	11238108
+R-HSA-5602080	4	Protease nexin-1 (SERPINE2) is a specific and extremely efficient inhibitor of thrombin	Reaction	Regulation of clotting cascade	extracellular region/plasma membrane	0	22618708
+R-HSA-9932945	1	SERPINA10 binds PROZ	Reaction	Regulation of clotting cascade	extracellular region	0	11341501
+R-HSA-9932951	1	SERPINA10:PROZ binds FXa	BlackBoxEvent	Regulation of clotting cascade	extracellular region/plasma membrane	0	16079143
+R-HSA-5591086	4	SERPINA5 binds activated protein C	Reaction	Regulation of clotting cascade	extracellular region	0	6323392
+R-HSA-9823290	2	SERPINC1 binds heparan sulfate	Reaction	Regulation of clotting cascade	extracellular region/plasma membrane	0	12907439
+R-HSA-9769742	1	SMPD1 converts sphingomyelin to ceramide	Reaction	Regulation of clotting cascade	cytosol/plasma membrane	0	28758160
+R-HSA-5607004	2	Soluble PROCR binds PRTN3:CD177	Reaction	Regulation of clotting cascade	extracellular region/plasma membrane	0	11035113
+R-HSA-5606996	2	Soluble PROCR binds activated protein C	Reaction	Regulation of clotting cascade	extracellular region	0	9218519
+R-HSA-9931628	1	TFPIα + FV intermediate + PROS1 => TFPIα:FV intermediate:PROS1	Reaction	Regulation of clotting cascade	extracellular region	0	16246254
+R-HSA-9931624	1	TFPIα:FV intermediate:PROS1 binds TF:FVIIa:FXa	Reaction	Regulation of clotting cascade	plasma membrane	0	2271516
+R-HSA-9822556	1	TFPIβ binds TF:FVIIa:FXa	Reaction	Regulation of clotting cascade	plasma membrane	0	12835228
+R-HSA-140791	5	activated thrombin (factor IIa) + antithrombin III:heparan sulfate -> thrombin:antithrombin III:heparan sulfate	Reaction	Regulation of clotting cascade	extracellular region/plasma membrane	0	12907439
+R-HSA-141046	4	activated thrombin (factor IIa) + thrombomodulin -> activated thrombin:thrombomodulin	Reaction	Regulation of clotting cascade	extracellular region/plasma membrane	0	22482044
+R-HSA-9657706	1	factor XIa binds APP(18-770)	Reaction	Regulation of clotting cascade	extracellular region	0	10769134
+R-HSA-9655851	1	factor XIa binds SERPINE1	Reaction	Regulation of clotting cascade	extracellular region	0	31242030
+R-HSA-9653838	2	factor XIa binds SERPING1	Reaction	Regulation of clotting cascade	extracellular region	0	19178150
+R-HSA-140870	4	thrombin:antithrombin III:heparan sulfate -> thrombin:cleaved antithrombin III:heparan sulfate	Reaction	Regulation of clotting cascade	plasma membrane	0	12907439
+R-HSA-140872	6	thrombin:cleaved SERPINC1:HSPGs-> thrombin:cleaved SERPINC1 + HSPGs	Reaction	Regulation of clotting cascade	extracellular region/plasma membrane	0	12907439
+R-HSA-114553	5	Activation of conventional Protein Kinase C	Reaction	Response to elevated platelet cytosolic Ca2+	cytosol/plasma membrane	0	9814702
+R-HSA-418163	3	Activated SRC-1 activates MAPKs (in F2R:ARRB1:MAPKs:active SRC-1)	BlackBoxEvent	Thrombin signalling through proteinase activated receptors (PARs)	cytosol	0	16580177
+R-HSA-9708859	2	Activated thrombin (factor IIa) cleaves F2R (PAR1), activating it	Reaction	Thrombin signalling through proteinase activated receptors (PARs)	extracellular region/plasma membrane	0	1672265
+R-HSA-114697	4	Activated thrombin (factor IIa) cleaves PAR3,4, activating them	Reaction	Thrombin signalling through proteinase activated receptors (PARs)	extracellular region/plasma membrane	0	1672265
+R-HSA-418091	3	F2R binds ARRB1	Reaction	Thrombin signalling through proteinase activated receptors (PARs)	cytosol/plasma membrane	0	16580177
+R-HSA-418172	3	F2R binds ARRB2	Reaction	Thrombin signalling through proteinase activated receptors (PARs)	cytosol/plasma membrane	0	16580177
+R-HSA-418170	3	F2R:ARRB1 binds MAPKs, SRC-1	Reaction	Thrombin signalling through proteinase activated receptors (PARs)	cytosol/plasma membrane	0	16580177
+R-HSA-418176	3	F2R:ARRB2 binds MAPKs, SRC-1	Reaction	Thrombin signalling through proteinase activated receptors (PARs)	cytosol/plasma membrane	0	16580177
+R-HSA-418200	3	SRC-1 bound to ARRB2 is not activated	BlackBoxEvent	Thrombin signalling through proteinase activated receptors (PARs)	cytosol	0	16580177
+R-HSA-418158	3	SRC-1 is activated (in F2R:ARRB1:MAPKs:SRC-1)	BlackBoxEvent	Thrombin signalling through proteinase activated receptors (PARs)	cytosol	0	16580177
+R-HSA-114552	4	Thrombin-activated PARs activate G12/13	Reaction	Thrombin signalling through proteinase activated receptors (PARs)	cytosol/plasma membrane	0	8290554
+R-HSA-114558	4	Thrombin-activated PARs activate Gq	Reaction	Thrombin signalling through proteinase activated receptors (PARs)	cytosol/plasma membrane	0	16102047
+R-HSA-396941	3	Thrombin-activated PARs binds G-protein G12/13	Reaction	Thrombin signalling through proteinase activated receptors (PARs)	plasma membrane	1	
+R-HSA-396996	4	Thrombin-activated PARs binds G-protein Gq	Reaction	Thrombin signalling through proteinase activated receptors (PARs)	cytosol/plasma membrane	0	8982657
+R-HSA-397891	4	Thrombin-activated PARs:G12/13 (active) dissociate	Reaction	Thrombin signalling through proteinase activated receptors (PARs)	cytosol/plasma membrane	0	18577758
+R-HSA-397835	4	Thrombin-activated PARs:Gq (active) dissociate	Reaction	Thrombin signalling through proteinase activated receptors (PARs)	cytosol/plasma membrane	0	18577758
+R-HSA-9674529	2	AAMP binds to TBXA2R	Reaction	Thromboxane signalling through TP receptor	cytosol/plasma membrane	0	21172430
+R-HSA-428909	2	Activated TP receptor binds G-protein G13	Reaction	Thromboxane signalling through TP receptor	plasma membrane	0	16212421
+R-HSA-428749	2	Activated TP receptor binds G-proten Gq	Reaction	Thromboxane signalling through TP receptor	plasma membrane	0	1851174
+R-HSA-428918	2	Dissociation of the TP:G13 complex	Reaction	Thromboxane signalling through TP receptor	extracellular region/plasma membrane	0	18577758
+R-HSA-428752	2	Dissociation of the TP:Gq complex	Reaction	Thromboxane signalling through TP receptor	extracellular region/plasma membrane	0	18577758
+R-HSA-428917	2	G13 activation by TP receptor	Reaction	Thromboxane signalling through TP receptor	cytosol/plasma membrane	0	16418336
+R-HSA-428750	2	Gq activation by TP receptor	Reaction	Thromboxane signalling through TP receptor	cytosol/plasma membrane	0	9152406
+R-HSA-391939	2	TP receptor can bind thromboxane	Reaction	Thromboxane signalling through TP receptor	extracellular region/plasma membrane	0	1825698
+R-HSA-210881	2	Dimerization of Tie2/Ang1 complex	Reaction	Tie2 Signaling	plasma membrane	0	14749497
+R-HSA-210974	2	Interaction of SOS-1 to Tie2 bound Grb2	Reaction	Tie2 Signaling	cytosol/plasma membrane	0	11191051
+R-HSA-204824	2	Interaction of Tie2 and Ang4	Reaction	Tie2 Signaling	extracellular region/plasma membrane	0	10051567
+R-HSA-204850	2	Interaction of Tie2 and Dok-2	Reaction	Tie2 Signaling	cytosol/plasma membrane	0	11689432
+R-HSA-204813	2	Interaction of Tie2 and Grb14	Reaction	Tie2 Signaling	cytosol/plasma membrane	0	10521483
+R-HSA-204871	2	Interaction of Tie2 and Grb2	Reaction	Tie2 Signaling	cytosol/plasma membrane	0	10521483
+R-HSA-204773	2	Interaction of Tie2 and Grb7	Reaction	Tie2 Signaling	cytosol/plasma membrane	0	10521483
+R-HSA-204861	2	Interaction of Tie2 and Shc1	Reaction	Tie2 Signaling	cytosol/plasma membrane	0	14665640
+R-HSA-204873	2	Interaction of Tie2 and Shp2	Reaction	Tie2 Signaling	cytosol/plasma membrane	0	10521483
+R-HSA-204798	2	Interaction of Tie2 and p85 of PI3K	Reaction	Tie2 Signaling	cytosol/plasma membrane	0	10521483
+R-HSA-204779	2	Interaction of Tie2 with Ang1	Reaction	Tie2 Signaling	extracellular region/plasma membrane	0	11447223
+R-HSA-204863	2	Interaction of Tie2 with Ang2	Reaction	Tie2 Signaling	extracellular region/plasma membrane	0	15893672
+R-HSA-210977	3	Sos-mediated nucleotide exchange of Ras (Tie2 receptor:Grb2:Sos)	Reaction	Tie2 Signaling	cytosol/plasma membrane	0	9690470
+R-HSA-210872	2	Trans-phosphorylation of Tie2	Reaction	Tie2 Signaling	cytosol/plasma membrane	1	14749497
+R-HSA-418549	2	PKG1 phosphorylates BK channels	Reaction	cGMP effects	cytosol/plasma membrane	1	
+R-HSA-418442	2	PKG1 phosphorylates IRAG:IP3R1 inhibiting IP3-stimulated Ca2+ release	Reaction	cGMP effects	cytosol/platelet dense tubular network membrane	0	16990611
+R-HSA-418456	2	cGMP is degraded by PDEs	Reaction	cGMP effects	cytosol	0	8557689
+R-HSA-418451	2	cGMP stimulates Protein Kinase G	Reaction	cGMP effects	cytosol	1	
+R-HSA-372697	2	Crk binding to p130cas	Reaction	p130Cas linkage to MAPK signaling for integrins	cytosol/plasma membrane	0	10777559
+R-HSA-372693	3	Phosphorylation of BCAR1 by SRC-PTK2 complex	Reaction	p130Cas linkage to MAPK signaling for integrins	cytosol/plasma membrane	0	12585966
+R-HSA-372705	3	Recruitment of BCAR1 to PTK2 complex	Reaction	p130Cas linkage to MAPK signaling for integrins	cytosol/plasma membrane	0	16581250

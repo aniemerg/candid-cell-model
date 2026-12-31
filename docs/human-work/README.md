@@ -1,6 +1,6 @@
 # What can I add to the human cell?
 
-Choose a process in **any human cell type or state**. Start with a row below. Keep evidence for the mechanism separate from evidence that a particular cell has the required molecules in the right place at the right time. An unknown amount stays unknown. A measured absence in one context leaves the rule available to other cells.
+Choose a process in **any human cell type or state**. [Browse the 29 pathway work lists on GitHub](topics.md) or select an inventory below. Keep evidence for the mechanism separate from evidence that a particular cell has the required molecules in the right place at the right time. An unknown amount stays unknown. A measured absence in one context leaves the rule available to other cells.
 
 | Work list | What to pick up | What should change in the cell |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ Choose a process in **any human cell type or state**. Start with a row below. Ke
 | [Transcription](regulation.md) | 230,518 distinct regulator–target label pairs across two sources | An initiation request after accounting for partners, conflicting evidence and release |
 | [MicroRNA targets](mirna.md) | 1,835 candidate pairs with binding or silencing claims, plus 258 broader associations | A change in message stability or translation through the appropriate RNA complex |
 | [Processing and modifications](modifications.md) | 129,525 protein features, including cleavage products, modifications and covalent links | A precursor to product transition or a change in activity or location |
-| [Pathways and physical forms](reactome.md) | 19,235 human entries across [29 branches](branches.tsv), including 16,332 reaction-like events | A change of state with a shared input and a downstream consumer |
+| [Pathways and physical forms](reactome.md) | 19,235 human entries across [29 branches](topics.md), including 16,332 reaction-like events | A change of state with a shared input and a downstream consumer |
 | [Metabolism](metabolism.md) | 12,677 reaction columns, including transport and exchange | Joint substrate use and product formation in the right compartments |
 | [Molecular identities](functions.md) | 45,633 HGNC records and 20,429 reviewed human protein accessions | An identified RNA, chain, processed product or assembly with one owner |
 | [Functions and locations](go-index.tsv) | 18,024 terms with positive direct human annotations, including evidence on RNA, isoforms and complexes | An overlooked molecular action, location or requirement |
@@ -54,4 +54,4 @@ python3 scripts/human_work.py reactome-roles event_id=R-HSA-264997
 
 ## When a pathway list misses the biology
 
-[Browse the other branches](branches.tsv) for processes such as muscle contraction, sensory perception, development and organelle maintenance. Also look across branches for quantities that event databases often leave implicit. [These open questions](phenomena.tsv) give additional starting points. The inventory can grow when a new human mechanism, molecular form or context is identified. No release establishes a final total for human biology.
+[Browse the other branches](topics.md) for processes such as muscle contraction, sensory perception, development and organelle maintenance. Also look across branches for quantities that event databases often leave implicit. [These open questions](phenomena.tsv) give additional starting points. The inventory can grow when a new human mechanism, molecular form or context is identified. No release establishes a final total for human biology.

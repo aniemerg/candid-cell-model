@@ -1,0 +1,1148 @@
+event_id	version	event	kind	parent	compartments	inferred_count	first_pmid
+R-HSA-9708327	2	ANG cleaves tRNA to yield tRNA halves	Reaction		cytosol	0	1400510
+R-HSA-9708292	2	DICER1 cleaves tRNA	BlackBoxEvent		cytosol	1	19850906
+R-HSA-9708812	2	ELAC2 cleaves pre-tRNA to yield 3' trailer (type II tRF or tRF-1)	Reaction		cytosol	0	19933153
+R-HSA-8864278	3	AP-2 (TFAP2) transcription factors form homo- and heterodimers	Reaction	Activation of the TFAP2 (AP-2) family of transcription factors	nucleoplasm	0	1998122
+R-HSA-8864307	3	TFAP2 homo- and heterodimers bind CITED and EP300/CREBBP	Reaction	Activation of the TFAP2 (AP-2) family of transcription factors	nucleoplasm	0	11694877
+R-HSA-8864595	3	TFAP2B homodimer binds YEATS4	Reaction	Activation of the TFAP2 (AP-2) family of transcription factors	nucleoplasm	0	16698963
+R-HSA-8864577	5	TFAP2C translocates to the nucleus	Reaction	Activation of the TFAP2 (AP-2) family of transcription factors	cytosol/nucleoplasm	0	15548692
+R-HSA-5250947	5	B-WICH complex binds rDNA promoter	Reaction	B-WICH complex positively regulates rRNA expression	nucleoplasm	0	15558034
+R-HSA-5250930	2	B-WICH recruits histone acetyltransferases	Reaction	B-WICH complex positively regulates rRNA expression	nucleoplasm	0	21559432
+R-HSA-5250938	3	B-WICH:histone acetyltransferase acetylates histone H3 at lysine-9	Reaction	B-WICH complex positively regulates rRNA expression	nucleoplasm	0	23555303
+R-HSA-5334151	2	DNMT1 methylates cytosine in hemimethylated DNA	Reaction	DNA methylation	nucleoplasm	1	10551868
+R-HSA-5334179	2	DNMT3A:DNMT3L binds chromatin	Reaction	DNA methylation	nucleoplasm	1	15861382
+R-HSA-5334152	2	DNMT3A:DNMT3L methylates cytosine in DNA	Reaction	DNA methylation	nucleoplasm	1	15861382
+R-HSA-5334164	2	DNMT3B:DNMT3L binds chromatin	Reaction	DNA methylation	nucleoplasm	1	15105426
+R-HSA-5334097	2	DNMT3B:DNMT3L methylates cytosine in DNA	Reaction	DNA methylation	nucleoplasm	1	12481029
+R-HSA-5334099	2	UHRF1 binds chromatin with hemimethylated cytosine	Reaction	DNA methylation	nucleoplasm	1	17673620
+R-HSA-5334160	2	UHRF1:Chromatin binds DNMT1	Reaction	DNA methylation	nucleoplasm	1	17673620
+R-HSA-5252001	3	ATP1B4 binds SNW1	Reaction	Downregulation of SMAD2/3:SMAD4 transcriptional activity	nuclear envelope/nucleoplasm	0	17592128
+R-HSA-2176503	3	Degradation of SMAD2/3:SMAD4 complex	BlackBoxEvent	Downregulation of SMAD2/3:SMAD4 transcriptional activity	nucleoplasm	0	19917253
+R-HSA-2186767	3	Degradation of ubiquitinated SKI/SKIL	BlackBoxEvent	Downregulation of SMAD2/3:SMAD4 transcriptional activity	nucleoplasm	0	11389444
+R-HSA-2187395	3	Dephosphorylated SMAD2/3 translocates to the cytosol	Reaction	Downregulation of SMAD2/3:SMAD4 transcriptional activity	cytosol/nucleoplasm	0	16751101
+R-HSA-9731111	2	MAPK1 and MAPK3 phosphorylate SMAD2 and SMAD3	Reaction	Downregulation of SMAD2/3:SMAD4 transcriptional activity	nucleoplasm	0	10197981
+R-HSA-2176491	4	NEDD4L binds phosphorylated linker region of SMAD2/3	Reaction	Downregulation of SMAD2/3:SMAD4 transcriptional activity	nucleoplasm	0	19917253
+R-HSA-2176502	3	NEDD4L ubiquitinates SMAD2/3	Reaction	Downregulation of SMAD2/3:SMAD4 transcriptional activity	nucleoplasm	0	19917253
+R-HSA-2187325	3	PARP1 ADP-ribosylates SMAD3 and SMAD4	Reaction	Downregulation of SMAD2/3:SMAD4 transcriptional activity	nucleoplasm	0	21095583
+R-HSA-2187330	4	PARP1 binds SMAD2/3:SMAD4 heterotrimer	Reaction	Downregulation of SMAD2/3:SMAD4 transcriptional activity	nucleoplasm	0	21095583
+R-HSA-209055	4	PPM1A dephosphorylates nuclear SMAD2/3	Reaction	Downregulation of SMAD2/3:SMAD4 transcriptional activity	nucleoplasm	0	16751101
+R-HSA-2187388	4	PPM1A protein phosphatase binds phosphorylated SMAD2/3	Reaction	Downregulation of SMAD2/3:SMAD4 transcriptional activity	nucleoplasm	0	16751101
+R-HSA-173481	4	SKI/SKIL binds SMAD complex, suppressing TGF-beta signaling	Reaction	Downregulation of SMAD2/3:SMAD4 transcriptional activity	nucleoplasm	0	10485843
+R-HSA-2186741	4	SMAD2/3 activation induces binding of RNF111/SMURF2 to SKI/SKIL	Reaction	Downregulation of SMAD2/3:SMAD4 transcriptional activity	nucleoplasm	1	11389444
+R-HSA-9736966	4	SMAD7 binds SERPINE1 gene promoter	Reaction	Downregulation of SMAD2/3:SMAD4 transcriptional activity	nucleoplasm	0	17438144
+R-HSA-2179274	4	SMURF2 binds SMAD3 phosphorylated in the linker region	Reaction	Downregulation of SMAD2/3:SMAD4 transcriptional activity	nucleoplasm	0	22045334
+R-HSA-2179276	3	SMURF2 monoubiquitinates SMAD3	Reaction	Downregulation of SMAD2/3:SMAD4 transcriptional activity	nucleoplasm	0	22045334
+R-HSA-9730967	2	STAT1 stimulates SMAD7 gene transcription	BlackBoxEvent	Downregulation of SMAD2/3:SMAD4 transcriptional activity	nucleoplasm	0	10067896
+R-HSA-2186607	4	TGIF recruits HDAC1 to SMAD2/3:SMAD4 heterotrimer	Reaction	Downregulation of SMAD2/3:SMAD4 transcriptional activity	nucleoplasm	0	10199400
+R-HSA-870538	4	TRIM33 (Ectodermin) binds SMAD heterotrimer in the nucleus	Reaction	Downregulation of SMAD2/3:SMAD4 transcriptional activity	nucleoplasm	0	15820681
+R-HSA-870449	3	TRIM33 monoubiquitinates SMAD4	Reaction	Downregulation of SMAD2/3:SMAD4 transcriptional activity	nucleoplasm	0	15820681
+R-HSA-870479	6	USP9X (FAM) binds to ubiquitinated SMAD4	Reaction	Downregulation of SMAD2/3:SMAD4 transcriptional activity	cytosol	0	19135894
+R-HSA-870437	5	USP9X (FAM) deubiquitinates SMAD4	Reaction	Downregulation of SMAD2/3:SMAD4 transcriptional activity	cytosol	0	19135894
+R-HSA-173545	4	Ubiquitin-dependent degradation of the SMAD complex terminates TGF-beta signaling	BlackBoxEvent	Downregulation of SMAD2/3:SMAD4 transcriptional activity	nucleoplasm	0	10587642
+R-HSA-870477	3	Ubiquitinated SMAD4 translocates from the nucleus to the cytosol	BlackBoxEvent	Downregulation of SMAD2/3:SMAD4 transcriptional activity	cytosol/nucleoplasm	0	15820681
+R-HSA-2186747	3	Ubiquitination of SKI/SKIL by RNF111/SMURF2	Reaction	Downregulation of SMAD2/3:SMAD4 transcriptional activity	nucleoplasm	1	11389444
+R-HSA-2106591	7	WWTR1:SMAD stimulates transcription of SMAD7	BlackBoxEvent	Downregulation of SMAD2/3:SMAD4 transcriptional activity	nucleoplasm	0	17592128
+R-HSA-9736970	4	WWTR1:p-2S-SMAD2,3:SMAD4 binds SMAD7 gene promoter	Reaction	Downregulation of SMAD2/3:SMAD4 transcriptional activity	nucleoplasm	0	18568018
+R-HSA-427383	2	CBX3 (HP1gamma) binds histone H3 dimethylated at lysine-9	Reaction	ERCC6 (CSB) and EHMT2 (G9a) positively regulate rRNA expression	nucleoplasm	1	22684280
+R-HSA-427404	2	Recruitment of ERCC6 (CSB), EHMT2 (G9a), and NuRD to the promoter of rRNA gene	Reaction	ERCC6 (CSB) and EHMT2 (G9a) positively regulate rRNA expression	nucleoplasm	1	12419226
+R-HSA-74987	5	TTF1 binds to the Sal Box	Reaction	ERCC6 (CSB) and EHMT2 (G9a) positively regulate rRNA expression	nucleoplasm	1	1404380
+R-HSA-427336	3	TTF1:rRNA promoter:ERCC6:EHMT2 complex dimethylates histone H3 at lysine-9	Reaction	ERCC6 (CSB) and EHMT2 (G9a) positively regulate rRNA expression	nucleoplasm	1	
+R-HSA-9821395	4	PAXIP1 binds PAGR1	Reaction	Epigenetic regulation of gene expression by MLL3 and MLL4 complexes	nucleoplasm	0	19124460
+R-HSA-9821412	4	PAXIP1:PAGR1 complex, NCOA6 and KDM6A bind MLL3 complex	Reaction	Epigenetic regulation of gene expression by MLL3 and MLL4 complexes	nucleoplasm	0	17500065
+R-HSA-9821410	4	PAXIP1:PAGR1 complex, NCOA6 and KDM6A bind MLL4 complex	Reaction	Epigenetic regulation of gene expression by MLL3 and MLL4 complexes	nucleoplasm	0	17500065
+R-HSA-9620915	2	BTG1 gene expression is stimulated by FOXO3	BlackBoxEvent	FOXO-mediated transcription of cell cycle genes	nucleoplasm	0	25843800
+R-HSA-9624985	2	CAV1 gene expression is stimulated by FOXO1,FOXO3	BlackBoxEvent	FOXO-mediated transcription of cell cycle genes	nucleoplasm	0	15458387
+R-HSA-9620837	2	CCNG2 gene expression is stimulated by FOXO1,FOXO3,(FOXO4)	BlackBoxEvent	FOXO-mediated transcription of cell cycle genes	cytosol/nucleoplasm	1	
+R-HSA-9617838	2	CDKN1A gene transcription is stimulated by FOXO1,FOXO3,FOXO4	BlackBoxEvent	FOXO-mediated transcription of cell cycle genes	cytosol/nucleoplasm	0	15084259
+R-HSA-9617848	2	CDKN1B gene expression is stimulated by FOXO1,FOXO3,FOXO4	BlackBoxEvent	FOXO-mediated transcription of cell cycle genes	cytosol/nucleoplasm	2	
+R-HSA-9618021	2	FOXG1 binds FOXO:SMAD complexes	Reaction	FOXO-mediated transcription of cell cycle genes	nucleoplasm	0	15084259
+R-HSA-9625510	2	FOXO1 and p-2S-SMAD2/3:SMAD4 bind MSTN gene promoter	Reaction	FOXO-mediated transcription of cell cycle genes	nucleoplasm	1	
+R-HSA-9625406	2	FOXO1,FOXO3 bind KLF4 gene promoter	Reaction	FOXO-mediated transcription of cell cycle genes	nucleoplasm	1	
+R-HSA-9624976	2	FOXO1,FOXO3 binds CAV1 gene promoter	Reaction	FOXO-mediated transcription of cell cycle genes	nucleoplasm	0	15458387
+R-HSA-9620828	2	FOXO1,FOXO3,(FOXO4) binds CCNG2 gene promoter	Reaction	FOXO-mediated transcription of cell cycle genes	nucleoplasm	1	
+R-HSA-9617840	2	FOXO1,FOXO3,FOXO4 bind CDKN1A gene promoter	Reaction	FOXO-mediated transcription of cell cycle genes	nucleoplasm	0	15084259
+R-HSA-9617996	2	FOXO1,FOXO3,FOXO4 bind p-2S-SMAD2/3:SMAD4	Reaction	FOXO-mediated transcription of cell cycle genes	nucleoplasm	0	15084259
+R-HSA-9620788	2	FOXO1,FOXO3,FOXO4 binds RBL2 gene	Reaction	FOXO-mediated transcription of cell cycle genes	nucleoplasm	1	11884591
+R-HSA-9620891	2	FOXO3 binds BTG1 gene promoter	Reaction	FOXO-mediated transcription of cell cycle genes	nucleoplasm	1	
+R-HSA-9617852	2	FOXO3,FOXO4,(FOXO1) bind GADD45A gene promoter	Reaction	FOXO-mediated transcription of cell cycle genes	nucleoplasm	1	11964479
+R-HSA-9618004	2	FOXO:SMAD complex binds CDKN1A gene promoter	Reaction	FOXO-mediated transcription of cell cycle genes	nucleoplasm	0	15084259
+R-HSA-9617853	2	GADD45A gene expression is stimulated by FOXO3,FOXO4,(FOXO1)	BlackBoxEvent	FOXO-mediated transcription of cell cycle genes	nucleoplasm	1	
+R-HSA-9625409	2	KLF4 gene expression is stimulated by FOXO1,FOXO3	BlackBoxEvent	FOXO-mediated transcription of cell cycle genes	nucleoplasm	1	
+R-HSA-9625520	2	MSTN gene expression is stimulated by FOXO1 and p-2S-SMAD2/3:SMAD4	BlackBoxEvent	FOXO-mediated transcription of cell cycle genes	extracellular region/nucleoplasm	1	
+R-HSA-6803403	3	PCBP4 binds the CDKN1A mRNA	Reaction	FOXO-mediated transcription of cell cycle genes	cytosol	0	20817677
+R-HSA-6803411	6	PCBP4 modulates CDKN1A translation	BlackBoxEvent	FOXO-mediated transcription of cell cycle genes	cytosol/nucleoplasm	0	20817677
+R-HSA-9620813	2	RBL2 gene expression is stimulated by FOXO1,FOXO3,FOXO4	BlackBoxEvent	FOXO-mediated transcription of cell cycle genes	nucleoplasm	1	
+R-HSA-9622667	2	BBC3 gene expression is stimulated by FOXO3,(FOXO1)	BlackBoxEvent	FOXO-mediated transcription of cell death genes	nucleoplasm	0	20978166
+R-HSA-9622604	2	BCL2L11 gene expression is stimulated by FOXO1,FOXO3,(FOXO4) and NF-Y	BlackBoxEvent	FOXO-mediated transcription of cell death genes	nucleoplasm	1	
+R-HSA-9622627	2	BCL6 gene expression is stimulated by FOXO3,FOXO4,(FOXO1)	BlackBoxEvent	FOXO-mediated transcription of cell death genes	nucleoplasm	0	11777915
+R-HSA-9621242	2	CITED2 gene expression is stimulated by FOXO1,FOXO3	BlackBoxEvent	FOXO-mediated transcription of cell death genes	nucleoplasm	0	18158893
+R-HSA-9614669	2	FASLG gene expression is stimulated by FOXO1,FOXO3,(FOXO4)	BlackBoxEvent	FOXO-mediated transcription of cell death genes	extracellular region/nucleoplasm	0	10102273
+R-HSA-9621116	2	FOXO1,FOXO3 bind CITED2 gene promoter	Reaction	FOXO-mediated transcription of cell death genes	nucleoplasm	1	
+R-HSA-9621270	2	FOXO1,FOXO3 bind PINK1 gene promoter	Reaction	FOXO-mediated transcription of cell death genes	nucleoplasm	1	
+R-HSA-9622579	2	FOXO1,FOXO3,(FOXO4) bind BCL2L11 gene promoter	Reaction	FOXO-mediated transcription of cell death genes	nucleoplasm	1	
+R-HSA-9614662	2	FOXO1,FOXO3,(FOXO4) bind FASLG gene promoter	Reaction	FOXO-mediated transcription of cell death genes	nucleoplasm	0	10102273
+R-HSA-9622668	2	FOXO3,(FOXO1) bind BBC3 gene first intron	Reaction	FOXO-mediated transcription of cell death genes	nucleoplasm	0	20978166
+R-HSA-9625375	2	FOXO3,FOXO4 bind STK11 gene promoter	Reaction	FOXO-mediated transcription of cell death genes	nucleoplasm	0	22412893
+R-HSA-9622630	2	FOXO3,FOXO4,(FOXO1) bind BCL6 gene promoter	Reaction	FOXO-mediated transcription of cell death genes	nucleoplasm	0	11777915
+R-HSA-9622572	2	NF-Y and CREBBP,EP300 constitutively bind BCL2L11 gene promoter	Reaction	FOXO-mediated transcription of cell death genes	nucleoplasm	1	
+R-HSA-9621289	2	PINK1 gene expression is stimulated by FOXO1,FOXO3	BlackBoxEvent	FOXO-mediated transcription of cell death genes	cytosol/nucleoplasm	1	
+R-HSA-9625378	2	STK11 gene transcription is stimulated by FOXO3,FOXO4	BlackBoxEvent	FOXO-mediated transcription of cell death genes	nucleoplasm	0	22412893
+R-HSA-9625092	2	ABCA6 gene expression is stimulated by FOXO1,FOXO3	BlackBoxEvent	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	nucleoplasm/plasma membrane	0	24028821
+R-HSA-9623023	2	AGRP gene expression is stimulated by FOXO1	BlackBoxEvent	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	extracellular region/nucleoplasm	1	
+R-HSA-9622738	2	CAT gene expression is stimulated by FOXO3,FOXO6,(FOXO1)	BlackBoxEvent	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	cytosol/nucleoplasm	2	
+R-HSA-9624624	2	FBXO32 gene expression is stimulated by FOXO1,FOXO3,(FOXO4)	BlackBoxEvent	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	cytosol/nucleoplasm	1	
+R-HSA-9625699	2	FOXO1 and NR3C1 bind TRIM63 gene promoter	Reaction	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	nucleoplasm	1	
+R-HSA-9625101	2	FOXO1 and SIN3A:HDAC complex bind GCK gene promoter	Reaction	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	nucleoplasm	1	
+R-HSA-9623018	2	FOXO1 binds AGRP gene promoter	Reaction	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	nucleoplasm	1	
+R-HSA-9622980	2	FOXO1 binds NPY gene promoter	Reaction	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	nucleoplasm	0	16783365
+R-HSA-9623059	2	FOXO1 binds POMC gene promoter	Reaction	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	nucleoplasm	1	
+R-HSA-9623240	2	FOXO1 binds PPARGC1A	Reaction	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	nucleoplasm	1	
+R-HSA-9625828	2	FOXO1 binds RETN gene promoter	Reaction	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	nucleoplasm	1	
+R-HSA-9625324	2	FOXO1 binds SREBF1 gene promoter	Reaction	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	nucleoplasm	1	
+R-HSA-9623168	2	FOXO1,FOXO1:PPARGC1A,FOXO3,FOXO4,FOXO6 bind G6PC gene promoter	Reaction	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	nucleoplasm	2	10480625
+R-HSA-9625749	2	FOXO1,FOXO3 and SMAD3 bind TRIM63 gene promoter	Reaction	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	nucleoplasm	1	
+R-HSA-9625091	2	FOXO1,FOXO3 bind ABCA6 gene promoter	Reaction	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	nucleoplasm	0	24028821
+R-HSA-9624611	2	FOXO1,FOXO3,(FOXO4) bind FBXO32 gene promoter	Reaction	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	nucleoplasm	2	
+R-HSA-9623415	2	FOXO1,FOXO3,FOXO4 bind IGFBP1 gene promoter	Reaction	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	nucleoplasm	0	10102273
+R-HSA-9623281	2	FOXO1:PPARGC1A,FOXO4 binds PCK1 gene promoter	Reaction	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	nucleoplasm	1	10913147
+R-HSA-9617972	2	FOXO3 binds SOD2 gene promoter	Reaction	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	nucleoplasm	0	12239572
+R-HSA-9622737	2	FOXO3,FOXO6,(FOXO1) binds CAT gene promoter	Reaction	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	nucleoplasm	2	
+R-HSA-9617927	2	FOXO4 binds ATXN3	Reaction	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	nucleoplasm	0	21536589
+R-HSA-9617832	2	FOXO4:ATXN3 binds SOD2 gene promoter	Reaction	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	nucleoplasm	0	21536589
+R-HSA-9615015	2	FOXO6 binds PLXNA4 gene	Reaction	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	nucleoplasm	1	
+R-HSA-9623192	2	G6PC gene expression is stimulated by FOXO1,FOXO3,FOXO4,FOXO6	BlackBoxEvent	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	cytosol/nucleoplasm	1	11779849
+R-HSA-9625124	2	GCK gene expression is inhibited by FOXO1, SIN3A and HDACs	BlackBoxEvent	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	cytosol/nucleoplasm	1	
+R-HSA-9623427	2	IGFBP1 gene expression is stimulated by FOXO1,FOXO3,FOXO4	BlackBoxEvent	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	extracellular region/nucleoplasm	0	10217147
+R-HSA-9622981	2	NPY gene expression is stimulated by FOXO1	BlackBoxEvent	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	extracellular region/nucleoplasm	0	16783365
+R-HSA-9623280	2	PCK1 gene expression is stimulated by FOXO1:PPARGC1A	BlackBoxEvent	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	nucleoplasm	1	10913147
+R-HSA-9615023	2	PLXNA4 gene expression is stimulated by FOXO6	BlackBoxEvent	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	nucleoplasm	1	
+R-HSA-9623072	2	POMC gene expression is inhibited by FOXO1	BlackBoxEvent	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	extracellular region/nucleoplasm	1	
+R-HSA-9625863	2	RETN gene expression is stimulated by FOXO1	BlackBoxEvent	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	extracellular region/nucleoplasm	1	
+R-HSA-9617833	2	SOD2 gene expression is stimulated by FOXO4, FOXO3 and FOXO1	BlackBoxEvent	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	nucleoplasm	0	12239572
+R-HSA-9625346	2	SREBF1 gene expression is inhibited by FOXO1	BlackBoxEvent	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	endoplasmic reticulum membrane/nucleoplasm	1	
+R-HSA-9625693	2	TRIM63 gene expression is stimulated by FOXO1 and FOXO3	BlackBoxEvent	FOXO-mediated transcription of oxidative stress, metabolic and neuronal genes	nucleoplasm	2	
+R-HSA-112381	6	Hyperphosphorylation (Ser2) of RNA Pol II CTD by P-TEFb complex	Reaction	Formation of RNA Pol II elongation complex	nucleoplasm	0	20159561
+R-HSA-112379	6	Recruitment of elongation factors to form elongation complex	Reaction	Formation of RNA Pol II elongation complex	nucleoplasm	0	12676794
+R-HSA-9821368	2	AKAP8L binds MLL1 complex	Reaction	Formation of WDR5-containing histone-modifying complexes	nucleoplasm	0	23995757
+R-HSA-9821366	2	AKAP8L binds MLL2 complex	Reaction	Formation of WDR5-containing histone-modifying complexes	nucleoplasm	0	23995757
+R-HSA-9821941	2	BOD1 binds SET1B complex	Reaction	Formation of WDR5-containing histone-modifying complexes	nucleoplasm	0	23508102
+R-HSA-9821931	2	BOD1L1 binds SET1A complex	Reaction	Formation of WDR5-containing histone-modifying complexes	nucleoplasm	0	23508102
+R-HSA-9821475	2	CXXC1 and WDR82 bind SET1A complex	Reaction	Formation of WDR5-containing histone-modifying complexes	nucleoplasm	0	17355966
+R-HSA-9821476	2	CXXC1 and WDR82 bind SET1B complex	Reaction	Formation of WDR5-containing histone-modifying complexes	nucleoplasm	0	17355966
+R-HSA-9818576	2	Cleaved KMT2A dimers translocate to the nucleus	BlackBoxEvent	Formation of WDR5-containing histone-modifying complexes	cytosol/nucleoplasm	0	12482972
+R-HSA-9818578	2	Cleaved KMT2B dimers translocate to the nucleus	BlackBoxEvent	Formation of WDR5-containing histone-modifying complexes	cytosol/nucleoplasm	1	
+R-HSA-9677050	2	Formation of the GCN5-ATAC complex	Reaction	Formation of WDR5-containing histone-modifying complexes	nucleoplasm	0	18838386
+R-HSA-9675026	2	Formation of the MLL1 complex	Reaction	Formation of WDR5-containing histone-modifying complexes	nucleoplasm	0	16829959
+R-HSA-9676255	2	Formation of the MLL2 complex	Reaction	Formation of WDR5-containing histone-modifying complexes	nucleoplasm	0	22266653
+R-HSA-9676254	2	Formation of the MLL3 complex	Reaction	Formation of WDR5-containing histone-modifying complexes	nucleoplasm	0	22266653
+R-HSA-9676268	2	Formation of the MLL4 complex	Reaction	Formation of WDR5-containing histone-modifying complexes	nucleoplasm	0	21131905
+R-HSA-9828175	2	Formation of the NSL complex	Reaction	Formation of WDR5-containing histone-modifying complexes	nucleoplasm	0	16227571
+R-HSA-9677051	2	Formation of the PCAF-ATAC complex	Reaction	Formation of WDR5-containing histone-modifying complexes	nucleoplasm	0	18838386
+R-HSA-9675215	2	Formation of the RBBP5:ASH2L heterodimer	Reaction	Formation of WDR5-containing histone-modifying complexes	nucleoplasm	0	16892064
+R-HSA-9676257	2	Formation of the SET1A complex	Reaction	Formation of WDR5-containing histone-modifying complexes	nucleoplasm	0	22266653
+R-HSA-9676264	2	Formation of the SET1B complex	Reaction	Formation of WDR5-containing histone-modifying complexes	nucleoplasm	0	17355966
+R-HSA-9675214	2	Formation of the WRAD complex	Reaction	Formation of WDR5-containing histone-modifying complexes	nucleoplasm	0	17500065
+R-HSA-9821486	2	HCFC1 binds SET1A complex	Reaction	Formation of WDR5-containing histone-modifying complexes	nucleoplasm	0	12670868
+R-HSA-9821235	2	HCFC1, HCFC2 bind the MLL1:MEN1 complex	Reaction	Formation of WDR5-containing histone-modifying complexes	nucleoplasm	0	15199122
+R-HSA-9818937	2	MEN1 binds MLL1 complex	Reaction	Formation of WDR5-containing histone-modifying complexes	nucleoplasm	0	16239140
+R-HSA-9818682	2	MEN1 binds MLL2 complex	Reaction	Formation of WDR5-containing histone-modifying complexes	nucleoplasm	0	14992727
+R-HSA-9821902	2	PSIP1 binds MEN1 associated with MLL2 complex	Reaction	Formation of WDR5-containing histone-modifying complexes	nucleoplasm	0	23508102
+R-HSA-9818954	2	PSIP1 binds MLL1 and MEN1	Reaction	Formation of WDR5-containing histone-modifying complexes	nucleoplasm	0	18598942
+R-HSA-9818574	2	TASP1 cleaves KMT2A	Reaction	Formation of WDR5-containing histone-modifying complexes	cytosol	0	12393701
+R-HSA-9818577	2	TASP1 cleaves KMT2B	Reaction	Formation of WDR5-containing histone-modifying complexes	cytosol	1	
+R-HSA-113407	3	DSIF complex binds to RNA Pol II (hypophosphorylated)	Reaction	Formation of the Early Elongation Complex	nucleoplasm	0	
+R-HSA-113402	4	Formation of DSIF:NELF:early elongation complex	Reaction	Formation of the Early Elongation Complex	nucleoplasm	0	
+R-HSA-112383	5	Hypophosphorylation of RNA Pol II CTD by FCP1P protein	Reaction	Formation of the Early Elongation Complex	nucleoplasm	0	12370301
+R-HSA-212352	3	Formation of ARC coactivator complex	Reaction	Generic Transcription Pathway	nucleoplasm	0	10235266
+R-HSA-212432	3	Formation of DRIP coactivator complex	Reaction	Generic Transcription Pathway	nucleoplasm	0	10235266
+R-HSA-212380	3	Formation of TRAP coactivator complex	Reaction	Generic Transcription Pathway	nucleoplasm	0	10235266
+R-HSA-975040	2	KRAB-ZNF / KAP Interaction	Reaction	Generic Transcription Pathway	nucleoplasm	0	10330177
+R-HSA-9022728	2	FKBP5 gene expression is inhibited by MECP2	BlackBoxEvent	MECP2 regulates neuronal receptors and channels	cytosol/nucleoplasm	1	
+R-HSA-9021948	2	GPRIN1 gene expression is stimulated by MECP2	BlackBoxEvent	MECP2 regulates neuronal receptors and channels	nucleoplasm/plasma membrane	1	
+R-HSA-9022365	2	GRIA2 gene expression is inhibited by MECP2:SIN3A complex	BlackBoxEvent	MECP2 regulates neuronal receptors and channels	nucleoplasm/plasma membrane	1	
+R-HSA-9006507	2	GRIN2A gene expression is stimulated by MECP2	BlackBoxEvent	MECP2 regulates neuronal receptors and channels	nucleoplasm/plasma membrane	1	
+R-HSA-9020513	2	GRIN2B gene expression is inhibited by MECP2	BlackBoxEvent	MECP2 regulates neuronal receptors and channels	nucleoplasm/plasma membrane	1	
+R-HSA-9022734	2	MECP2 binds FKBP5 gene promoter	Reaction	MECP2 regulates neuronal receptors and channels	nucleoplasm	1	
+R-HSA-9021946	2	MECP2 binds GPRIN1 gene promoter	Reaction	MECP2 regulates neuronal receptors and channels	nucleoplasm	1	
+R-HSA-9020504	2	MECP2 binds GRIN2B gene promoter	Reaction	MECP2 regulates neuronal receptors and channels	nucleoplasm	1	
+R-HSA-8986943	2	MECP2 binds MET gene promoter	Reaction	MECP2 regulates neuronal receptors and channels	nucleoplasm	0	24150225
+R-HSA-9023346	2	MECP2 binds NOTCH1 gene promoter	Reaction	MECP2 regulates neuronal receptors and channels	nucleoplasm	1	
+R-HSA-9021954	3	MECP2 binds OPRK1 gene promoter	Reaction	MECP2 regulates neuronal receptors and channels	nucleoplasm	1	
+R-HSA-9023538	2	MECP2 binds PTPN1 gene promoter	Reaction	MECP2 regulates neuronal receptors and channels	nucleoplasm	1	
+R-HSA-9006490	2	MECP2 binds the GRIN2A gene promoter	Reaction	MECP2 regulates neuronal receptors and channels	nucleoplasm	1	
+R-HSA-9006588	2	MECP2 binds the PTPN4 gene promoter	Reaction	MECP2 regulates neuronal receptors and channels	nucleoplasm	0	25424712
+R-HSA-9005988	2	MECP2 binds the TRPC3 gene	Reaction	MECP2 regulates neuronal receptors and channels	nucleoplasm	1	23027959
+R-HSA-9022175	2	MECP2:CREB1 complex binds SLC2A3 gene	Reaction	MECP2 regulates neuronal receptors and channels	nucleoplasm	1	23493374
+R-HSA-9022359	2	MECP2:SIN3A complex binds GRIA2 gene promoter	Reaction	MECP2 regulates neuronal receptors and channels	nucleoplasm	1	
+R-HSA-9017954	2	MECP2:SIN3A complex binds OPRM1 gene promoter	Reaction	MECP2 regulates neuronal receptors and channels	nucleoplasm	1	
+R-HSA-8986940	3	MET gene transcription is stimulated by MECP2	BlackBoxEvent	MECP2 regulates neuronal receptors and channels	nucleoplasm/plasma membrane	0	24150225
+R-HSA-9023345	2	NOTCH1 gene expression is inhibited by MECP2	BlackBoxEvent	MECP2 regulates neuronal receptors and channels	cytosol/nucleoplasm	1	
+R-HSA-9021951	2	OPRK1 gene expression is stimulated by MECP2	BlackBoxEvent	MECP2 regulates neuronal receptors and channels	nucleoplasm/plasma membrane	1	
+R-HSA-9017921	2	OPRM1 gene expression is repressed by MECP2	BlackBoxEvent	MECP2 regulates neuronal receptors and channels	nucleoplasm/plasma membrane	1	
+R-HSA-9023549	3	PTPN1 gene expression is inhibited by MECP2	BlackBoxEvent	MECP2 regulates neuronal receptors and channels	cytosol/nucleoplasm	0	26214522
+R-HSA-9006585	3	PTPN4 gene expression is stimulated by MECP2	BlackBoxEvent	MECP2 regulates neuronal receptors and channels	cytosol/nucleoplasm	0	25424712
+R-HSA-9022186	2	SLC2A3 gene expression is stimulated by MECP2:CREB1 complex	BlackBoxEvent	MECP2 regulates neuronal receptors and channels	nucleoplasm/plasma membrane	1	
+R-HSA-9005994	3	TRPC3 gene transcription is stimulated by MECP2	BlackBoxEvent	MECP2 regulates neuronal receptors and channels	nucleoplasm/plasma membrane	1	
+R-HSA-9021847	2	CREB1 gene expression is stimulated by MECP2	BlackBoxEvent	MECP2 regulates transcription factors	nucleoplasm	1	
+R-HSA-9021851	2	MECP2 binds CREB1 gene promoter	Reaction	MECP2 regulates transcription factors	nucleoplasm	1	
+R-HSA-9021950	3	MECP2 binds MEF2C gene promoter	Reaction	MECP2 regulates transcription factors	nucleoplasm	1	
+R-HSA-9017447	3	MECP2 binds PPARG gene promoter	Reaction	MECP2 regulates transcription factors	nucleoplasm	1	
+R-HSA-9021944	2	MECP2 binds RBFOX1 gene promoter	Reaction	MECP2 regulates transcription factors	nucleoplasm	1	
+R-HSA-9021949	2	MEF2C gene expression is inhibited by MECP2	BlackBoxEvent	MECP2 regulates transcription factors	nucleoplasm	1	
+R-HSA-9017441	2	PPARG gene expression is inhibited by MECP2	BlackBoxEvent	MECP2 regulates transcription factors	nucleoplasm	1	
+R-HSA-9021952	2	RBFOX1 gene expression is inhibited by MECP2	BlackBoxEvent	MECP2 regulates transcription factors	nucleoplasm	1	
+R-HSA-9022934	2	GAD1 gene expression is stimulated by MECP2	BlackBoxEvent	MECP2 regulates transcription of genes involved in GABA signaling	nucleoplasm	1	
+R-HSA-9022942	2	GAD2 gene expression is stimulated by MECP2	BlackBoxEvent	MECP2 regulates transcription of genes involved in GABA signaling	clathrin-sculpted gamma-aminobutyric acid transport vesicle membrane/nucleoplasm	1	
+R-HSA-9022935	2	MECP2 binds GAD1 gene promoter	Reaction	MECP2 regulates transcription of genes involved in GABA signaling	nucleoplasm	1	
+R-HSA-9022941	2	MECP2 binds GAD2 gene promoter	Reaction	MECP2 regulates transcription of genes involved in GABA signaling	nucleoplasm	1	
+R-HSA-9006122	3	BDNF gene transcription	BlackBoxEvent	MECP2 regulates transcription of neuronal ligands	nucleoplasm	1	14593183
+R-HSA-9017988	2	CRH gene expression is repressed by MECP2	BlackBoxEvent	MECP2 regulates transcription of neuronal ligands	extracellular region/nucleoplasm	1	
+R-HSA-9023351	2	DLL1 gene expression is inhibited by MECP2	BlackBoxEvent	MECP2 regulates transcription of neuronal ligands	nucleoplasm/plasma membrane	1	
+R-HSA-9017983	2	MECP2 binds CRH gene promoter	Reaction	MECP2 regulates transcription of neuronal ligands	nucleoplasm	1	
+R-HSA-9023348	2	MECP2 binds DLL1 gene promoter	Reaction	MECP2 regulates transcription of neuronal ligands	nucleoplasm	1	
+R-HSA-9021919	2	MECP2:CREB1 binds SST gene promoter	Reaction	MECP2 regulates transcription of neuronal ligands	nucleoplasm	1	
+R-HSA-9006050	2	MECP2:SIN3A complex binds the promoter of the BDNF gene	Reaction	MECP2 regulates transcription of neuronal ligands	nucleoplasm	1	14593183
+R-HSA-9021935	2	SST gene expression is stimulated by MECP2 and CREB1	BlackBoxEvent	MECP2 regulates transcription of neuronal ligands	extracellular region/nucleoplasm	1	
+R-HSA-9842028	2	ABL1 binds PPARG2	Reaction	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	nucleoplasm	0	25368164
+R-HSA-9841924	2	ABL1 phosphorylates PPARG2	Reaction	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	nucleoplasm	0	25368164
+R-HSA-9859188	2	ACSL1 gene expression is stimulated by PPARG:RXRA:MLL4,(MLL3)-ASCOM complex	BlackBoxEvent	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	mitochondrial outer membrane/nucleoplasm	1	16380219
+R-HSA-9854128	2	ACSS3 gene expression is stimulated by PPARG2:RXRA:MLL4(MLL3)-ASCOM complex	BlackBoxEvent	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	mitochondrial matrix/nucleoplasm	1	
+R-HSA-9856211	3	ADIPOQ gene expression is stimulated by PPARG:RXRA:MLL4,(MLL3)-ASCOM complex	BlackBoxEvent	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	nucleoplasm	1	12829629
+R-HSA-9859084	2	AGPAT2 gene expression is stimulated by PPARG:RXRA:MLL4,(MLL3)-ASCOM complex	BlackBoxEvent	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	endoplasmic reticulum membrane/nucleoplasm	1	18697866
+R-HSA-9859121	2	ANGPTL4 gene expression is stimulated by PPARG:RXRA:MLL4,(MLL3)-ASCOM complex	BlackBoxEvent	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	nucleoplasm	1	27110487
+R-HSA-9851530	2	CD36 gene expression is stimulated by PPARG:RXRA:MLL4,(MLL3)-ASCOM complex	BlackBoxEvent	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	nucleoplasm/plasma membrane	1	16380219
+R-HSA-9856486	2	CEBPA gene expression is stimulated by PPARG:RXRA:MLL4,(MLL3)-ASCOM complex	BlackBoxEvent	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	nucleoplasm	1	16380219
+R-HSA-9851534	2	CIDEC gene expression is stimulated by PPARG:RXRA:MLL4,(MLL3)-ASCOM complex	BlackBoxEvent	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	cytosol/nucleoplasm	1	
+R-HSA-9843120	4	Coactivators are recruited to liganded PPARG:RXRA heterodimer	BlackBoxEvent	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	nucleoplasm	0	10339548
+R-HSA-9843117	4	Corepressors are released from liganded PPARG:RXRA heterodimer	Reaction	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	nucleoplasm	0	14657011
+R-HSA-9859291	2	DGAT2 gene expression is stimulated by PPARG:RXRA:MLL4,(MLL3)-ASCOM complex	BlackBoxEvent	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	endoplasmic reticulum membrane/nucleoplasm	1	
+R-HSA-9854142	2	ELOVL5 gene expression is stimulated by PPARG2:RXRA:MLL4(MLL3)-ASCOM complex	BlackBoxEvent	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	endoplasmic reticulum membrane/nucleoplasm	1	27806304
+R-HSA-9843900	2	FABP4 gene expression is stimulated by PPARG:RXRA:MLL4,(MLL3)-ASCOM complex	BlackBoxEvent	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	nucleoplasm	1	10425206
+R-HSA-9854141	2	GPAM gene expression is stimulated by PPARG2:RXRA:MLL4,(MLL3)-ASCOM complex	BlackBoxEvent	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	mitochondrial outer membrane/nucleoplasm	1	
+R-HSA-9859223	2	LIPE gene expression is stimulated by PPARG:RXRA:MLL4,(MLL3)-ASCOM complex	BlackBoxEvent	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	lipid droplet/nucleoplasm	1	16380219
+R-HSA-9859334	2	LPIN1 gene expression is stimulated by PPARG:RXRA:MLL4,(MLL3)-ASCOM complex	BlackBoxEvent	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	endoplasmic reticulum membrane/nucleoplasm	1	16380219
+R-HSA-9859182	2	LPL gene expression is stimulated by PPARG:RXRA:MLL4,(MLL3)-ASCOM complex	BlackBoxEvent	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	extracellular region/nucleoplasm	1	16380219
+R-HSA-9859273	2	MGLL gene expression is stimulated by PPARG:RXRA:MLL4,(MLL3)-ASCOM complex	BlackBoxEvent	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	lipid droplet/nucleoplasm	2	
+R-HSA-9843121	2	MLL4-ASCOM, (MLL3-ASCOM) complex monomethylates nucleosomes at PPARG:RXRA-bound enhancers	Reaction	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	nucleoplasm	1	
+R-HSA-9843119	3	MLL4-ASCOM,(MLL3-ASCOM) complex is recruited to ligand- and coactivator-bound PPARG:RXRA heterodimer	Reaction	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	nucleoplasm	1	36093518
+R-HSA-9859119	2	PDK4 gene expression is stimulated by PPARG:RXRA:MLL4,(MLL3)-ASCOM complex	BlackBoxEvent	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	mitochondrial matrix/nucleoplasm	1	27110487
+R-HSA-9859005	2	PEX11A gene expression is stimulated by PPARG:RXRA:MLL4,(MLL3)-ASCOM complex	BlackBoxEvent	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	nucleoplasm/peroxisomal membrane	1	
+R-HSA-9843219	2	PHLDA1 binds PPARG	Reaction	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	nucleoplasm	1	
+R-HSA-9859007	2	PLIN1 gene expression is stimulated by PPARG:RXRA:MLL4,(MLL3)-ASCOM complex	BlackBoxEvent	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	lipid droplet/nucleoplasm	1	16380219
+R-HSA-9859196	2	PLIN2 gene expression is stimulated by PPARG:RXRA:MLL4,(MLL3)-ASCOM complex	BlackBoxEvent	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	lipid droplet/nucleoplasm	1	14671211
+R-HSA-9859206	2	PLIN4 gene expression is stimulated by PPARG:RXRA:MLL4,(MLL3)-ASCOM complex	BlackBoxEvent	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	lipid droplet/nucleoplasm	1	
+R-HSA-9859082	2	PNPLA2 gene expression is stimulated by PPARG:RXRA:MLL4,(MLL3)-ASCOM complex	BlackBoxEvent	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	nucleoplasm	1	27110487
+R-HSA-9843112	3	PPARG binds RXRA	Reaction	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	nucleoplasm	1	10882139
+R-HSA-9842815	2	PPARG binds ligands	Reaction	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	nucleoplasm	1	16288226
+R-HSA-9843116	2	PPARG2 transcription is stimulated by PPARG2:RXRA:MLL4,(MLL3)-ASCOM complex	BlackBoxEvent	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	nucleoplasm	1	
+R-HSA-9843122	2	PPARG:RXRA heterodimer binds target gene loci	Reaction	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	nucleoplasm	1	12829629
+R-HSA-9843118	2	RXRA binds ligands	Reaction	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	nucleoplasm	0	10835357
+R-HSA-9851539	2	SCD gene expression is stimulated by PPARG:RXRA:MLL4,(MLL3)-ASCOM complex	BlackBoxEvent	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	endoplasmic reticulum membrane/nucleoplasm	1	18697866
+R-HSA-9854130	2	THRSP gene expression is stimulated by PPARG2:RXRA:MLL4,(MLL3)-ASCOM complex	BlackBoxEvent	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	cytosol/nucleoplasm	1	
+R-HSA-9843115	4	Unliganded PPARG:RXRA heterodimer recruits corepressors to target gene loci	Reaction	MLL4 and MLL3 complexes regulate expression of PPARG target genes in adipogenesis and hepatic steatosis	nucleoplasm	0	10339548
+R-HSA-5578717	3	BCDIN3D dimethylates 5' phosphate of pre-miR-145	Reaction	MicroRNA (miRNA) biogenesis	cytosol	0	23063121
+R-HSA-203862	5	Dicer cleaves pre-miRNA to yield duplex miRNA	Reaction	MicroRNA (miRNA) biogenesis	cytosol	0	11201747
+R-HSA-2106614	3	Duplex miRNA is loaded into Argonaute	BlackBoxEvent	MicroRNA (miRNA) biogenesis	cytosol	0	15973356
+R-HSA-203906	4	Exportin complex translocates pre-miRNA to cytosol	Reaction	MicroRNA (miRNA) biogenesis	cytosol/nucleoplasm	0	14631048
+R-HSA-203922	3	Exportin-5 recognizes 3' overhang of pre-miRNA	Reaction	MicroRNA (miRNA) biogenesis	nucleoplasm	0	14631048
+R-HSA-203893	4	Microprocessor complex cleaves pri-miRNA to pre-miRNA	Reaction	MicroRNA (miRNA) biogenesis	nucleoplasm	0	14508493
+R-HSA-203901	3	Pol II mediated transcription of microRNA genes	BlackBoxEvent	MicroRNA (miRNA) biogenesis	nucleoplasm	0	15364901
+R-HSA-210805	3	Removal of miRNA passenger strand	BlackBoxEvent	MicroRNA (miRNA) biogenesis	cytosol	0	15284456
+R-HSA-163320	5	Association of MTERF1 (mTERF) with the termination sequence	Reaction	Mitochondrial transcription	mitochondrial matrix	0	19740762
+R-HSA-9986307	1	POLRMT binds TFAM:mitochondrial promoter	Reaction	Mitochondrial transcription	mitochondrial matrix	0	24393772
+R-HSA-9985667	1	POLRMT in POLRMT:TFB2M:TFAM:mitochondrial promoter polymerizes 5 nt RNA and TFAM dissociates	BlackBoxEvent	Mitochondrial transcription	mitochondrial matrix	0	40712587
+R-HSA-9985666	1	POLRMT in POLRMT:TFB2M:mitochondrial promoter:5 nt RNA extends 5 nt RNA to 8-9 nt and TFB2M dissociates from POLRMT:TFB2M:mitochondrial DNA	Reaction	Mitochondrial transcription	mitochondrial matrix	0	40712587
+R-HSA-9985671	1	POLRMT in the complex POLRMT:TEFM:mitochondrial genome:8-9 nt RNA polymerizes mitochondrial H,L strand transcript	BlackBoxEvent	Mitochondrial transcription	mitochondrial matrix	0	21278163
+R-HSA-9986204	1	POLRMT:TEFM:mitochondrial genome:H,L strand transcript:MTERF1 dissociates	BlackBoxEvent	Mitochondrial transcription	mitochondrial matrix	0	15899902
+R-HSA-9985674	1	TEFM binds POLRMT:mitochondrial genome:8-9 nt RNA	Reaction	Mitochondrial transcription	mitochondrial matrix	0	21278163
+R-HSA-9986199	1	TEFM:POLRMT:mitochondrial genome:H,L strand transcript contacts MTERF1	Reaction	Mitochondrial transcription	mitochondrial matrix	0	15899902
+R-HSA-163310	6	TFAM binds to mitochondrial promoters	Reaction	Mitochondrial transcription	mitochondrial matrix	0	23012404
+R-HSA-9986213	1	TFB2M binds POLRMT:TFAM:mitochondrial promoter complex	Reaction	Mitochondrial transcription	mitochondrial matrix	0	12068295
+R-HSA-9644900	3	BDNF gene expression is stimulated by NPAS4:ARNT2	BlackBoxEvent	NPAS4 regulates expression of target genes	endoplasmic reticulum lumen/nucleoplasm	0	21368041
+R-HSA-9634916	3	CDK5 gene expression is stimulated by NPAS4	BlackBoxEvent	NPAS4 regulates expression of target genes	cytosol/nucleoplasm	1	
+R-HSA-9634934	3	CDK5R1 gene expression is stimulated by NPAS4	BlackBoxEvent	NPAS4 regulates expression of target genes	nucleoplasm/plasma membrane	1	
+R-HSA-9769235	3	MAGED1 binds NPAS4	Reaction	NPAS4 regulates expression of target genes	cytosol	0	27472814
+R-HSA-9769115	3	MAPK1,(MAPK3) phosphorylates NPAS4	Reaction	NPAS4 regulates expression of target genes	nucleoplasm	1	
+R-HSA-9768925	2	MDM2 gene expression is repressed by NPAS4	BlackBoxEvent	NPAS4 regulates expression of target genes	cytosol/nucleoplasm	1	
+R-HSA-9634943	3	MyrG-CDK5R1 binds CDK5	Reaction	NPAS4 regulates expression of target genes	cytosol/plasma membrane	1	
+R-HSA-9634850	3	NPAS4 binds ARNT	Reaction	NPAS4 regulates expression of target genes	nucleoplasm	0	14701734
+R-HSA-9634861	3	NPAS4 binds ARNT2	Reaction	NPAS4 regulates expression of target genes	nucleoplasm	0	14701734
+R-HSA-9634846	3	NPAS4 binds ARNTL (BMAL1)	Reaction	NPAS4 regulates expression of target genes	nucleoplasm	0	14701734
+R-HSA-9634884	3	NPAS4 binds CDK5 gene promoter	Reaction	NPAS4 regulates expression of target genes	nucleoplasm	1	
+R-HSA-9634897	3	NPAS4 binds CDK5R1 gene promoter	Reaction	NPAS4 regulates expression of target genes	nucleoplasm	1	
+R-HSA-9768950	3	NPAS4 binds FOS gene enhancer	Reaction	NPAS4 regulates expression of target genes	nucleoplasm	1	
+R-HSA-9769302	3	NPAS4 binds INS gene promoter	Reaction	NPAS4 regulates expression of target genes	nucleoplasm	1	
+R-HSA-9769044	3	NPAS4 binds IQSEC3 gene promoter	Reaction	NPAS4 regulates expression of target genes	nucleoplasm	1	
+R-HSA-9768930	3	NPAS4 binds MDM2 gene promoter	Reaction	NPAS4 regulates expression of target genes	nucleoplasm	1	
+R-HSA-9769316	3	NPAS4 binds NAMPT gene promoter	Reaction	NPAS4 regulates expression of target genes	nucleoplasm	1	
+R-HSA-9768939	3	NPAS4 binds NPAS4 gene enhancer elements	Reaction	NPAS4 regulates expression of target genes	nucleoplasm	1	
+R-HSA-9769165	3	NPAS4 binds PLK2 gene promoter	Reaction	NPAS4 regulates expression of target genes	nucleoplasm	1	
+R-HSA-9634886	3	NPAS4 binds RBFOX3 (NeuN) gene promoter	Reaction	NPAS4 regulates expression of target genes	nucleoplasm	1	
+R-HSA-9769419	3	NPAS4 binds RET gene enhancer	Reaction	NPAS4 regulates expression of target genes	nucleoplasm	0	20977903
+R-HSA-9770072	3	NPAS4 binds SYT10 gene	Reaction	NPAS4 regulates expression of target genes	nucleoplasm	1	
+R-HSA-9768937	2	NPAS4 gene transcription is stimulated by NPAS4	BlackBoxEvent	NPAS4 regulates expression of target genes	nucleoplasm	1	24291638
+R-HSA-9769307	2	NPAS4 represses INS gene expression	BlackBoxEvent	NPAS4 regulates expression of target genes	endoplasmic reticulum lumen/nucleoplasm	1	
+R-HSA-9768945	2	NPAS4 stimulates FOS gene expression	BlackBoxEvent	NPAS4 regulates expression of target genes	nucleoplasm	1	
+R-HSA-9769014	3	NPAS4 stimulates GEM gene expression	BlackBoxEvent	NPAS4 regulates expression of target genes	nucleoplasm/plasma membrane	1	
+R-HSA-9769042	2	NPAS4 stimulates IQSEC3 gene expression	BlackBoxEvent	NPAS4 regulates expression of target genes	cytosol/nucleoplasm	1	
+R-HSA-9769323	2	NPAS4 stimulates NAMPT gene expression	BlackBoxEvent	NPAS4 regulates expression of target genes	cytosol/nucleoplasm	1	
+R-HSA-9769177	2	NPAS4 stimulates PLK2 gene expression	BlackBoxEvent	NPAS4 regulates expression of target genes	cytosol/nucleoplasm	1	
+R-HSA-9769418	2	NPAS4 stimulates RET gene expression	BlackBoxEvent	NPAS4 regulates expression of target genes	nucleoplasm/plasma membrane	0	20977903
+R-HSA-9769249	2	NPAS4 stimulates SYT10 gene expression	BlackBoxEvent	NPAS4 regulates expression of target genes	nucleoplasm/synaptic vesicle membrane	1	
+R-HSA-9769141	3	NPAS4 translocates to the cytosol	BlackBoxEvent	NPAS4 regulates expression of target genes	cytosol/nucleoplasm	1	
+R-HSA-9769143	3	NPAS4 translocates to the nucleus	BlackBoxEvent	NPAS4 regulates expression of target genes	cytosol/nucleoplasm	1	
+R-HSA-9644879	3	NPAS4:ARNT2 binds BDNF gene promoter	Reaction	NPAS4 regulates expression of target genes	nucleoplasm	0	21368041
+R-HSA-9638156	3	RBFOX3 (NeuN) gene expression is stimulated by NPAS4	BlackBoxEvent	NPAS4 regulates expression of target genes	nucleoplasm	1	
+R-HSA-8864343	3	KCTD1 binds TFAP2 homo- and heterodimers	Reaction	Negative regulation of activity of TFAP2 (AP-2) family transcription factors	nucleoplasm	0	19115315
+R-HSA-8864361	3	KCTD15 binds TFAP2 homo- and heterodimers	Reaction	Negative regulation of activity of TFAP2 (AP-2) family transcription factors	nucleoplasm	1	23382213
+R-HSA-3234081	6	SUMOylation of TFAP2A with SUMO1	Reaction	Negative regulation of activity of TFAP2 (AP-2) family transcription factors	nucleoplasm	1	12072434
+R-HSA-3234084	5	SUMOylation of TFAP2B with SUMO1	Reaction	Negative regulation of activity of TFAP2 (AP-2) family transcription factors	nucleoplasm	1	12072434
+R-HSA-3234094	5	SUMOylation of TFAP2C with SUMO1	Reaction	Negative regulation of activity of TFAP2 (AP-2) family transcription factors	nucleoplasm	0	12072434
+R-HSA-8864569	3	WWOX binds TFAP2C	Reaction	Negative regulation of activity of TFAP2 (AP-2) family transcription factors	cytosol	0	15548692
+R-HSA-427394	2	Cleavage of intergenic spacer RNA to yield fragments of 150-300 nucleotides	BlackBoxEvent	NoRC negatively regulates rRNA expression	nucleoplasm	1	
+R-HSA-427337	2	MBD2 binds methylcytosine in chromatin	Reaction	NoRC negatively regulates rRNA expression	nucleoplasm	0	10471499
+R-HSA-433672	3	NoRC:HDAC:DNMT deacetylates histone H4 and methylates histone H3	BlackBoxEvent	NoRC negatively regulates rRNA expression	nucleoplasm	1	
+R-HSA-5227490	3	NoRC:HDAC:DNMT methylates cytosine of the rRNA genes	Reaction	NoRC negatively regulates rRNA expression	nucleoplasm	1	17355984
+R-HSA-427409	5	Nucleolar Remodelling Complex (NoRC) binds intergenic region of rDNA	Reaction	NoRC negatively regulates rRNA expression	nucleoplasm	1	17355984
+R-HSA-427366	3	Transcription of intergenic spacer of the rRNA gene	BlackBoxEvent	NoRC negatively regulates rRNA expression	nucleoplasm	1	19838300
+R-HSA-350058	2	Formation of CSL NCOR corepressor complex	Reaction	Notch-HLH transcription pathway	nucleoplasm	0	10713164
+R-HSA-212356	5	Formation of CSL-NICD coactivator complex	Reaction	Notch-HLH transcription pathway	nucleoplasm	0	11112321
+R-HSA-376419	2	Formation of NR-MED1 Coactivator Complex	Reaction	Nuclear Receptor transcription pathway	nucleoplasm	0	10235266
+R-HSA-382096	2	Formation of NR-NCOR Corepressor Complex	Reaction	Nuclear Receptor transcription pathway	nucleoplasm	0	10235266
+R-HSA-6810376	3	ING2 binds PI5P	Reaction	PI5P Regulates TP53 Acetylation	nuclear envelope/nucleoplasm	0	12859901
+R-HSA-6811479	3	ING2 recruits EP300 to TP53	Reaction	PI5P Regulates TP53 Acetylation	nucleoplasm	0	16024799
+R-HSA-6811508	4	ING2-bound EP300 acetylates TP53	Reaction	PI5P Regulates TP53 Acetylation	nucleoplasm	0	12859901
+R-HSA-8877691	2	MAP2K6 phosphorylates PIP4K2B	Reaction	PI5P Regulates TP53 Acetylation	nucleoplasm	0	23193159
+R-HSA-6810410	3	PI(4,5)P2 is dephosphorylated to PI5P by TMEM55B in the nucleus	Reaction	PI5P Regulates TP53 Acetylation	nucleoplasm	0	17940011
+R-HSA-6811522	3	PI5P is phosphorylated to PI(4,5)P2 by PIP4K2 dimers in the nucleus	Reaction	PI5P Regulates TP53 Acetylation	nucleoplasm	0	10698683
+R-HSA-8877692	2	PIN1 binds phosphorylated PIP4K2B	Reaction	PI5P Regulates TP53 Acetylation	nucleoplasm	0	23193159
+R-HSA-6810392	4	TMEM55B translocates to the nucleus	BlackBoxEvent	PI5P Regulates TP53 Acetylation	late endosome membrane/nuclear envelope	0	17940011
+R-HSA-5615682	2	Complexed PIWIL1 binds pre-piRNA	Reaction	PIWI-interacting RNA (piRNA) biogenesis	cytosol	1	21465557
+R-HSA-5601922	2	Complexed PIWIL2 binds cleaved transposon RNA	BlackBoxEvent	PIWI-interacting RNA (piRNA) biogenesis	cytosol	1	
+R-HSA-5603062	2	Complexed PIWIL2 binds pre-piRNA	Reaction	PIWI-interacting RNA (piRNA) biogenesis	cytosol	1	
+R-HSA-5601910	2	Complexed PIWIL2:2'-O-methyl-piRNA cleaves transposon RNA	Reaction	PIWI-interacting RNA (piRNA) biogenesis	cytosol	1	
+R-HSA-5601883	3	Complexed PIWIL4 binds cleaved transposon RNA	BlackBoxEvent	PIWI-interacting RNA (piRNA) biogenesis	cytosol	1	
+R-HSA-5629203	2	HENMT1 methylates 2' hydroxyl at 3' end of piRNA in 4xMeR-PIWIL1:piRNA:TDRD6:TDRKH	Reaction	PIWI-interacting RNA (piRNA) biogenesis	cytosol	1	
+R-HSA-5629218	2	HENMT1 methylates 2' hydroxyl at 3' end of piRNA in 6xMeR-PIWIL2:piRNA:TDRD1:TDRD12:DDX4:ASZ:MOV10L1	Reaction	PIWI-interacting RNA (piRNA) biogenesis	cytosol	1	
+R-HSA-5629237	2	HENMT1 methylates 2' hydroxyl at 3' end of piRNA in MeR-PIWIL4:piRNA:TDRD9:MAEL:TDRKH	Reaction	PIWI-interacting RNA (piRNA) biogenesis	cytosol	1	
+R-HSA-5601897	2	MeR-PIWIL4:2'-O-methyl-piRNA:TDRD9:MAEL:TDRKH dissociates and MeR-PIWIL4:2'-O-methylpiRNA, TDRD9, MAEL translocate from cytosol to nucleus in an unknown association and order of events	BlackBoxEvent	PIWI-interacting RNA (piRNA) biogenesis	cytosol/nuclear envelope/nucleoplasm	1	
+R-HSA-5601887	2	PLD6 dimer cleaves primary piRNA transcript to pre-piRNA	Reaction	PIWI-interacting RNA (piRNA) biogenesis	cytosol/mitochondrial outer membrane	1	23980886
+R-HSA-5601924	2	Primary piRNA transcript translocates from nucleoplasm to cytosol	BlackBoxEvent	PIWI-interacting RNA (piRNA) biogenesis	cytosol/nuclear envelope/nucleoplasm	0	23141543
+R-HSA-5601926	5	RNA polymerase II polymerizes primary piRNA transcript	BlackBoxEvent	PIWI-interacting RNA (piRNA) biogenesis	nucleoplasm	1	18922463
+R-HSA-5601919	2	Unknown nuclease cleaves cleaved transposon RNA bound in MeR-PIWIL4:cleaved transposon RNA:TDRD9:MAEL:TDRKH	BlackBoxEvent	PIWI-interacting RNA (piRNA) biogenesis	cytosol	1	
+R-HSA-5601929	2	Unknown nuclease cleaves cleaved transposon RNA in 6xMeR-PIWIL2:cleaved transposon RNA:TDRD1:TDRD12:DDX4:ASZ:MOV10L1	BlackBoxEvent	PIWI-interacting RNA (piRNA) biogenesis	cytosol	1	
+R-HSA-5601888	2	Unknown nuclease cleaves pre-piRNA in 4xMeR-PIWIL1:pre-piRNA:TDRD6:TDRKH	BlackBoxEvent	PIWI-interacting RNA (piRNA) biogenesis	cytosol	1	
+R-HSA-5603067	2	Unknown nuclease cleaves pre-piRNA in ASZ1:DDX4:MOV10L1:6xMeR-PIWIL2:pre-piRNA:TDRD1:TDRD12	BlackBoxEvent	PIWI-interacting RNA (piRNA) biogenesis	cytosol	1	
+R-HSA-212269	3	DNMT1,3A,3B:PRC2 methylates cytosine and histone H3	BlackBoxEvent	PRC2 methylates histones and DNA	nucleoplasm	0	12435631
+R-HSA-9965978	1	EPOP binds PRC2	Reaction	PRC2 methylates histones and DNA	nucleoplasm	0	23066101
+R-HSA-9965835	1	EZHIP binds PRC2	Reaction	PRC2 methylates histones and DNA	nucleoplasm	0	29909548
+R-HSA-212222	2	PRC2 recruits DNA methyltransferases	Reaction	PRC2 methylates histones and DNA	nucleoplasm	0	16357870
+R-HSA-212263	3	PRC2 trimethylates histone H3 at lysine-27	Reaction	PRC2 methylates histones and DNA	nucleoplasm	0	12351676
+R-HSA-212252	3	Polycomb Repressive Complex 2 (PRC2) Is recruited to chromatin	BlackBoxEvent	PRC2 methylates histones and DNA	nucleoplasm	0	18974356
+R-HSA-426520	4	Endonucleolytic RISC hydrolyzes target RNAs	Reaction	Post-transcriptional silencing by small RNAs	cytosol	0	12154197
+R-HSA-426522	2	Nonendonucleolytic RISC binds exactly matching target RNAs	Reaction	Post-transcriptional silencing by small RNAs	cytosol	0	16284623
+R-HSA-426489	5	RISC binds inexactly matching target RNAs	Reaction	Post-transcriptional silencing by small RNAs	cytosol	0	15014042
+R-HSA-77068	4	Activation of GT	Reaction	RNA Pol II CTD phosphorylation and interaction with CE	nucleoplasm	0	24354960
+R-HSA-113430	4	Extrusion of 5'-end of 30 nt long transcript through the pore in Pol II complex	Reaction	RNA Pol II CTD phosphorylation and interaction with CE	nucleoplasm	0	19941815
+R-HSA-77071	6	Phosphorylation (Ser5) of RNA pol II CTD	Reaction	RNA Pol II CTD phosphorylation and interaction with CE	nucleoplasm	0	19941815
+R-HSA-77069	4	RNA Polymerase II CTD (phosphorylated) binds to CE	Reaction	RNA Pol II CTD phosphorylation and interaction with CE	nucleoplasm	0	24354960
+R-HSA-77073	5	SPT5 subunit of Pol II binds the RNA triphosphatase (RTP)	Reaction	RNA Pol II CTD phosphorylation and interaction with CE	nucleoplasm	0	24354960
+R-HSA-74986	8	Elongation of pre-rRNA transcript	Reaction	RNA Polymerase I Promoter Escape	nucleolus	0	14969726
+R-HSA-73769	4	Loss of RRN3 from RNA Polymerase I promoter escape complex	Reaction	RNA Polymerase I Promoter Escape	nucleoplasm	0	11283244
+R-HSA-9988365	1	PHF6 binds UBTF	Reaction	RNA Polymerase I Promoter Opening	nucleoplasm	0	21514168
+R-HSA-73722	5	Phosphorylation of UBTF	Reaction	RNA Polymerase I Promoter Opening	nucleoplasm	0	11741541
+R-HSA-73718	7	UBTF binds rDNA Promoter	Reaction	RNA Polymerase I Promoter Opening	nucleolus	0	2330041
+R-HSA-73736	3	Acetylation of SL1	Reaction	RNA Polymerase I Transcription Initiation	nucleoplasm	1	11250901
+R-HSA-73865	4	Assembly of RNA Polymerase I holoenzyme	Reaction	RNA Polymerase I Transcription Initiation	nucleoplasm	1	10758157
+R-HSA-73757	5	Binding of RRN3 to RNA Polymerase I	Reaction	RNA Polymerase I Transcription Initiation	nucleoplasm	0	11250903
+R-HSA-73729	3	Formation of SL1	Reaction	RNA Polymerase I Transcription Initiation	nucleoplasm	0	1547496
+R-HSA-73758	4	Recruitment of RNA Polymerase I:RRN3 to the 45S pre-rRNA gene	Reaction	RNA Polymerase I Transcription Initiation	nucleoplasm	0	11250903
+R-HSA-73739	6	Recruitment of acetylated SL1 to p-UBTF:45S pre-rRNA gene	Reaction	RNA Polymerase I Transcription Initiation	nucleolus	0	10082553
+R-HSA-74992	4	Dissociation of PTRF:RNA Polymerase I:pre-rRNA complex	Reaction	RNA Polymerase I Transcription Termination	nucleoplasm	0	9582279
+R-HSA-74994	5	Elongating RNA Polymerase I Transcription Complex pauses at the TTF1:Sal Box	Reaction	RNA Polymerase I Transcription Termination	nucleoplasm	1	1404380
+R-HSA-74993	4	PTRF binds the paused RNA Polymerase I complex	Reaction	RNA Polymerase I Transcription Termination	nucleoplasm	0	9582279
+R-HSA-113411	3	2-4 nt.backtracking of Pol II complex on the template leading to elongation pausing	Reaction	RNA Polymerase II Pre-transcription Events	nucleoplasm	0	12676794
+R-HSA-113414	3	7-14 nt. Backtracking of Pol II complex on the template leading to elongation arrest	Reaction	RNA Polymerase II Pre-transcription Events	nucleoplasm	0	12676794
+R-HSA-75891	3	Abortive Initiation After Second Transition	Reaction	RNA Polymerase II Pre-transcription Events	nucleoplasm	0	1939271
+R-HSA-75856	3	Abortive Initiation Before Second Transition	Reaction	RNA Polymerase II Pre-transcription Events	nucleoplasm	0	1939271
+R-HSA-73946	4	Abortive initiation after formation of the first phosphodiester bond	Reaction	RNA Polymerase II Pre-transcription Events	nucleoplasm	0	1939271
+R-HSA-113409	3	Abortive termination of early transcription elongation by DSIF:NELF	Reaction	RNA Polymerase II Pre-transcription Events	nucleoplasm	0	12676794
+R-HSA-112395	3	Abortive termination of elongation after arrest	Reaction	RNA Polymerase II Pre-transcription Events	nucleoplasm	0	12676794
+R-HSA-113429	7	Elongating transcript encounters a lesion in the template	Reaction	RNA Polymerase II Pre-transcription Events	nucleoplasm	0	11859374
+R-HSA-75862	3	Fall Back to Closed Pre-initiation Complex	Reaction	RNA Polymerase II Pre-transcription Events	nucleoplasm	0	2449431
+R-HSA-112434	4	Formation of DSIF complex	Reaction	RNA Polymerase II Pre-transcription Events	nucleoplasm	0	9450929
+R-HSA-112435	4	Formation of Elongin BC complex	Reaction	RNA Polymerase II Pre-transcription Events	nucleoplasm	0	7660122
+R-HSA-112436	5	Formation of Elongin complex	Reaction	RNA Polymerase II Pre-transcription Events	nucleoplasm	0	7660122
+R-HSA-112429	4	Formation of FACT complex	Reaction	RNA Polymerase II Pre-transcription Events	nucleoplasm	0	8370526
+R-HSA-112437	4	Formation of NELF complex	Reaction	RNA Polymerase II Pre-transcription Events	nucleoplasm	0	10199401
+R-HSA-112430	4	Formation of P-TEFb complex	Reaction	RNA Polymerase II Pre-transcription Events	nucleoplasm	0	11884399
+R-HSA-112392	4	Resumption of elongation after recovery from pausing	Reaction	RNA Polymerase II Pre-transcription Events	nucleoplasm	0	12676794
+R-HSA-113413	4	TFIIS-mediated recovery of elongation from arrest	Reaction	RNA Polymerase II Pre-transcription Events	nucleoplasm	0	12676794
+R-HSA-75873	4	Addition of Nucleotides 5 through 9 on the growing Transcript	Reaction	RNA Polymerase II Promoter Escape	nucleoplasm	0	11739720
+R-HSA-76576	4	Addition of nucleotides 10 and 11 on the growing transcript: Third Transition	Reaction	RNA Polymerase II Promoter Escape	nucleoplasm	0	7601352
+R-HSA-111264	4	Addition of nucleotides between position +11 and +30	Reaction	RNA Polymerase II Promoter Escape	nucleoplasm	0	11433015
+R-HSA-75869	5	Addition of the fourth nucleotide on the Nascent Transcript: Second Transition	BlackBoxEvent	RNA Polymerase II Promoter Escape	nucleoplasm	0	11784853
+R-HSA-75850	5	Addition of the third nucleotide on the nascent transcript	BlackBoxEvent	RNA Polymerase II Promoter Escape	nucleoplasm	0	11784853
+R-HSA-9613497	3	Unwinding DNA for the nascent transcript	BlackBoxEvent	RNA Polymerase II Promoter Escape	nucleoplasm	0	11784853
+R-HSA-9613494	3	Unwinding of DNA for the Nascent Transcript: Second Transition	BlackBoxEvent	RNA Polymerase II Promoter Escape	nucleoplasm	0	11784853
+R-HSA-112385	5	Addition of nucleotides leads to transcript elongation	Reaction	RNA Polymerase II Transcription Elongation	nucleoplasm	0	11313498
+R-HSA-113412	5	Pol II elongation complex moves on the template as transcript elongates	Reaction	RNA Polymerase II Transcription Elongation	nucleoplasm	0	12676794
+R-HSA-112396	4	Separation of elongating transcript from template	Reaction	RNA Polymerase II Transcription Elongation	nucleoplasm	0	12676794
+R-HSA-75861	5	NTP Binds Active Site of RNA Polymerase II	Reaction	RNA Polymerase II Transcription Initiation	nucleoplasm	0	9405375
+R-HSA-75864	4	Newly Formed Phosphodiester Bond Stabilized and PPi Released	Reaction	RNA Polymerase II Transcription Initiation	nucleoplasm	0	9405375
+R-HSA-75866	4	Nucleophillic Attack by 3'-hydroxyl Oxygen of nascent transcript on the Alpha Phosphate of NTP	Reaction	RNA Polymerase II Transcription Initiation	nucleoplasm	0	9405375
+R-HSA-75949	4	RNA Polymerase II Promoter Opening: First Transition	Reaction	RNA Polymerase II Transcription Initiation And Promoter Clearance	nucleoplasm	0	10024882
+R-HSA-109637	3	Binding of TFIIA and TFIIB to the pol II promoter:TFIID complex	Reaction	RNA Polymerase II Transcription Pre-Initiation And Promoter Opening	nucleoplasm	0	8946909
+R-HSA-75095	3	Binding of TFIIE to the growing preinitiation complex	Reaction	RNA Polymerase II Transcription Pre-Initiation And Promoter Opening	nucleoplasm	0	8946909
+R-HSA-109639	3	Formation of the closed pre-initiation complex	Reaction	RNA Polymerase II Transcription Pre-Initiation And Promoter Opening	nucleoplasm	0	8946909
+R-HSA-109636	3	Recognition and Binding of Core Promoter Elements by TFIID	Reaction	RNA Polymerase II Transcription Pre-Initiation And Promoter Opening	nucleoplasm	0	8330735
+R-HSA-109638	3	Recruitment of RNA Polymerase II Holoenzyme by TFIIF to the pol II promoter:TFIID:TFIIA:TFIIB complex	Reaction	RNA Polymerase II Transcription Pre-Initiation And Promoter Opening	nucleoplasm	0	8946909
+R-HSA-77592	3	Cleavage of Intronless Pre-mRNA at 3'-end	Reaction	RNA Polymerase II Transcription Termination	nucleoplasm	0	
+R-HSA-77586	3	Cleavage of the 3'-end of Replication Dependent Histone Pre-mRNA	Reaction	RNA Polymerase II Transcription Termination	nucleoplasm	0	
+R-HSA-111437	3	Cleavage of the 3'-end of the Histone Pre-mRNA	Reaction	RNA Polymerase II Transcription Termination	nucleoplasm	0	
+R-HSA-112055	3	RNA Polymerase III Abortive Initiation At Type 1 Open Promoters	Reaction	RNA Polymerase III Abortive And Retractive Initiation	nucleoplasm	1	
+R-HSA-112149	3	RNA Polymerase III Abortive Initiation At Type 2 Open Promoters	Reaction	RNA Polymerase III Abortive And Retractive Initiation	nucleoplasm	1	
+R-HSA-112054	3	RNA Polymerase III Abortive Initiation At Type 3 Open Promoters	Reaction	RNA Polymerase III Abortive And Retractive Initiation	nucleoplasm	1	
+R-HSA-113705	4	RNA Polymerase III Productive Transcription	Reaction	RNA Polymerase III Abortive And Retractive Initiation	nucleoplasm	1	
+R-HSA-76060	3	RNA Polymerase III Promoter Opening at Type 1 Promoters	Reaction	RNA Polymerase III Abortive And Retractive Initiation	nucleoplasm	1	
+R-HSA-112150	3	RNA Polymerase III Promoter Opening at Type 2 Promoters	Reaction	RNA Polymerase III Abortive And Retractive Initiation	nucleoplasm	1	
+R-HSA-112152	3	RNA Polymerase III Promoter Opening at Type 3 Promoters	Reaction	RNA Polymerase III Abortive And Retractive Initiation	nucleoplasm	1	
+R-HSA-113442	3	RNA Polymerase III Retractive RNase Activity at U-tract Pause Sites	Reaction	RNA Polymerase III Abortive And Retractive Initiation	nucleoplasm	1	
+R-HSA-112153	4	RNA Polymerase III Simple Start Sequence Initiation At Type 1 Promoters	Reaction	RNA Polymerase III Abortive And Retractive Initiation	nucleoplasm	1	
+R-HSA-112155	4	RNA Polymerase III Simple Start Sequence Initiation At Type 2 Promoters	Reaction	RNA Polymerase III Abortive And Retractive Initiation	nucleoplasm	1	
+R-HSA-112156	4	RNA Polymerase III Simple Start Sequence Initiation At Type 3 Promoters	Reaction	RNA Polymerase III Abortive And Retractive Initiation	nucleoplasm	1	
+R-HSA-113454	7	RNA Polymerase III Termination and release of transcribed RNA	Reaction	RNA Polymerase III Abortive And Retractive Initiation	nucleoplasm	1	11118217
+R-HSA-113449	3	RNA Polymerase III Transcriptional Pause at Terminator Sequence	Reaction	RNA Polymerase III Abortive And Retractive Initiation	nucleoplasm	1	8308883
+R-HSA-113446	4	Initiation of RNA Polymerase III Productive Transcription	Reaction	RNA Polymerase III Chain Elongation	nucleoplasm	1	
+R-HSA-113451	4	Resumption of RNA Polymerase III Productive Transcription	Reaction	RNA Polymerase III Chain Elongation	nucleoplasm	1	
+R-HSA-76052	3	Binding of TFIIIA To type 1 Promoter	Reaction	RNA Polymerase III Transcription Initiation From Type 1 Promoter	nucleoplasm	0	
+R-HSA-83723	3	Binding of TFIIIB to TFIIIC:TFIIIA:Type I Promoter complex	Reaction	RNA Polymerase III Transcription Initiation From Type 1 Promoter	nucleoplasm	0	
+R-HSA-76054	3	Binding of TFIIIC to TFIIIA:Type I Promoter complex	Reaction	RNA Polymerase III Transcription Initiation From Type 1 Promoter	nucleoplasm	0	
+R-HSA-76056	4	Recruitment of RNA polymerase III to TFIIIB:TFIIIC:TFIIIA:Type 1 Promoter Complex	Reaction	RNA Polymerase III Transcription Initiation From Type 1 Promoter	nucleoplasm	0	1946469
+R-HSA-83790	3	Binding of TFIIIB to TFIIC: Type 2 Promoter Complex	Reaction	RNA Polymerase III Transcription Initiation From Type 2 Promoter	nucleoplasm	0	
+R-HSA-83788	3	Binding of TFIIIC to Type 2 promoter	Reaction	RNA Polymerase III Transcription Initiation From Type 2 Promoter	nucleoplasm	0	
+R-HSA-83805	4	Recruitment of RNA Polymerase III to the TFIIIB:TFIIIC: Type 2 Promoter Complex	Reaction	RNA Polymerase III Transcription Initiation From Type 2 Promoter	nucleoplasm	0	11419933
+R-HSA-83791	4	Binding of SNAPc, Oct-1, and Staf to Type 3 Promoter	Reaction	RNA Polymerase III Transcription Initiation From Type 3 Promoter	nucleoplasm	0	10421633
+R-HSA-83793	3	Binding of TFIIIB to SNAPc:Oct-1:Staf:Type 3 Promoter Complex	Reaction	RNA Polymerase III Transcription Initiation From Type 3 Promoter	nucleoplasm	0	
+R-HSA-83803	3	Recruitment of RNA Polymerase III to TFIIIB:SNAPc:Type 3 Promoter Complex	Reaction	RNA Polymerase III Transcription Initiation From Type 3 Promoter	nucleoplasm	0	
+R-HSA-6814885	2	CBCAP complex binds 7-methylguanosine cap of snRNA	Reaction	RNA polymerase II transcribes snRNA genes	nucleoplasm	0	24270878
+R-HSA-6810233	3	CDK7 phosphorylates serine-5 and serine-7 of heptad repeats in C-terminal domain of RNA polymerase II at snRNA promoter	Reaction	RNA polymerase II transcribes snRNA genes	nucleoplasm	0	12574128
+R-HSA-6814554	3	Dephosphorylation and dissociation of RNA polymerase II at 3' end of snRNA gene	BlackBoxEvent	RNA polymerase II transcribes snRNA genes	nucleoplasm	1	
+R-HSA-6810234	2	General transcription factors bind SNAPc:POU2F1:ZNF143:snRNA gene	Reaction	RNA polymerase II transcribes snRNA genes	nucleoplasm	0	10022900
+R-HSA-6814555	5	Integrator complex processes the 3' end of snRNA	BlackBoxEvent	RNA polymerase II transcribes snRNA genes	nucleoplasm	0	16239144
+R-HSA-6807496	2	POU2F1 (OCT1) or POU2F2 (OCT2), SP1, and ZNF143 (STAF) bind the DSE of snRNA gene (U1, U2, U4, U4atac, U5, U11, U12)	Reaction	RNA polymerase II transcribes snRNA genes	nucleoplasm	0	11856838
+R-HSA-6814559	4	Pre-snRNA is elongated and capped with 7-methylguanosine	BlackBoxEvent	RNA polymerase II transcribes snRNA genes	nucleoplasm	0	22137580
+R-HSA-6814549	5	Pre-snRNA transcript initiation, Integrator binding, LEC binding	BlackBoxEvent	RNA polymerase II transcribes snRNA genes	nucleoplasm	0	16239144
+R-HSA-6810238	2	RNA polymerase II binds initiation factors at promoter of snRNA gene (U1, U2, U4, U4atac, U5, U11, U12)	Reaction	RNA polymerase II transcribes snRNA genes	nucleoplasm	0	10022900
+R-HSA-6810235	2	RPAP2 binds RNA polymerase II phosphorylated at serine-7 residues of heptad repeats in the C-terminal domain	Reaction	RNA polymerase II transcribes snRNA genes	nucleoplasm	0	22137580
+R-HSA-6810239	2	SNAPc binds PSE of snRNA gene (U1, U2, U4, U4atac, U5, U11, U12)	Reaction	RNA polymerase II transcribes snRNA genes	nucleoplasm	0	11856838
+R-HSA-8939088	4	CR1 gene expression is stimulated by RUNX1	BlackBoxEvent	RUNX1 and FOXP3 control the development of regulatory T lymphocytes (Tregs)	nucleoplasm/plasma membrane	0	10533284
+R-HSA-8877421	4	CTLA4 gene expression is stimulated by FOXP3 and inhibited by RUNX1	BlackBoxEvent	RUNX1 and FOXP3 control the development of regulatory T lymphocytes (Tregs)	nucleoplasm/plasma membrane	0	16873067
+R-HSA-8865546	4	FOXP3 gene expression is stimulated by RUNX1:CBFB	BlackBoxEvent	RUNX1 and FOXP3 control the development of regulatory T lymphocytes (Tregs)	nucleoplasm	0	19800266
+R-HSA-8877391	2	FOXP3 in complex with RUNX1 binds intron 1 of the IL2RA (CD25) gene	Reaction	RUNX1 and FOXP3 control the development of regulatory T lymphocytes (Tregs)	nucleoplasm	0	16873067
+R-HSA-8877414	2	FOXP3 in complex with RUNX1 binds the CTLA4 gene promoter	Reaction	RUNX1 and FOXP3 control the development of regulatory T lymphocytes (Tregs)	nucleoplasm	0	16873067
+R-HSA-8877490	2	FOXP3 in complex with RUNX1 binds to the TNFRSF18 (GITR) gene intron 1	Reaction	RUNX1 and FOXP3 control the development of regulatory T lymphocytes (Tregs)	nucleoplasm	0	16873067
+R-HSA-9006422	4	IFNG gene expression is stimulated by RUNX1 and inhibited by FOXP3	BlackBoxEvent	RUNX1 and FOXP3 control the development of regulatory T lymphocytes (Tregs)	nucleoplasm	0	17377532
+R-HSA-8877345	4	IL2 gene expression is stimulated by RUNX1 and NFATC2 and repressed by FOXP3	BlackBoxEvent	RUNX1 and FOXP3 control the development of regulatory T lymphocytes (Tregs)	extracellular region/nucleoplasm	0	16873067
+R-HSA-8877396	4	IL2RA (CD25) gene expression is stimulated by FOXP3 and inhibited by RUNX1	BlackBoxEvent	RUNX1 and FOXP3 control the development of regulatory T lymphocytes (Tregs)	nucleoplasm/plasma membrane	0	16873067
+R-HSA-8877369	2	RUNX1 and FOXP3 bind the IFNG gene	Reaction	RUNX1 and FOXP3 control the development of regulatory T lymphocytes (Tregs)	nucleoplasm	0	17377532
+R-HSA-8877338	2	RUNX1 and NFATC2 bind the IL2 gene promoter	Reaction	RUNX1 and FOXP3 control the development of regulatory T lymphocytes (Tregs)	nucleoplasm	0	17377532
+R-HSA-8877192	2	RUNX1 binds FOXP3	Reaction	RUNX1 and FOXP3 control the development of regulatory T lymphocytes (Tregs)	nucleoplasm	0	17377532
+R-HSA-8877385	2	RUNX1 binds intron 1 of IL2RA (CD25) gene	Reaction	RUNX1 and FOXP3 control the development of regulatory T lymphocytes (Tregs)	nucleoplasm	0	17377532
+R-HSA-8939082	2	RUNX1 binds the CR1 gene promoter	Reaction	RUNX1 and FOXP3 control the development of regulatory T lymphocytes (Tregs)	nucleoplasm	0	10533284
+R-HSA-8877360	2	RUNX1 binds the IFNG promoter	Reaction	RUNX1 and FOXP3 control the development of regulatory T lymphocytes (Tregs)	nucleoplasm	0	17377532
+R-HSA-8877404	2	RUNX1 binds the promoter of the CTLA4 gene	Reaction	RUNX1 and FOXP3 control the development of regulatory T lymphocytes (Tregs)	nucleoplasm	0	17377532
+R-HSA-8877485	2	RUNX1 binds to TNFRSF18 (GITR) gene promoter and intron 1	Reaction	RUNX1 and FOXP3 control the development of regulatory T lymphocytes (Tregs)	nucleoplasm	0	17377532
+R-HSA-8877348	2	RUNX1, FOXP3 and NFATC2 bind the IL2 gene promoter	Reaction	RUNX1 and FOXP3 control the development of regulatory T lymphocytes (Tregs)	nucleoplasm	0	16873067
+R-HSA-8865547	2	RUNX1:CBFB binds FOXP3 gene	Reaction	RUNX1 and FOXP3 control the development of regulatory T lymphocytes (Tregs)	nucleoplasm	0	19800266
+R-HSA-8877493	4	TNFRSF18 (GITR) gene expression is stimulated by FOXP3 and inhibited by RUNX1	BlackBoxEvent	RUNX1 and FOXP3 control the development of regulatory T lymphocytes (Tregs)	nucleoplasm/plasma membrane	0	16873067
+R-HSA-8878054	2	HIPK2 phosphorylates RUNX1	Reaction	RUNX1 interacts with co-factors whose precise effect on RUNX1 targets is not known	nucleoplasm	0	16917507
+R-HSA-8878050	2	HIPK2 phosphorylates RUNX1 and EP300	Reaction	RUNX1 interacts with co-factors whose precise effect on RUNX1 targets is not known	nucleoplasm	0	16917507
+R-HSA-9988697	1	RUNX1 binds PHF6	Reaction	RUNX1 interacts with co-factors whose precise effect on RUNX1 targets is not known	nucleoplasm	0	21514168
+R-HSA-8937989	2	RUNX1 binds PRC1 complexes	Reaction	RUNX1 interacts with co-factors whose precise effect on RUNX1 targets is not known	nucleoplasm	0	22325351
+R-HSA-8938217	2	RUNX1 binds the SWI/SNF complex	Reaction	RUNX1 interacts with co-factors whose precise effect on RUNX1 targets is not known	nucleoplasm	0	20506188
+R-HSA-8878056	2	RUNX1:CBFB binds EP300	Reaction	RUNX1 interacts with co-factors whose precise effect on RUNX1 targets is not known	nucleoplasm	0	16917507
+R-HSA-8932076	4	AXIN1 gene expression is inhibited by ESR1 and stimulated by RUNX1	BlackBoxEvent	RUNX1 regulates estrogen receptor mediated transcription	cytosol/nucleoplasm	0	26916619
+R-HSA-8932070	3	ESR1 binds the AXIN1 gene	Reaction	RUNX1 regulates estrogen receptor mediated transcription	nucleoplasm	0	26916619
+R-HSA-8932020	5	GPAM gene expression is stimulated by RUNX1 and ESR1	BlackBoxEvent	RUNX1 regulates estrogen receptor mediated transcription	mitochondrial outer membrane/nucleoplasm	0	20547749
+R-HSA-8932033	4	KCTD6 gene expression is stimulated by RUNX1 and ESR1	BlackBoxEvent	RUNX1 regulates estrogen receptor mediated transcription	cytosol/nucleoplasm	0	20547749
+R-HSA-8932084	2	RUNX1 and ESR1 bind the AXIN1 gene	Reaction	RUNX1 regulates estrogen receptor mediated transcription	nucleoplasm	0	26916619
+R-HSA-8932021	3	RUNX1 and ESR1 bind the GPAM gene enhancer	Reaction	RUNX1 regulates estrogen receptor mediated transcription	nucleoplasm	0	20547749
+R-HSA-8932037	2	RUNX1 and ESR1 bind the KCTD6 gene enhancer	Reaction	RUNX1 regulates estrogen receptor mediated transcription	nucleoplasm	0	20547749
+R-HSA-8931981	3	RUNX1 binds ESR1	Reaction	RUNX1 regulates estrogen receptor mediated transcription	nucleoplasm	0	20547749
+R-HSA-8936007	4	CLDN5 (Claudin-5) gene expression is stimulated by RUNX1	BlackBoxEvent	RUNX1 regulates expression of components of tight junctions	cell junction/nucleoplasm	0	25452107
+R-HSA-8935988	4	OCLN (Occludin) gene expression is stimulated by RUNX1	BlackBoxEvent	RUNX1 regulates expression of components of tight junctions	nucleoplasm/plasma membrane	0	25452107
+R-HSA-8936000	2	RUNX1 binds the CLDN5 (Claudin-5) gene promoter	Reaction	RUNX1 regulates expression of components of tight junctions	nucleoplasm	0	25452107
+R-HSA-8935980	2	RUNX1 binds the OCLN gene promoter	Reaction	RUNX1 regulates expression of components of tight junctions	nucleoplasm	0	25452107
+R-HSA-8935960	2	RUNX1 binds the TJP1 (ZO-1) gene promoter	Reaction	RUNX1 regulates expression of components of tight junctions	nucleoplasm	0	25452107
+R-HSA-8935972	4	TJP1 (ZO-1) gene expression is stimulated by RUNX1	BlackBoxEvent	RUNX1 regulates expression of components of tight junctions	nucleoplasm/plasma membrane	0	25452107
+R-HSA-8936621	3	Core MLL complex methylates H3K4Me2-Nucleosome at the GP1BA gene promoter	Reaction	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm	0	22777353
+R-HSA-8936481	4	Core MLL complex methylates H3K4Me2-Nucleosome at the ITGA2B gene promoter	Reaction	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm	0	22777353
+R-HSA-8937050	3	Core MLL complex methylates H3K4Me2-Nucleosome at the MIR27A gene promoter	Reaction	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm	0	22777353
+R-HSA-8937016	3	Core MLL complex methylates H3K4Me2-Nucleosome at the THBS1 gene promoter	Reaction	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm	0	19509293
+R-HSA-8936628	4	GP1BA gene transcription is stimulated by the complex containing RUNX1, PRMT1 and GATA1 and inhibited by the complex of RUNX1, SIN3A and PRMT6	BlackBoxEvent	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm/plasma membrane	0	22777353
+R-HSA-8935731	5	ITGA2B gene transcription is stimulated by the complex of RUNX1, GATA1 and PRMT1 and inhibited by the complex of RUNX1, SIN3A and PRMT6	BlackBoxEvent	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm/plasma membrane	0	18316480
+R-HSA-8937097	4	MIR27A gene transcription is stimulated by the complex containing RUNX1, PRMT1 and GATA1 and inhibited by the complex of RUNX1, SIN3A and PRMT6	BlackBoxEvent	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm/plasma membrane	0	19114653
+R-HSA-8938201	3	MYL9 gene transcription is stimulated by RUNX1:CBFB	BlackBoxEvent	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	cytosol/nucleoplasm	0	20876458
+R-HSA-8938338	4	NFE2 gene expression is stimulated by RUNX1:CBFB	BlackBoxEvent	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm	0	20339092
+R-HSA-8938034	4	NR4A3 gene expression is stimulated by RUNX1:CBFB	BlackBoxEvent	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm	0	21725049
+R-HSA-8938174	4	PF4 gene transcription is stimulated by RUNX1:CBFB	BlackBoxEvent	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm/platelet alpha granule lumen	0	21129147
+R-HSA-8938158	4	PRKCQ gene expression is stimulated by RUNX1:CBFB	BlackBoxEvent	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	cytosol/nucleoplasm	0	21252065
+R-HSA-8934735	3	PRMT1 arginine-methylates RUNX1	Reaction	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm	0	18316480
+R-HSA-8936608	3	PRMT6 arginine methylates H3K4me2-Nucleosome at the GP1BA gene promoter	Reaction	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm	0	22777353
+R-HSA-8936584	3	PRMT6 arginine methylates H3K4me2-Nucleosome at the ITGA2B gene promoter	Reaction	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm	0	22777353
+R-HSA-8937113	2	PRMT6 arginine methylates H3K4me2-Nucleosome at the MIR27A gene promoter	Reaction	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm	0	22777353
+R-HSA-8937022	3	PRMT6 arginine methylates H3K4me2-Nucleosome at the THBS1 gene promoter	Reaction	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm	0	19509293
+R-HSA-8936616	2	RUNX1 and GATA1 bind the promoter of the GP1BA gene	Reaction	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm	0	12483298
+R-HSA-8935740	2	RUNX1 and GATA1 bind the promoter of the ITGA2B gene	Reaction	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm	0	12483298
+R-HSA-8937037	2	RUNX1 and GATA1 bind the promoter of the MIR27A gene	Reaction	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm	0	12483298
+R-HSA-8936979	2	RUNX1 and GATA1 bind the promoter of the THBS1 gene	Reaction	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm	0	12483298
+R-HSA-8934742	2	RUNX1 binds PRMT1	Reaction	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm	0	18316480
+R-HSA-8935732	4	RUNX1 binds SIN3A,(SIN3B) co-repressor	Reaction	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm	0	10617663
+R-HSA-8938199	2	RUNX1:CBFB binds the MYL9 gene promoter	Reaction	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm	0	20876458
+R-HSA-8938328	2	RUNX1:CBFB binds the NFE2 gene promoter	Reaction	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm	0	20339092
+R-HSA-8938022	2	RUNX1:CBFB binds the NR4A3 gene promoter	Reaction	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm	0	21725049
+R-HSA-8938176	2	RUNX1:CBFB binds the PF4 gene promoter	Reaction	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm	0	21129147
+R-HSA-8938150	2	RUNX1:CBFB binds the PRKCQ gene promoter	Reaction	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm	0	21252065
+R-HSA-8936599	2	RUNX1:CBFB, SIN3A(SIN3B), PRMT6 and HDAC1 bind the GP1BA promoter	Reaction	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm	0	18316480
+R-HSA-8935730	3	RUNX1:CBFB, SIN3A(SIN3B), PRMT6 and HDAC1 bind the ITGA2B promoter	Reaction	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm	0	18316480
+R-HSA-8937118	2	RUNX1:CBFB, SIN3A(SIN3B), PRMT6 and HDAC1 bind the MIR27A gene promoter	Reaction	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm	0	18316480
+R-HSA-8936989	2	RUNX1:CBFB, SIN3A(SIN3B), PRMT6 and HDAC1 bind the THBS1 gene promoter	Reaction	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm	0	18316480
+R-HSA-8936995	4	THBS1 gene transcription is stimulated by the complex containing RUNX1, PRMT1 and GATA1 and inhibited by the complex of RUNX1, SIN3A and PRMT6	BlackBoxEvent	RUNX1 regulates genes involved in megakaryocyte differentiation and platelet function	nucleoplasm/plasma membrane	0	19509293
+R-HSA-8938987	4	BLK gene expression is stimulated by the complex of RUNX1 and ELF1, ELF2 or PAX5	BlackBoxEvent	RUNX1 regulates transcription of genes involved in BCR signaling	cytosol/nucleoplasm	0	10455134
+R-HSA-8938965	2	RUNX1 and ELF1, ELF2 or PAX5 bind the BLK gene promoter	Reaction	RUNX1 regulates transcription of genes involved in BCR signaling	nucleoplasm	0	10207087
+R-HSA-8938930	2	RUNX1 binds ELF2	Reaction	RUNX1 regulates transcription of genes involved in BCR signaling	nucleoplasm	0	14970218
+R-HSA-8938951	2	RUNX1 binds PAX5 (BSAP)	Reaction	RUNX1 regulates transcription of genes involved in BCR signaling	nucleoplasm	0	10455134
+R-HSA-8877879	2	RUNX1 and FOXP3 bind the RSPO3 gene promoter	Reaction	RUNX1 regulates transcription of genes involved in WNT signaling	nucleoplasm	0	26735887
+R-HSA-8877884	4	RUNX1 and FOXP3 stimulate the RSPO3 gene expression	BlackBoxEvent	RUNX1 regulates transcription of genes involved in WNT signaling	extracellular region/nucleoplasm	0	26735887
+R-HSA-8957265	2	26S proteasome degrades TP73 polyubiquitinated by ITCH	BlackBoxEvent	RUNX1 regulates transcription of genes involved in differentiation of HSCs	cytosol	0	15678106
+R-HSA-8956659	2	ABL1 phosphorylates YAP1	Reaction	RUNX1 regulates transcription of genes involved in differentiation of HSCs	nucleoplasm	0	18280240
+R-HSA-8956652	4	ITCH gene expression is stimulated by RUNX1 and YAP1	BlackBoxEvent	RUNX1 regulates transcription of genes involved in differentiation of HSCs	cytosol/nucleoplasm	0	18701449
+R-HSA-8956684	2	ITCH polyubiquitinates TP73	Reaction	RUNX1 regulates transcription of genes involved in differentiation of HSCs	cytosol	0	15678106
+R-HSA-8865482	2	KMT2A (MLL) binds RUNX1	Reaction	RUNX1 regulates transcription of genes involved in differentiation of HSCs	nucleoplasm	0	22012064
+R-HSA-8865498	3	KMT2A trimethylates nucleosomes at the SPI1 gene locus producing H3K4Me3 mark	Reaction	RUNX1 regulates transcription of genes involved in differentiation of HSCs	nucleoplasm	1	22012064
+R-HSA-8956608	4	MYB gene transcription is stimulated by the RUNX1-containing TAL1 complex	BlackBoxEvent	RUNX1 regulates transcription of genes involved in differentiation of HSCs	nucleoplasm	0	22897851
+R-HSA-8956639	4	RUNX1 binds YAP1	Reaction	RUNX1 regulates transcription of genes involved in differentiation of HSCs	nucleoplasm	0	18280240
+R-HSA-8956568	4	RUNX1 binds the core TAL1 complex	Reaction	RUNX1 regulates transcription of genes involved in differentiation of HSCs	nucleoplasm	0	20887958
+R-HSA-8956586	2	RUNX1-containing TAL1 complex binds the MYB gene enhancer	Reaction	RUNX1 regulates transcription of genes involved in differentiation of HSCs	nucleoplasm	0	22897851
+R-HSA-8865491	2	RUNX1:CBFB:KMT2A binds SPI1 (PU.1) gene	Reaction	RUNX1 regulates transcription of genes involved in differentiation of HSCs	nucleoplasm	1	22012064
+R-HSA-8865505	4	SPI1 (PU.1) gene transcription is stimulated by RUNX1:CBFB:KMT2A	BlackBoxEvent	RUNX1 regulates transcription of genes involved in differentiation of HSCs	nucleoplasm	1	22012064
+R-HSA-8957241	2	TP73 tetramer translocates to the nucleus	BlackBoxEvent	RUNX1 regulates transcription of genes involved in differentiation of HSCs	nuclear envelope	0	11847229
+R-HSA-8956649	2	The complex of RUNX1 and YAP1 binds the ITCH gene promoter	Reaction	RUNX1 regulates transcription of genes involved in differentiation of HSCs	nucleoplasm	0	18701449
+R-HSA-8956676	2	YAP1 binds TP73	Reaction	RUNX1 regulates transcription of genes involved in differentiation of HSCs	nucleoplasm	0	18280240
+R-HSA-8955748	2	RUNX1 binds the SOCS3 gene	Reaction	RUNX1 regulates transcription of genes involved in differentiation of keratinocytes	nucleoplasm	1	23034403
+R-HSA-8955822	2	RUNX1 binds the SOCS4 gene	Reaction	RUNX1 regulates transcription of genes involved in differentiation of keratinocytes	nucleoplasm	1	23034403
+R-HSA-8938053	2	RUNX1:CBFB binds the SERPINB13 gene promoter	Reaction	RUNX1 regulates transcription of genes involved in differentiation of keratinocytes	nucleoplasm	0	21723253
+R-HSA-8938121	2	SERPINB13 binds CTSK	Reaction	RUNX1 regulates transcription of genes involved in differentiation of keratinocytes	lysosomal lumen	0	12504904
+R-HSA-8938108	2	SERPINB13 binds cathepsin L	Reaction	RUNX1 regulates transcription of genes involved in differentiation of keratinocytes	lysosomal lumen	0	12504904
+R-HSA-8938063	4	SERPINB13 gene expression is inhibited by RUNX1:CBFB	BlackBoxEvent	RUNX1 regulates transcription of genes involved in differentiation of keratinocytes	lysosomal lumen/nucleoplasm	0	21723253
+R-HSA-8955885	4	SOCS3 gene expression is inhibited by RUNX1	BlackBoxEvent	RUNX1 regulates transcription of genes involved in differentiation of keratinocytes	cytosol/nucleoplasm	1	23034403
+R-HSA-8955893	4	SOCS4 gene expression is inhibited by RUNX1	BlackBoxEvent	RUNX1 regulates transcription of genes involved in differentiation of keratinocytes	cytosol/nucleoplasm	1	23034403
+R-HSA-8938251	5	CSF2 (GM-CSF) gene expression is stimulated by RUNX1 and CREBBP	BlackBoxEvent	RUNX1 regulates transcription of genes involved in differentiation of myeloid cells	extracellular region/nucleoplasm	0	20439113
+R-HSA-8938382	5	LGALS3 gene expression is stimulated by RUNX1 and RUNX2	BlackBoxEvent	RUNX1 regulates transcription of genes involved in differentiation of myeloid cells	nucleoplasm/plasma membrane	0	18438928
+R-HSA-8939066	4	PRKCB gene expression is stimulated by RUNX1	BlackBoxEvent	RUNX1 regulates transcription of genes involved in differentiation of myeloid cells	cytosol/nucleoplasm	0	14561740
+R-HSA-8939054	2	RUNX1 binds the PRKCB gene promoter	Reaction	RUNX1 regulates transcription of genes involved in differentiation of myeloid cells	nucleoplasm	0	14561740
+R-HSA-8938231	2	RUNX1:CBFB binds CREBBP	Reaction	RUNX1 regulates transcription of genes involved in differentiation of myeloid cells	nucleoplasm	0	20439113
+R-HSA-8938389	2	RUNX1:CBFB binds the LGALS3 gene promoter	Reaction	RUNX1 regulates transcription of genes involved in differentiation of myeloid cells	nucleoplasm	0	19020999
+R-HSA-8938228	2	RUNX1:CBFB:CREBBP binds the CSF2 (GM-CSF) gene promoter	Reaction	RUNX1 regulates transcription of genes involved in differentiation of myeloid cells	nucleoplasm	0	20439113
+R-HSA-8938981	4	IL3 gene transcription is stimulated by RUNX1 and ELF1	BlackBoxEvent	RUNX1 regulates transcription of genes involved in interleukin signaling	extracellular region/nucleoplasm	0	10207087
+R-HSA-8934690	4	LIFR gene expression	BlackBoxEvent	RUNX1 regulates transcription of genes involved in interleukin signaling	nucleoplasm/plasma membrane	0	26060100
+R-HSA-8938938	2	RUNX1 and ELF1 bind the IL3 gene promoter	Reaction	RUNX1 regulates transcription of genes involved in interleukin signaling	nucleoplasm	0	10207087
+R-HSA-8938913	2	RUNX1 binds ELF1	Reaction	RUNX1 regulates transcription of genes involved in interleukin signaling	nucleoplasm	0	10207087
+R-HSA-8934688	2	RUNX1:CBFB binds the LIFR gene promoter	Reaction	RUNX1 regulates transcription of genes involved in interleukin signaling	nucleoplasm	0	26060100
+R-HSA-8938356	2	RMB14 binds RUNX2	Reaction	RUNX2 regulates bone development	nucleoplasm	0	19585539
+R-HSA-8878013	2	RUNX2 and SMAD1 complex binds the SMAD6 gene promoter	Reaction	RUNX2 regulates bone development	nucleoplasm	0	17215250
+R-HSA-8877941	2	RUNX2 binds SMAD1 in the nucleus	Reaction	RUNX2 regulates bone development	nucleoplasm	0	17215250
+R-HSA-8878023	4	SMAD6 gene expression is stimulated by RUNX2 and SMAD1	BlackBoxEvent	RUNX2 regulates bone development	cytosol/nucleoplasm	0	17215250
+R-HSA-8878266	4	IHH gene transcription is stimulated by RUNX2	BlackBoxEvent	RUNX2 regulates chondrocyte maturation	extracellular region/nucleoplasm	1	15107406
+R-HSA-8986294	2	RUNX2 binds GLI2	Reaction	RUNX2 regulates chondrocyte maturation	nucleoplasm	1	17442891
+R-HSA-9008326	2	RUNX2 binds HDAC4	Reaction	RUNX2 regulates chondrocyte maturation	nucleoplasm	1	15537544
+R-HSA-8878257	2	RUNX2 binds the IHH gene promoter	Reaction	RUNX2 regulates chondrocyte maturation	nucleoplasm	1	15107406
+R-HSA-8939963	3	Activated AKT phosphorylates RUNX2	Reaction	RUNX2 regulates genes involved in cell migration	nucleoplasm	1	23389849
+R-HSA-8939667	4	ITGA5 gene expression is stimulated by RUNX2:CBFB	BlackBoxEvent	RUNX2 regulates genes involved in cell migration	nucleoplasm/plasma membrane	0	27317874
+R-HSA-8939829	4	ITGBL1 gene expression is stimulated by RUNX2	BlackBoxEvent	RUNX2 regulates genes involved in cell migration	nucleoplasm/plasma membrane	0	26060017
+R-HSA-8940007	4	MMP13 gene expression is stimulated by RUNX2:CBFB	BlackBoxEvent	RUNX2 regulates genes involved in cell migration	extracellular region/nucleoplasm	0	23389849
+R-HSA-8939670	2	RUNX2:CBFB binds the ITGA5 gene promoter	Reaction	RUNX2 regulates genes involved in cell migration	nucleoplasm	0	27317874
+R-HSA-8939833	2	RUNX2:CBFB binds the ITGBL1 gene promoter	Reaction	RUNX2 regulates genes involved in cell migration	nucleoplasm	0	26060017
+R-HSA-8940001	2	RUNX2:CBFB binds the MMP13 gene promoter	Reaction	RUNX2 regulates genes involved in cell migration	nucleoplasm	0	23389849
+R-HSA-8938371	2	RUNX2:CBFB binds the LGALS3 gene promoter	Reaction	RUNX2 regulates genes involved in differentiation of myeloid cells	nucleoplasm	0	18438928
+R-HSA-8877902	2	Activated AR binds RUNX2	Reaction	RUNX2 regulates osteoblast differentiation	nucleoplasm	0	19389811
+R-HSA-9009208	3	Activated ERKs phosphorylate RUNX2	Reaction	RUNX2 regulates osteoblast differentiation	nucleoplasm	1	19801668
+R-HSA-8877922	4	BGLAP gene expression is stimulated by RUNX2, WWTR1 and RB1 and inhibited by AR, YAP1 and ZNF521	BlackBoxEvent	RUNX2 regulates osteoblast differentiation	endoplasmic reticulum lumen/nucleoplasm	3	11545733
+R-HSA-8985644	4	COL1A1 gene expression is stimulated by RUNX2 and RB1	BlackBoxEvent	RUNX2 regulates osteoblast differentiation	extracellular region/nucleoplasm	1	11106645
+R-HSA-8985485	2	RUNX2 and RB1 bind the BGLAP gene promoter	Reaction	RUNX2 regulates osteoblast differentiation	nucleoplasm	1	11545733
+R-HSA-8985627	3	RUNX2 and RB1 bind the COL1A1 gene promoter	Reaction	RUNX2 regulates osteoblast differentiation	nucleoplasm	1	11106645
+R-HSA-8939852	2	RUNX2 and SP7 bind the UCMA gene promoter	Reaction	RUNX2 regulates osteoblast differentiation	nucleoplasm	1	25865393
+R-HSA-9008215	3	RUNX2 binds GLI3R	Reaction	RUNX2 regulates osteoblast differentiation	nucleoplasm	1	18477452
+R-HSA-9008389	4	RUNX2 binds HDAC6	Reaction	RUNX2 regulates osteoblast differentiation	nucleoplasm	1	12391164
+R-HSA-9008177	3	RUNX2 binds HEY1,HEY2,HES1	Reaction	RUNX2 regulates osteoblast differentiation	nucleoplasm	1	16025100
+R-HSA-8984994	2	RUNX2 binds MAF	Reaction	RUNX2 regulates osteoblast differentiation	nucleoplasm	1	20877012
+R-HSA-8985460	2	RUNX2 binds RB1	Reaction	RUNX2 regulates osteoblast differentiation	nucleoplasm	1	11545733
+R-HSA-9008137	3	RUNX2 binds ZNF521 and HDAC3	Reaction	RUNX2 regulates osteoblast differentiation	nucleoplasm	1	21173110
+R-HSA-8985275	3	RUNX2 binds to SATB2	Reaction	RUNX2 regulates osteoblast differentiation	nucleoplasm	1	16751105
+R-HSA-8937864	2	RUNX2 binds tyrosine phosphorylated YAP1	Reaction	RUNX2 regulates osteoblast differentiation	nucleoplasm	1	14765127
+R-HSA-9008877	2	RUNX2:CBFB binds BGLAP gene promoter	Reaction	RUNX2 regulates osteoblast differentiation	nucleoplasm	0	12231506
+R-HSA-8937869	2	RUNX2:CBFB:p-Y-YAP1 binds the BGLAP gene promoter	Reaction	RUNX2 regulates osteoblast differentiation	nucleoplasm	1	14765127
+R-HSA-8877918	4	RUNX2:MAF complex binds the BGLAP gene promoter	Reaction	RUNX2 regulates osteoblast differentiation	nucleoplasm	1	19389811
+R-HSA-8937820	2	SRC,YES1 bind YAP1	Reaction	RUNX2 regulates osteoblast differentiation	cytosol/plasma membrane	1	14765127
+R-HSA-8937844	3	SRC,YES1 phosphorylate YAP1	Reaction	RUNX2 regulates osteoblast differentiation	cytosol/plasma membrane	1	14765127
+R-HSA-8985227	4	The complex of RUNX2 and WWTR1 (TAZ) binds the BGLAP gene promoter	Reaction	RUNX2 regulates osteoblast differentiation	nucleoplasm	1	16099986
+R-HSA-8939870	4	UCMA gene expression is stimulated by RUNX2 and SP7	BlackBoxEvent	RUNX2 regulates osteoblast differentiation	extracellular region/nucleoplasm	1	25865393
+R-HSA-2064932	4	WWTR1 (TAZ) binds RUNX2	Reaction	RUNX2 regulates osteoblast differentiation	nucleoplasm	1	12529404
+R-HSA-8937856	2	p-Y-YAP1 translocates to the nucleus	Reaction	RUNX2 regulates osteoblast differentiation	cytosol/nucleoplasm	1	14765127
+R-HSA-8949343	4	ITGAL gene,(ITGA4 gene) expression is stimulated by RUNX3:CBFB	BlackBoxEvent	RUNX3 Regulates Immune Response and Cell Migration	nucleoplasm/plasma membrane	0	12855590
+R-HSA-8949301	4	RORC gene expression is stimulated by RUNX3:CBFB	BlackBoxEvent	RUNX3 Regulates Immune Response and Cell Migration	nucleoplasm	1	26414766
+R-HSA-8949335	3	RUNX3:CBFB binds the ITGAL gene,(ITGA4 gene) promoter	Reaction	RUNX3 Regulates Immune Response and Cell Migration	nucleoplasm	0	12855590
+R-HSA-8949276	3	RUNX3:CBFB binds the RORC gene promoter	Reaction	RUNX3 Regulates Immune Response and Cell Migration	nucleoplasm	1	26414766
+R-HSA-8952442	5	SPP1 gene expression is stimulated by RUNX3	BlackBoxEvent	RUNX3 Regulates Immune Response and Cell Migration	extracellular region/nucleoplasm	0	26004068
+R-HSA-8952232	4	BCL2L11 (BIM) gene transcription is stimulated by RUNX3	BlackBoxEvent	RUNX3 regulates BCL2L11 (BIM) transcription	nucleoplasm	0	12637528
+R-HSA-8952226	2	RUNX3 binds the BCL2L11 (BIM) gene	Reaction	RUNX3 regulates BCL2L11 (BIM) transcription	nucleoplasm	0	12637528
+R-HSA-8878130	4	CDKN1A (p21) gene expression is positively regulated by RUNX3 and ZFHX3	BlackBoxEvent	RUNX3 regulates CDKN1A transcription	nucleoplasm	0	20599712
+R-HSA-8878186	4	CDKN1A gene expression is synergistically activated by RUNX3, SMAD3 and SMAD4	BlackBoxEvent	RUNX3 regulates CDKN1A transcription	nucleoplasm	0	16135801
+R-HSA-8878143	3	RUNX3 binds SMAD3 and SMAD4	Reaction	RUNX3 regulates CDKN1A transcription	nucleoplasm	0	10531362
+R-HSA-8952128	3	RUNX3 binds TP53	Reaction	RUNX3 regulates CDKN1A transcription	nucleoplasm	0	20353948
+R-HSA-8878117	5	RUNX3 binds ZFHX3	BlackBoxEvent	RUNX3 regulates CDKN1A transcription	nucleoplasm	0	20599712
+R-HSA-8878178	2	The complex of RUNX3, SMAD3 and SMAD4 binds the CDKN1A gene promoter	Reaction	RUNX3 regulates CDKN1A transcription	nucleoplasm	0	16135801
+R-HSA-8878243	4	HES1 gene transcription is inhibited by RUNX3	BlackBoxEvent	RUNX3 regulates NOTCH signaling	nucleoplasm	0	19800882
+R-HSA-8878212	4	JAG1 gene expression is inhibited by RUNX3	BlackBoxEvent	RUNX3 regulates NOTCH signaling	nucleoplasm/plasma membrane	0	21637926
+R-HSA-4396347	3	NOTCH1 Coactivator Complex binds HES1 promoter	Reaction	RUNX3 regulates NOTCH signaling	nucleoplasm	1	7566092
+R-HSA-1980047	4	NOTCH1 stimulates HES1 transcription	BlackBoxEvent	RUNX3 regulates NOTCH signaling	nucleoplasm	1	7566092
+R-HSA-8878193	3	RUNX3 binds the JAG1 gene promoter	Reaction	RUNX3 regulates NOTCH signaling	nucleoplasm	0	21637926
+R-HSA-8878220	3	RUNX3 binds the NOTCH1 coactivator complex	Reaction	RUNX3 regulates NOTCH signaling	nucleoplasm	0	19800882
+R-HSA-8878237	2	RUNX3:NOTCH1 coactivator complex binds the HES1 gene promoter	Reaction	RUNX3 regulates NOTCH signaling	nucleoplasm	0	19800882
+R-HSA-8951926	4	RUNX1 gene expression is inhibited by RUNX3	BlackBoxEvent	RUNX3 regulates RUNX1-mediated transcription	nucleoplasm	0	15688019
+R-HSA-8951910	3	RUNX3 binds the RUNX1 promoter	Reaction	RUNX3 regulates RUNX1-mediated transcription	nucleoplasm	0	15688019
+R-HSA-8951442	5	CTNNB1:TCF7L2,LEF1 binds the CCND1 gene promoter	Reaction	RUNX3 regulates WNT signaling	nucleoplasm	0	10201372
+R-HSA-8951443	4	Expression of CCND1 is stimulated by CTNNB1:TCF4,LEF1	BlackBoxEvent	RUNX3 regulates WNT signaling	nucleoplasm	0	10201372
+R-HSA-8951428	3	RUNX3 binds CTNNB1:TCF7L2,(LEF1,TCF7L1,TCF7)	Reaction	RUNX3 regulates WNT signaling	nucleoplasm	0	18772112
+R-HSA-4411367	6	TCF7L1/TCF7L2/LEF1:CTNNB1 bind the MYC gene	Reaction	RUNX3 regulates WNT signaling	nucleoplasm	0	16510874
+R-HSA-4411357	5	TCF7L1/TCF7L2/LEF1:CTNNB1 promote transcription of the MYC gene	BlackBoxEvent	RUNX3 regulates WNT signaling	nucleoplasm	0	16510874
+R-HSA-1989766	6	Expression of CTGF	BlackBoxEvent	RUNX3 regulates YAP1-mediated transcription	extracellular region/nucleoplasm	0	18579750
+R-HSA-8951676	4	RUNX3 binds TEADs and YAP1	Reaction	RUNX3 regulates YAP1-mediated transcription	nucleoplasm	0	10228168
+R-HSA-8951695	5	TEADs:YAP1 binds CTGF gene	Reaction	RUNX3 regulates YAP1-mediated transcription	nucleoplasm	0	18579750
+R-HSA-8951977	4	Acetylated RUNX3 binds to BRD2	Reaction	RUNX3 regulates p14-ARF	nucleoplasm	0	24229708
+R-HSA-8952058	2	CCND1 binds RUNX3 and displaces EP300	Reaction	RUNX3 regulates p14-ARF	nucleoplasm	0	24229708
+R-HSA-8952062	2	CCND1 recruits HDAC4 to RUNX3	Reaction	RUNX3 regulates p14-ARF	nucleoplasm	0	24229708
+R-HSA-8951966	4	EP300 acetylates RUNX3	Reaction	RUNX3 regulates p14-ARF	nucleoplasm	0	15138260
+R-HSA-8952069	2	HDAC4 deacetylates RUNX3	Reaction	RUNX3 regulates p14-ARF	nucleoplasm	0	24229708
+R-HSA-8952081	2	RUNX proteins bind the p14-ARF promoter at the CDKN2A locus	Reaction	RUNX3 regulates p14-ARF	nucleoplasm	0	12091906
+R-HSA-8951951	3	RUNX3 binds EP300	Reaction	RUNX3 regulates p14-ARF	nucleoplasm	0	15138260
+R-HSA-8952101	4	p14-ARF transcription is stimulated by RUNX proteins	BlackBoxEvent	RUNX3 regulates p14-ARF	cytosol/nucleoplasm	0	12091906
+R-HSA-9626945	2	CREBBP acetylates FOXO1	Reaction	Regulation of FOXO transcriptional activity by acetylation	nucleoplasm	1	
+R-HSA-9626928	2	CREBBP binds FOXO1	Reaction	Regulation of FOXO transcriptional activity by acetylation	nucleoplasm	0	15220471
+R-HSA-9617758	2	EP300,CREBBP acetylate FOXO4	Reaction	Regulation of FOXO transcriptional activity by acetylation	nucleoplasm	2	
+R-HSA-9617683	2	EP300,CREBBP bind SOH-C481-FOXO4	Reaction	Regulation of FOXO transcriptional activity by acetylation	nucleoplasm	2	
+R-HSA-9620515	2	KAT2B,EP300 acetylate FOXO3 under oxidative stress	Reaction	Regulation of FOXO transcriptional activity by acetylation	nucleoplasm	0	14976264
+R-HSA-9617660	2	ROS oxidize FOXO4 cysteine residues	Reaction	Regulation of FOXO transcriptional activity by acetylation	nucleoplasm	1	
+R-HSA-9626962	2	SIRT1 deacetylates FOXO1	Reaction	Regulation of FOXO transcriptional activity by acetylation	nucleoplasm	1	
+R-HSA-9620532	2	SIRT1,SIRT3 deacetylate FOXO3	Reaction	Regulation of FOXO transcriptional activity by acetylation	nucleoplasm	0	14976264
+R-HSA-9617735	2	TXN disrupts FOXO4 complex with EP300	Reaction	Regulation of FOXO transcriptional activity by acetylation	nucleoplasm	1	
+R-HSA-9023132	2	AURKB phosphorylates MECP2 at S423	Reaction	Regulation of MECP2 expression and activity	nucleoplasm	1	
+R-HSA-9022314	2	HIPK2 phosphorylates MECP2	Reaction	Regulation of MECP2 expression and activity	nucleoplasm	0	19225110
+R-HSA-9021888	2	MECP2 binds CREB1	Reaction	Regulation of MECP2 expression and activity	nucleoplasm	1	
+R-HSA-9022625	2	MECP2 binds FOXG1	Reaction	Regulation of MECP2 expression and activity	nucleoplasm	1	
+R-HSA-9023592	2	MECP2 binds HTT	Reaction	Regulation of MECP2 expression and activity	nucleoplasm	1	
+R-HSA-9018594	2	MECP2 binds LBR	Reaction	Regulation of MECP2 expression and activity	nuclear envelope/nucleoplasm	0	19331822
+R-HSA-8986939	3	MECP2 binds the NCoR/SMRT complex	Reaction	Regulation of MECP2 expression and activity	nucleoplasm	1	23770565
+R-HSA-9005995	2	MECP2 binds the SIN3A co-repressor complex	Reaction	Regulation of MECP2 expression and activity	nucleoplasm	0	15322089
+R-HSA-9006992	2	MECP2 is phosphorylated at S423	Reaction	Regulation of MECP2 expression and activity	nucleoplasm	1	17046689
+R-HSA-8986937	3	MECP2 is phosphorylated at T308	Reaction	Regulation of MECP2 expression and activity	nucleoplasm	1	23770587
+R-HSA-9021182	2	MECP2 mRNA binds miR-132 RISC	Reaction	Regulation of MECP2 expression and activity	cytosol	1	
+R-HSA-9021183	2	MECP2 mRNA translation is inhibited by miR-132	BlackBoxEvent	Regulation of MECP2 expression and activity	cytosol/nucleoplasm	1	17994015
+R-HSA-9615501	2	MIR132 gene expression is stimulated by p-S133-CREB1	BlackBoxEvent	Regulation of MECP2 expression and activity	cytosol/nucleoplasm	1	
+R-HSA-9615490	2	p-S133-CREB1 binds MIR132 gene promoter	Reaction	Regulation of MECP2 expression and activity	nucleoplasm	1	
+R-HSA-9769347	2	Activated glucocorticoid receptor binds NPAS4 gene promoter	Reaction	Regulation of NPAS4 gene transcription	nucleoplasm	1	
+R-HSA-9769345	2	Activated glucocorticoid receptor represses NPAS4 gene transcription	BlackBoxEvent	Regulation of NPAS4 gene transcription	cytosol/nucleoplasm	1	
+R-HSA-9640063	2	Ca2+ binds KCNIP3	Reaction	Regulation of NPAS4 gene transcription	nucleoplasm	1	10078534
+R-HSA-9640060	2	KCNIP3 binds NPAS4 gene promoter	Reaction	Regulation of NPAS4 gene transcription	nucleoplasm	1	
+R-HSA-9768762	2	NPAS4 gene transcription in non-neuronal cells is repressed by REST	BlackBoxEvent	Regulation of NPAS4 gene transcription	nucleoplasm	0	24291638
+R-HSA-9639567	2	NPAS4 gene transcription is repressed by KCNIP3	BlackBoxEvent	Regulation of NPAS4 gene transcription	nucleoplasm	1	
+R-HSA-9768764	2	REST binds promoter and the first intron of NPAS4 gene	Reaction	Regulation of NPAS4 gene transcription	nucleoplasm	0	24291638
+R-HSA-9768832	2	SRF binds NPAS4 gene promoter	Reaction	Regulation of NPAS4 gene transcription	nucleoplasm	1	
+R-HSA-9768829	2	SRF stimulates NPAS4 gene transcription	BlackBoxEvent	Regulation of NPAS4 gene transcription	cytosol/nucleoplasm	1	
+R-HSA-9768788	3	miR-224 binds NPAS4 mRNA	Reaction	Regulation of NPAS4 mRNA translation	cytosol	0	24291638
+R-HSA-9768782	3	miR-224 represses NPAS4 mRNA translation	BlackBoxEvent	Regulation of NPAS4 mRNA translation	cytosol/nucleoplasm	0	24291638
+R-HSA-8865320	4	CBFB binds RUNX1	Reaction	Regulation of RUNX1 Expression and Activity	nucleoplasm	0	10856244
+R-HSA-8938867	3	CCND3,(CCND1,CCND2) binds RUNX1	Reaction	Regulation of RUNX1 Expression and Activity	nucleoplasm	0	16287839
+R-HSA-8938853	2	CDK6 binds RUNX1	Reaction	Regulation of RUNX1 Expression and Activity	nucleoplasm	0	17431401
+R-HSA-8936068	2	H19 is cleaved to produce miR-675	BlackBoxEvent	Regulation of RUNX1 Expression and Activity	cytosol/nucleoplasm	0	17237358
+R-HSA-8938887	2	PML binds RUNX1	Reaction	Regulation of RUNX1 Expression and Activity	nucleoplasm	0	15331439
+R-HSA-8937744	2	PTPN11 binds p-7Y-RUNX1	Reaction	Regulation of RUNX1 Expression and Activity	nucleoplasm	0	22759635
+R-HSA-8937767	3	PTPN11 dephosphorylates RUNX1	Reaction	Regulation of RUNX1 Expression and Activity	nucleoplasm	0	22759635
+R-HSA-8937682	2	RUNX1 binds SRC	Reaction	Regulation of RUNX1 Expression and Activity	nucleoplasm	1	22759635
+R-HSA-8935785	5	RUNX1 mRNA translation is inhibited by miR-17, miR-18a, miR-20a, miR-27a, miR-106a, miR-215, miR-302b, miR-378 and miR-675	BlackBoxEvent	Regulation of RUNX1 Expression and Activity	cytosol/nucleoplasm	0	19114653
+R-HSA-8937728	3	SRC phosphorylates RUNX1	Reaction	Regulation of RUNX1 Expression and Activity	nucleoplasm	1	22759635
+R-HSA-8938507	2	miR-106a binds RUNX1 mRNA	Reaction	Regulation of RUNX1 Expression and Activity	cytosol	0	17589498
+R-HSA-8938440	2	miR-17 binds RUNX1 mRNA	Reaction	Regulation of RUNX1 Expression and Activity	cytosol	0	17589498
+R-HSA-8935930	2	miR-18a binds RUNX1 mRNA	Reaction	Regulation of RUNX1 Expression and Activity	cytosol	0	25452107
+R-HSA-8938487	2	miR-20a binds RUNX1 mRNA	Reaction	Regulation of RUNX1 Expression and Activity	cytosol	0	17589498
+R-HSA-8939129	2	miR-215 binds RUNX1 mRNA	Reaction	Regulation of RUNX1 Expression and Activity	cytosol	0	26716895
+R-HSA-8937134	2	miR-27a binds RUNX1 mRNA	Reaction	Regulation of RUNX1 Expression and Activity	cytosol	0	19114653
+R-HSA-8935864	2	miR-302b binds RUNX1 mRNA	Reaction	Regulation of RUNX1 Expression and Activity	cytosol	0	25562167
+R-HSA-8935766	2	miR-378 binds RUNX1 mRNA	Reaction	Regulation of RUNX1 Expression and Activity	cytosol	0	26749280
+R-HSA-8936058	2	miR-675 binds RUNX1 mRNA	Reaction	Regulation of RUNX1 Expression and Activity	cytosol	0	24388988
+R-HSA-8939801	3	26S proteasome degrades PolyUb-RUNX2	BlackBoxEvent	Regulation of RUNX2 expression and activity	nucleoplasm	0	26091038
+R-HSA-8939904	2	Activated ESR1 binds the RUNX2 gene promoter	Reaction	Regulation of RUNX2 expression and activity	nucleoplasm	0	23403054
+R-HSA-9009085	2	DEXA:NR3C1 complex binds RUNX2 gene proximal promoter	Reaction	Regulation of RUNX2 expression and activity	nucleoplasm	1	22422618
+R-HSA-9007707	4	DLX5,(DLX6) binds RUNX2 gene promoter	Reaction	Regulation of RUNX2 expression and activity	nucleoplasm	1	12000792
+R-HSA-8939929	2	ESRRA:PPARG1CA binds the RUNX2 gene promoter	Reaction	Regulation of RUNX2 expression and activity	nucleoplasm	0	23403054
+R-HSA-8939938	2	ESRRA:PPARG1CB binds the RUNX2 gene promoter	Reaction	Regulation of RUNX2 expression and activity	nucleoplasm	0	23403054
+R-HSA-9008480	3	GSK3B phosphorylates RUNX2	Reaction	Regulation of RUNX2 expression and activity	nucleoplasm	1	17786208
+R-HSA-9007759	2	MSX2 binds RUNX2 gene promoter	Reaction	Regulation of RUNX2 expression and activity	nucleoplasm	1	16115867
+R-HSA-8985293	2	NKX3-2 binds RUNX2 gene promoter	Reaction	Regulation of RUNX2 expression and activity	nucleoplasm	1	10572046
+R-HSA-9009362	2	Proteasome degrades PolyUb-RUNX2	BlackBoxEvent	Regulation of RUNX2 expression and activity	cytosol	1	12738770
+R-HSA-9008110	2	Proteasome degrades polyubiquitinated RUNX2	BlackBoxEvent	Regulation of RUNX2 expression and activity	cytosol	1	16728642
+R-HSA-9008476	3	RUNX2 binds GSK3B	Reaction	Regulation of RUNX2 expression and activity	nucleoplasm	1	17786208
+R-HSA-9009401	2	RUNX2 binds SMURF1	Reaction	Regulation of RUNX2 expression and activity	cytosol	1	12738770
+R-HSA-9009451	3	RUNX2 binds SMURF1 gene	Reaction	Regulation of RUNX2 expression and activity	nucleoplasm	0	25260729
+R-HSA-9008015	2	RUNX2 binds STAT1	Reaction	Regulation of RUNX2 expression and activity	cytosol	1	
+R-HSA-9009309	2	RUNX2 binds STUB1	Reaction	Regulation of RUNX2 expression and activity	cytosol	0	18541707
+R-HSA-9008036	2	RUNX2 binds to HIVEP3 and WWP1	Reaction	Regulation of RUNX2 expression and activity	cytosol	1	16728642
+R-HSA-9007686	5	RUNX2 gene expression from distal (P1) promoter is inhibited by NKX3-2, MSX2 and RUNX2-P1, and stimulated by DLX5,(DLX6)	BlackBoxEvent	Regulation of RUNX2 expression and activity	nucleoplasm	1	10911365
+R-HSA-8939900	4	RUNX2 gene expression from proximal (P2) promoter is stimulated by ESR1:estrogen, ESRRA:PPARG1CA, TWIST1 and RUNX2-P2, and inhibited by ESRRA:PPARG1CB and DEXA:NR3C1	BlackBoxEvent	Regulation of RUNX2 expression and activity	nucleoplasm	1	10215629
+R-HSA-9007999	4	RUNX2 translocates to the nucleus	BlackBoxEvent	Regulation of RUNX2 expression and activity	cytosol/nucleoplasm	1	12923053
+R-HSA-9008345	2	RUNX2-P1 binds RUNX2 gene promoter	Reaction	Regulation of RUNX2 expression and activity	nucleoplasm	1	10911365
+R-HSA-9016526	2	RUNX2-P2 binds RUNX2 gene promoter	Reaction	Regulation of RUNX2 expression and activity	nucleoplasm	1	10215629
+R-HSA-8939688	2	SCF(SKP2) complex binds RUNX2	Reaction	Regulation of RUNX2 expression and activity	nucleoplasm	0	26091038
+R-HSA-8939706	4	SCF(SKP2) polyubiquitinates RUNX2	Reaction	Regulation of RUNX2 expression and activity	nucleoplasm	0	26091038
+R-HSA-9009452	4	SMURF1 gene expression is stimulated by RUNX2	BlackBoxEvent	Regulation of RUNX2 expression and activity	cytosol/nucleoplasm	0	25260729
+R-HSA-9009403	2	SMURF1 polyubiquitinates RUNX2	Reaction	Regulation of RUNX2 expression and activity	cytosol	1	12738770
+R-HSA-9009308	2	STUB1 polyubiquitinates RUNX2	Reaction	Regulation of RUNX2 expression and activity	cytosol	0	18541707
+R-HSA-8940032	2	TWIST1 binds the RUNX2 gene promoter	Reaction	Regulation of RUNX2 expression and activity	nucleoplasm	0	21931630
+R-HSA-9008076	2	WWP1 polyubiquitinates RUNX2	Reaction	Regulation of RUNX2 expression and activity	cytosol	1	
+R-HSA-8865454	2	CBFB binds RUNX3	Reaction	Regulation of RUNX3 expression and activity	nucleoplasm	0	23333304
+R-HSA-8952371	2	MDM2 binds RUNX3	Reaction	Regulation of RUNX3 expression and activity	nucleoplasm	0	19808967
+R-HSA-8952382	5	MDM2 polyubiquitinates RUNX3	Reaction	Regulation of RUNX3 expression and activity	nucleoplasm	0	19808967
+R-HSA-8952408	2	Polyubiquitinated RUNX3 is degraded by the proteasome	BlackBoxEvent	Regulation of RUNX3 expression and activity	cytosol	0	19808967
+R-HSA-8952399	2	Polyubiquitinated RUNX3 translocates to the cytosol	BlackBoxEvent	Regulation of RUNX3 expression and activity	nucleoplasm	0	19808967
+R-HSA-8937792	2	RUNX3 binds SRC	Reaction	Regulation of RUNX3 expression and activity	cytosol/plasma membrane	0	20100835
+R-HSA-8937814	4	RUNX3 translocates to the nucleus	Reaction	Regulation of RUNX3 expression and activity	cytosol/nucleoplasm	0	16140942
+R-HSA-8952419	6	SMURFs ubiquitinate RUNX3	Reaction	Regulation of RUNX3 expression and activity	nucleoplasm	0	15138260
+R-HSA-8937807	4	SRC phosphorylates RUNX3	Reaction	Regulation of RUNX3 expression and activity	cytosol/plasma membrane	0	20100835
+R-HSA-6805640	3	AKT phosphorylates KAT6A	Reaction	Regulation of TP53 Activity through Acetylation	nucleoplasm	0	23431171
+R-HSA-3222093	3	BRD7 binds TP53 and EP300	Reaction	Regulation of TP53 Activity through Acetylation	nucleoplasm	0	16839880
+R-HSA-5628871	3	BRD7 promotes EP300-mediated acetylation of TP53	Reaction	Regulation of TP53 Activity through Acetylation	nucleoplasm	0	20228809
+R-HSA-6805638	2	KAT6A acetylates TP53	Reaction	Regulation of TP53 Activity through Acetylation	nucleoplasm	0	23431171
+R-HSA-6805620	5	KAT6A and PML bind TP53	Reaction	Regulation of TP53 Activity through Acetylation	nucleoplasm	0	18794358
+R-HSA-6805650	3	MTA2-NuRD complex deacetylates TP53	Reaction	Regulation of TP53 Activity through Acetylation	nucleoplasm	0	11099047
+R-HSA-6805785	4	AKT phosphorylates PHF20	Reaction	Regulation of TP53 Activity through Association with Co-factors	nucleoplasm	0	22975685
+R-HSA-3221982	4	BANP binds TP53	Reaction	Regulation of TP53 Activity through Association with Co-factors	nucleoplasm	0	12494467
+R-HSA-3222259	2	PHF20 binds TP53 dimethylated on K370 and K382	Reaction	Regulation of TP53 Activity through Association with Co-factors	nucleoplasm	0	22864287
+R-HSA-6804402	3	TP53 binds POU4F1	Reaction	Regulation of TP53 Activity through Association with Co-factors	nucleoplasm	0	10329733
+R-HSA-6804425	3	TP53 binds POU4F2	Reaction	Regulation of TP53 Activity through Association with Co-factors	nucleoplasm	0	17145718
+R-HSA-6799761	3	TP53 binds PPP1R13L	Reaction	Regulation of TP53 Activity through Association with Co-factors	nucleoplasm	0	12524540
+R-HSA-6803719	3	TP53 binds ZNF385A	Reaction	Regulation of TP53 Activity through Association with Co-factors	nucleoplasm	0	17719541
+R-HSA-6803425	3	TP53 binds ZNF385A gene	Reaction	Regulation of TP53 Activity through Association with Co-factors	nucleoplasm	0	16382142
+R-HSA-6799777	3	TP53 family members bind PPP1R13B or TP53BP2	Reaction	Regulation of TP53 Activity through Association with Co-factors	nucleoplasm	0	11684014
+R-HSA-6803437	4	TP53 stimulates ZNF385A transcription	BlackBoxEvent	Regulation of TP53 Activity through Association with Co-factors	nucleoplasm	0	16382142
+R-HSA-6804276	3	ATM phosphorylates TTC5	Reaction	Regulation of TP53 Activity through Methylation	nucleoplasm	0	15448695
+R-HSA-6804266	2	CHEK2 phosphorylates TTC5	Reaction	Regulation of TP53 Activity through Methylation	nucleoplasm	0	18833288
+R-HSA-6805755	3	EHMT1:EHMT2 dimethylates TP53	Reaction	Regulation of TP53 Activity through Methylation	nucleoplasm	0	20118233
+R-HSA-6804229	2	JMY, TTC5 and EP300 bind	Reaction	Regulation of TP53 Activity through Methylation	nucleoplasm	0	10518217
+R-HSA-3222116	2	L3MBTL1 binds TP53 monomethylated on K382	Reaction	Regulation of TP53 Activity through Methylation	nucleoplasm	0	20870725
+R-HSA-6804253	3	MDM2 ubiquitinates JMY	Reaction	Regulation of TP53 Activity through Methylation	nucleoplasm	0	17170761
+R-HSA-6804379	2	PRMT5 binds TTC5	Reaction	Regulation of TP53 Activity through Methylation	nucleoplasm	0	19011621
+R-HSA-6804383	3	PRMT5 methylates TP53	Reaction	Regulation of TP53 Activity through Methylation	nucleoplasm	0	19011621
+R-HSA-6805740	3	SETD8 methylates TP53	Reaction	Regulation of TP53 Activity through Methylation	nucleoplasm	0	17707234
+R-HSA-6805730	3	SETD9 methylates TP53	Reaction	Regulation of TP53 Activity through Methylation	nucleoplasm	0	15525938
+R-HSA-3222237	3	SMYD2 methylates TP53	Reaction	Regulation of TP53 Activity through Methylation	nucleoplasm	0	17108971
+R-HSA-6804242	3	TP53 binds the complex of JMY, EP300 and TTC5	Reaction	Regulation of TP53 Activity through Methylation	nucleoplasm	0	10518217
+R-HSA-6805470	3	AMPK phosphorylates TP53	Reaction	Regulation of TP53 Activity through Phosphorylation	nucleoplasm	0	15866171
+R-HSA-6798372	2	ATM phosphorylates DYRK2	Reaction	Regulation of TP53 Activity through Phosphorylation	nucleoplasm	0	19965871
+R-HSA-5693609	5	ATM phosphorylates TP53 at S15	Reaction	Regulation of TP53 Activity through Phosphorylation	nucleoplasm	0	9733514
+R-HSA-6799332	3	ATR phosphorylates TP53	Reaction	Regulation of TP53 Activity through Phosphorylation	nucleoplasm	0	10435622
+R-HSA-6805103	4	AURKA phosphorylates TP53	Reaction	Regulation of TP53 Activity through Phosphorylation	nucleoplasm	0	14702041
+R-HSA-6805122	2	AURKB binds TP53	Reaction	Regulation of TP53 Activity through Phosphorylation	nucleoplasm	0	20959462
+R-HSA-6805126	2	AURKB phosphorylates TP53	Reaction	Regulation of TP53 Activity through Phosphorylation	nucleoplasm	0	20959462
+R-HSA-6805109	3	CDK2 phosphorylates TP53	Reaction	Regulation of TP53 Activity through Phosphorylation	nucleoplasm	0	10884347
+R-HSA-6805276	4	CDK5 phosphorylates TP53	Reaction	Regulation of TP53 Activity through Phosphorylation	nucleoplasm	0	10500146
+R-HSA-6799246	5	CHEK1 phosphorylates TP53	Reaction	Regulation of TP53 Activity through Phosphorylation	nucleoplasm	0	10673501
+R-HSA-69685	4	CHEK2 phosphorylates TP53	Reaction	Regulation of TP53 Activity through Phosphorylation	nucleoplasm	0	10570149
+R-HSA-6805061	2	CK2 binds FACT	Reaction	Regulation of TP53 Activity through Phosphorylation	nucleoplasm	0	11239457
+R-HSA-6805059	3	CK2:FACT phosphorylates TP53	Reaction	Regulation of TP53 Activity through Phosphorylation	nucleoplasm	0	11239457
+R-HSA-6798374	3	DYRK2 phosphorylates TP53	Reaction	Regulation of TP53 Activity through Phosphorylation	nucleoplasm	0	17349958
+R-HSA-6799409	2	HIPK2 phosphorylates TP53	Reaction	Regulation of TP53 Activity through Phosphorylation	nucleoplasm	0	11511362
+R-HSA-3239014	5	MAPKAPK5 phosphorylates TP53	Reaction	Regulation of TP53 Activity through Phosphorylation	nucleoplasm	0	17254968
+R-HSA-6798373	2	MDM2 ubiquitinates DYRK2	Reaction	Regulation of TP53 Activity through Phosphorylation	nucleoplasm	0	19965871
+R-HSA-3222128	3	NOC2L binds TP53	Reaction	Regulation of TP53 Activity through Phosphorylation	nucleoplasm	0	16322561
+R-HSA-3222020	2	NUAK1 phosphorylates TP53	Reaction	Regulation of TP53 Activity through Phosphorylation	nucleoplasm	0	21317932
+R-HSA-6805285	3	PLK3 phosphorylates TP53	Reaction	Regulation of TP53 Activity through Phosphorylation	nucleoplasm	0	11447225
+R-HSA-3222006	2	STK11 (LKB1) phosphorylates NUAK1	Reaction	Regulation of TP53 Activity through Phosphorylation	nucleoplasm	0	21317932
+R-HSA-6805399	4	TAF1 phosphorylates TP53	Reaction	Regulation of TP53 Activity through Phosphorylation	nucleoplasm	0	15053879
+R-HSA-6799431	3	TP53 binds HIPK1	Reaction	Regulation of TP53 Activity through Phosphorylation	nucleoplasm	0	12702766
+R-HSA-6805035	3	TP53 binds STK11 and NUAK1	Reaction	Regulation of TP53 Activity through Phosphorylation	nucleoplasm	0	17108107
+R-HSA-3215251	3	TP53INP1 and HIPK2 bind TP53	Reaction	Regulation of TP53 Activity through Phosphorylation	nucleoplasm	0	11511362
+R-HSA-6805479	3	TP53RK phosphorylates TP53	Reaction	Regulation of TP53 Activity through Phosphorylation	nucleoplasm	0	11546806
+R-HSA-6793661	2	(CDK1,CDK2):CCNA phosphorylates MDM2 at T218	Reaction	Regulation of TP53 Degradation	nucleoplasm	0	11359766
+R-HSA-198599	6	AKT phosphorylates MDM2	Reaction	Regulation of TP53 Degradation	cytosol	0	11504915
+R-HSA-6804955	3	ATM phosphorylates MDM2	Reaction	Regulation of TP53 Degradation	nucleoplasm	0	19816404
+R-HSA-6792871	3	CCNG1 recruits PP2A-PPP2R5C to MDM2	Reaction	Regulation of TP53 Degradation	nucleoplasm	0	11983168
+R-HSA-3222072	2	DAXX binds Ub-MDM2 and USP7	Reaction	Regulation of TP53 Degradation	nucleoplasm	0	16845383
+R-HSA-5633460	7	MDM2 binds TP53	Reaction	Regulation of TP53 Degradation	nucleoplasm	0	14507994
+R-HSA-6804741	5	MDM2 forms homo- or heterodimers	Reaction	Regulation of TP53 Degradation	nucleoplasm	0	10608892
+R-HSA-6804942	2	MDM2 homodimers auto-ubiquitinate	Reaction	Regulation of TP53 Degradation	nucleoplasm	0	10722742
+R-HSA-6795667	2	MDM2 translocates to the cytosol	Reaction	Regulation of TP53 Degradation	cytosol/nucleoplasm	0	11504915
+R-HSA-6793666	2	MDM2 translocates to the nucleus	Reaction	Regulation of TP53 Degradation	cytosol/nucleoplasm	0	11504915
+R-HSA-6804879	6	MDM2 ubiquitinates TP53	Reaction	Regulation of TP53 Degradation	nucleoplasm	0	10347217
+R-HSA-6804724	3	MDM2 ubiquitinates phosphorylated MDM4	Reaction	Regulation of TP53 Degradation	nucleoplasm	0	14507994
+R-HSA-6795473	3	PDPK1 phosphorylates SGK1	Reaction	Regulation of TP53 Degradation	cytosol/plasma membrane	0	10191262
+R-HSA-6792863	2	PP2A-PP2R5C dephosphorylates MDM2	Reaction	Regulation of TP53 Degradation	nucleoplasm	0	11983168
+R-HSA-349455	4	Phosphorylation of MDM4 by ATM	Reaction	Regulation of TP53 Degradation	nucleoplasm	0	15788536
+R-HSA-349426	3	Phosphorylation of MDM4 by CHEK2	Reaction	Regulation of TP53 Degradation	nucleoplasm	0	16163388
+R-HSA-6804441	3	RNF34 or RFFL ubiquitinates phosphorylated TP53	Reaction	Regulation of TP53 Degradation	nucleoplasm	0	17121812
+R-HSA-6795460	3	SGK1 phosphorylates MDM2	Reaction	Regulation of TP53 Degradation	cytosol	0	19756449
+R-HSA-6791409	3	TP53 binds the CCNG1 gene	Reaction	Regulation of TP53 Degradation	nucleoplasm	0	7784084
+R-HSA-3700997	3	TP53 binds the MDM2 gene	Reaction	Regulation of TP53 Degradation	nucleoplasm	0	8319905
+R-HSA-6792491	4	TP53 stimulates CCNG1 gene expression	BlackBoxEvent	Regulation of TP53 Degradation	nucleoplasm	0	7784084
+R-HSA-3700992	4	TP53 stimulates MDM2 transcription	BlackBoxEvent	Regulation of TP53 Degradation	nucleoplasm	0	8319905
+R-HSA-6805022	3	USP2 binds the heterodimer of MDM2 and MDM4	Reaction	Regulation of TP53 Degradation	nucleoplasm	0	19838211
+R-HSA-5689972	3	USP2 deubiquitinates MDM2,MDM4	Reaction	Regulation of TP53 Degradation	nucleoplasm	0	17290220
+R-HSA-3215295	2	USP7 deubiquitinates MDM2	Reaction	Regulation of TP53 Degradation	nucleoplasm	0	15053880
+R-HSA-3215310	3	USP7 deubiquitinates TP53 and counteracts MDM2	Reaction	Regulation of TP53 Degradation	nucleoplasm	0	11923872
+R-HSA-6793685	3	Ubiquitinated TP53 translocates to the cytosol	Reaction	Regulation of TP53 Degradation	cytosol/nucleoplasm	0	10980695
+R-HSA-6795290	3	mTORC2 phosphorylates SGK1	Reaction	Regulation of TP53 Degradation	cytosol	0	18925875
+R-HSA-6804998	4	p14ARF forms a ternary complex with MDM2 and TP53	Reaction	Regulation of TP53 Degradation	nucleoplasm	0	9529249
+R-HSA-6804996	3	p14ARF sequesters MDM2	Reaction	Regulation of TP53 Degradation	nucleoplasm	0	9529249
+R-HSA-6804194	2	PRDM1 binds the TP53 gene	Reaction	Regulation of TP53 Expression	nucleoplasm	0	17264218
+R-HSA-6804188	4	PRDM1 represses TP53 expression	BlackBoxEvent	Regulation of TP53 Expression	nucleoplasm	0	17264218
+R-HSA-6804191	3	TP53 binds the PRDM1 gene	Reaction	Regulation of TP53 Expression	nucleoplasm	0	17264218
+R-HSA-6804762	3	TP53 forms homotetramers	Reaction	Regulation of TP53 Expression	nucleoplasm	0	7813439
+R-HSA-6804193	4	TP53 stimulates PRDM1 expression	BlackBoxEvent	Regulation of TP53 Expression	nucleoplasm	0	17264218
+R-HSA-9842839	1	ATF7IP:SETDB1 binds SUMO2-6K-TRIM28:KRAB-ZFP:retroelement chromatin	Reaction	Regulation of endogenous retroelements by KRAB-ZFP proteins	nucleoplasm	0	11959841
+R-HSA-9843978	1	CBX5 (HP-1alpha) binds TRIM28 (KAP1) in SUMO2-6K-TRIM28:KRAB-ZFP:retroelement chromatin	Reaction	Regulation of endogenous retroelements by KRAB-ZFP proteins	nucleoplasm	0	10330177
+R-HSA-9842835	1	KRAB-ZFP binds retroelement DNA in chromatin	Reaction	Regulation of endogenous retroelements by KRAB-ZFP proteins	nucleoplasm	0	2028256
+R-HSA-9842876	1	NuRD complex binds SUMO2-6K-TRIM28:KRAB-ZNF:retroelement	Reaction	Regulation of endogenous retroelements by KRAB-ZFP proteins	nucleoplasm	1	18082607
+R-HSA-9842833	1	SETDB1 in ATF7IP:SETDB1:SUMO2-6K-TRIM28:KRAB-ZFP:retroelement trimethylates lysine-9 of histone H3 in nucleosomes	Reaction	Regulation of endogenous retroelements by KRAB-ZFP proteins	nucleoplasm	0	11959841
+R-HSA-9842850	1	TRIM28 (KAP1) binds KRAB-ZFP in KRAB-ZFP:retroelement chromatin	Reaction	Regulation of endogenous retroelements by KRAB-ZFP proteins	nucleoplasm	1	10653693
+R-HSA-9842868	1	TRIM28 in TRIM28:KRAB-ZFP:retroelement chromatin autoSUMOylates with SUMO2	Reaction	Regulation of endogenous retroelements by KRAB-ZFP proteins	nucleoplasm	1	18082607
+R-HSA-9845308	1	DNMT3A:DNMT3L in nascent RNA transcript:MeR-PIWIL4:2'-O-methyl-piRNA:SPOCD1:DNMT3A:DNMT3L methylates cytosine in DNA	Reaction	Regulation of endogenous retroelements by Piwi-interacting RNAs (piRNAs)	nucleoplasm	1	24939876
+R-HSA-9727450	1	PIWIL4:piRNA binds nascent LINE1 pre-RNA and recruits SPOCD1, C19ORF84, DNMT3A, DNMT3L, the NURD complex, and the BAF complex	Reaction	Regulation of endogenous retroelements by Piwi-interacting RNAs (piRNAs)	nucleoplasm	1	38359823
+R-HSA-9844111	1	EHMT1,EHMT2 trimethylates lysine-16 of ATF7IP	Reaction	Regulation of endogenous retroelements by the Human Silencing Hub (HUSH) complex	nucleoplasm	1	
+R-HSA-9843990	1	HUSH complex binds LINE1 (L1) RNA	Reaction	Regulation of endogenous retroelements by the Human Silencing Hub (HUSH) complex	nucleoplasm	0	22658674
+R-HSA-9844015	1	MPHOSPH8 (MPP8) in HUSH complex binds histone H3 trimethyl-lysine 9 (H3K9me3) in L1HS,L1PA2,3 heterochromatin	Reaction	Regulation of endogenous retroelements by the Human Silencing Hub (HUSH) complex	nucleoplasm	0	20871592
+R-HSA-9844716	1	MPHOSPH8 of the HUSH complex bound to retroelement chromatin binds ZCCHC8 of the NEXT complex	Reaction	Regulation of endogenous retroelements by the Human Silencing Hub (HUSH) complex	nucleoplasm	1	
+R-HSA-9844006	1	SETDB1 in me3-K16-ATF7IP:SETDB1:MORC2:HUSH complex:L1 RNA trimethylates lysine-9 of histone H3 (H3K9me3)	Reaction	Regulation of endogenous retroelements by the Human Silencing Hub (HUSH) complex	nucleoplasm	0	34794168
+R-HSA-9844057	1	SETDB1 in me3-K16-ATF7IP:SETDB1:MORC2:HUSH complex:L1HS,L1PA2,3 heterochromatin trimethylates lysine-9 of histone H3 in adjacent nucleosome	Reaction	Regulation of endogenous retroelements by the Human Silencing Hub (HUSH) complex	nucleoplasm	0	26022416
+R-HSA-9843993	1	me3-K16-ATF7IP:SETDB1 and MORC2 bind MPHOSPH8 (MPP8) in HUSH complex:L1 RNA	Reaction	Regulation of endogenous retroelements by the Human Silencing Hub (HUSH) complex	nucleoplasm	1	27732843
+R-HSA-9843927	1	me3-K16-ATF7IP:SETDB1 and MORC2 bind MPHOSPH8 (MPP8) in HUSH complex:L1HS,L1PA2,3 heterochromatin	Reaction	Regulation of endogenous retroelements by the Human Silencing Hub (HUSH) complex	nucleoplasm	1	26022416
+R-HSA-9614423	2	14-3-3 proteins bind AKT-phosphorylated FOXO1	Reaction	Regulation of localization of FOXO transcription factors	cytosol	0	11237865
+R-HSA-9614562	2	14-3-3 proteins bind AKT-phosphorylated FOXO3	Reaction	Regulation of localization of FOXO transcription factors	cytosol	0	10102273
+R-HSA-9614564	2	14-3-3 proteins bind AKT-phosphorylated FOXO4	Reaction	Regulation of localization of FOXO transcription factors	cytosol	0	16114898
+R-HSA-199299	5	AKT phosphorylates FOXO transcription factors	Reaction	Regulation of localization of FOXO transcription factors	nucleoplasm	0	10102273
+R-HSA-9614414	2	AKT-phosphorylated FOXO1,FOXO3,FOXO4 translocate to the cytosol	BlackBoxEvent	Regulation of localization of FOXO transcription factors	cytosol/nucleoplasm	0	10102273
+R-HSA-427528	4	Formation of energy-dependent Nucleolar Silencing Complex (eNoSC)	Reaction	SIRT1 negatively regulates rRNA expression	nucleoplasm	0	18485871
+R-HSA-5096488	2	RRP8 binds RNA	Reaction	SIRT1 negatively regulates rRNA expression	nucleoplasm	0	23897426
+R-HSA-5211239	2	SIRT1 deacetylates TAF1B in SL1 complex	Reaction	SIRT1 negatively regulates rRNA expression	nucleoplasm	1	
+R-HSA-427514	3	eNoSC deacetylates histone H3	Reaction	SIRT1 negatively regulates rRNA expression	nucleoplasm	0	15469825
+R-HSA-427527	3	eNoSC dimethylates histone H3 at lysine-9	Reaction	SIRT1 negatively regulates rRNA expression	nucleoplasm	0	18485871
+R-HSA-9733216	2	COL1A2 gene expression is stimulated by p-2S-SMAD3:p-2S-SMAD3:SMAD4	BlackBoxEvent	SMAD2/SMAD3:SMAD4 heterotrimer regulates transcription	nucleoplasm	0	11007770
+R-HSA-2186780	3	Degradation of Ub-SMAD7	BlackBoxEvent	SMAD2/SMAD3:SMAD4 heterotrimer regulates transcription	nucleoplasm	0	14657019
+R-HSA-9733203	2	FURIN gene transcription is stimulated by SMAD2/SMAD3:SMAD4	BlackBoxEvent	SMAD2/SMAD3:SMAD4 heterotrimer regulates transcription	nucleoplasm	0	11424093
+R-HSA-9736953	2	FURIN translocates to the plasma membrane	BlackBoxEvent	SMAD2/SMAD3:SMAD4 heterotrimer regulates transcription	Golgi membrane/plasma membrane	0	15100235
+R-HSA-2186643	4	MEN1 binds SMAD2/3:SMAD4 heterotrimer	Reaction	SMAD2/SMAD3:SMAD4 heterotrimer regulates transcription	nucleoplasm	0	11274402
+R-HSA-1484099	6	MYC trancscription is negatively regulated by SMAD2/3:SMAD4:RBL1:E2F4/5:DP1/2 complex	BlackBoxEvent	SMAD2/SMAD3:SMAD4 heterotrimer regulates transcription	nucleoplasm	0	12150994
+R-HSA-170847	7	Phosphorylated SMAD2 and SMAD3 form a complex with SMAD4	Reaction	SMAD2/SMAD3:SMAD4 heterotrimer regulates transcription	cytosol	0	11779503
+R-HSA-2176475	4	Phosphorylation of SMAD2 and SMAD3 linker regions by CDK8 or CDK9	Reaction	SMAD2/SMAD3:SMAD4 heterotrimer regulates transcription	nucleoplasm	0	19914168
+R-HSA-2186771	4	RNF111 binds SMAD7	Reaction	SMAD2/SMAD3:SMAD4 heterotrimer regulates transcription	nucleoplasm	0	14657019
+R-HSA-2186785	3	RNF111 ubiquitinates SMAD7	Reaction	SMAD2/SMAD3:SMAD4 heterotrimer regulates transcription	nucleoplasm	1	14657019
+R-HSA-2187293	6	SMAD2/3:SMAD4 complex positively regulates JUNB transcription	BlackBoxEvent	SMAD2/SMAD3:SMAD4 heterotrimer regulates transcription	nucleoplasm	0	10022869
+R-HSA-2187309	4	SMAD2/3:SMAD4 heterotrimer binds SP1	Reaction	SMAD2/SMAD3:SMAD4 heterotrimer regulates transcription	nucleoplasm	0	11013220
+R-HSA-2127257	4	SMAD2/3:SMAD4 heterotrimer forms a complex with RBL1, E2F4/5 and DP1/2	Reaction	SMAD2/SMAD3:SMAD4 heterotrimer regulates transcription	nucleoplasm	0	12150994
+R-HSA-2187303	5	SMAD2/3:SMAD4:SP1 complex stimulates transcription of CDKN2B	BlackBoxEvent	SMAD2/SMAD3:SMAD4 heterotrimer regulates transcription	nucleoplasm	0	11013220
+R-HSA-173488	5	The SMAD2/3:SMAD4 complex transfers to the nucleus	BlackBoxEvent	SMAD2/SMAD3:SMAD4 heterotrimer regulates transcription	cytosol/nucleoplasm	0	10934479
+R-HSA-2031355	3	WWTR1 binds SMAD2/3:SMAD4 heterotrimer	Reaction	SMAD2/SMAD3:SMAD4 heterotrimer regulates transcription	cytosol	0	18568018
+R-HSA-2106586	8	WWTR1:SMAD stimulates transcription of SERPINE1 while TGIF:SMAD and SMAD7 inhibit it	BlackBoxEvent	SMAD2/SMAD3:SMAD4 heterotrimer regulates transcription	extracellular region/nucleoplasm	0	10199400
+R-HSA-2106579	4	WWTR1:SMAD translocates to the nucleus	BlackBoxEvent	SMAD2/SMAD3:SMAD4 heterotrimer regulates transcription	cytosol/nucleoplasm	0	18568018
+R-HSA-9736959	4	WWTR1:p-2S-SMAD2,3:SMAD4 binds SERPINE1 gene promoter	Reaction	SMAD2/SMAD3:SMAD4 heterotrimer regulates transcription	nucleoplasm	0	18568018
+R-HSA-9733247	2	YBX1 binds COL1A2 gene promoter	Reaction	SMAD2/SMAD3:SMAD4 heterotrimer regulates transcription	nucleoplasm	0	12446674
+R-HSA-9736992	4	p-2S-SMAD2,3:SMAD4 binds JUNB gene promoter	Reaction	SMAD2/SMAD3:SMAD4 heterotrimer regulates transcription	nucleoplasm	0	10022869
+R-HSA-9736984	4	p-2S-SMAD2,3:SMAD4:RBL1:E2F4,5:DP1,2 binds MYC gene promoter	Reaction	SMAD2/SMAD3:SMAD4 heterotrimer regulates transcription	nucleoplasm	0	12150994
+R-HSA-9736979	4	p-2S-SMAD2,3:SMAD4:SP1 binds CDKN2B gene promoter	Reaction	SMAD2/SMAD3:SMAD4 heterotrimer regulates transcription	nucleoplasm	0	11013220
+R-HSA-9733207	2	p-2S-SMAD3:p-2S-SMAD3:SMAD4 forms a complex with SP1 and EP300 at the COL1A2 gene promoter	Reaction	SMAD2/SMAD3:SMAD4 heterotrimer regulates transcription	nucleoplasm	0	11007770
+R-HSA-9023912	3	AGO2 cleaves passenger strand of duplex siRNA	Reaction	Small interfering RNA (siRNA) biogenesis	cytosol	0	15284456
+R-HSA-9023909	3	C3PO hydrolyzes cleaved passenger strand	Reaction	Small interfering RNA (siRNA) biogenesis	cytosol	0	15284456
+R-HSA-426464	4	Dicer cleaves double-stranded RNA to yield double-stranded siRNA	Reaction	Small interfering RNA (siRNA) biogenesis	cytosol	0	11201747
+R-HSA-2106625	3	Duplex siRNA is loaded into Argonaute	BlackBoxEvent	Small interfering RNA (siRNA) biogenesis	cytosol	0	15973356
+R-HSA-2106615	3	Removal of siRNA passenger strand	BlackBoxEvent	Small interfering RNA (siRNA) biogenesis	cytosol	0	16271386
+R-HSA-5221061	4	TDG excises 5-carboxylcytosine	Reaction	TET1,2,3 and TDG demethylate DNA	nucleoplasm	0	18587051
+R-HSA-5220959	4	TDG excises 5-formylcytosine	Reaction	TET1,2,3 and TDG demethylate DNA	nucleoplasm	0	18587051
+R-HSA-5220952	4	TET1,2,3 oxidizes 5-formylcytosine to 5-carboxylcytosine	Reaction	TET1,2,3 and TDG demethylate DNA	nucleoplasm	1	
+R-HSA-5220990	4	TET1,2,3 oxidizes 5-hydroxymethylcytosine to 5-formylcytosine	Reaction	TET1,2,3 and TDG demethylate DNA	nucleoplasm	1	23727577
+R-HSA-5221014	6	TET1,2,3 oxidizes 5-methylcytosine to 5-hydroxymethylcytosine	Reaction	TET1,2,3 and TDG demethylate DNA	nucleoplasm	1	19372391
+R-HSA-8865256	5	CDKN1A gene expression is stimulated by TFAP2A and repressed by TFAP2C	BlackBoxEvent	TFAP2 (AP-2) family regulates transcription of cell cycle factors	nucleoplasm	0	19798054
+R-HSA-8865244	3	TFAP2A homodimer binds CDKN1A (p21) gene	Reaction	TFAP2 (AP-2) family regulates transcription of cell cycle factors	nucleoplasm	0	19798054
+R-HSA-8865265	3	TFAP2C homodimer binds MYC and KDM5B	Reaction	TFAP2 (AP-2) family regulates transcription of cell cycle factors	nucleoplasm	0	22371483
+R-HSA-8865280	3	TFAP2C homodimer binds the CDKN1A (p21) gene promoter	Reaction	TFAP2 (AP-2) family regulates transcription of cell cycle factors	nucleoplasm	0	22371483
+R-HSA-8937369	2	ATAD2 binds ESR1	Reaction	TFAP2 (AP-2) family regulates transcription of growth factors and their receptors	nucleoplasm	0	17998543
+R-HSA-378978	4	CGA and CGB3 bind to form Human chorionic gonadotropin (hCG)	Reaction	TFAP2 (AP-2) family regulates transcription of growth factors and their receptors	extracellular region	0	16123088
+R-HSA-8874797	4	EGFR gene expression is stimulated by TFAP2C	BlackBoxEvent	TFAP2 (AP-2) family regulates transcription of growth factors and their receptors	nucleoplasm/plasma membrane	0	25772240
+R-HSA-8864698	5	KIT gene expression is stimulated by TFAP2A,(TFAP2B) homodimers	BlackBoxEvent	TFAP2 (AP-2) family regulates transcription of growth factors and their receptors	nucleoplasm/plasma membrane	0	9687504
+R-HSA-8864989	3	TFAP2A homodimer binds the TGFA gene promoter	Reaction	TFAP2 (AP-2) family regulates transcription of growth factors and their receptors	nucleoplasm	0	9162057
+R-HSA-8864737	4	TFAP2A homodimer binds the VEGFA gene promoter	Reaction	TFAP2 (AP-2) family regulates transcription of growth factors and their receptors	nucleoplasm	0	14744778
+R-HSA-8864690	3	TFAP2A,(TFAP2B) homodimers bind the KIT gene promoter	Reaction	TFAP2 (AP-2) family regulates transcription of growth factors and their receptors	nucleoplasm	0	9687504
+R-HSA-8864466	5	TFAP2A,(TFAP2B,TFAP2C) homo- and heterodimers and YY1 stimulate ERBB2 gene expression	BlackBoxEvent	TFAP2 (AP-2) family regulates transcription of growth factors and their receptors	nucleoplasm/plasma membrane	0	15870067
+R-HSA-8864453	3	TFAP2A,(TFAP2B,TFAP2C) homo- and heterodimers bind the ERBB2 gene promoter and recruit YY1	Reaction	TFAP2 (AP-2) family regulates transcription of growth factors and their receptors	nucleoplasm	0	15870067
+R-HSA-8864381	3	TFAP2A,TFAP2C homodimers bind ESR1 promoter	Reaction	TFAP2 (AP-2) family regulates transcription of growth factors and their receptors	nucleoplasm	0	10497269
+R-HSA-8864412	3	TFAP2A,TFAP2C homodimers bind the CGA gene	Reaction	TFAP2 (AP-2) family regulates transcription of growth factors and their receptors	nucleoplasm	0	10648798
+R-HSA-8864426	3	TFAP2A,TFAP2C homodimers bind the CGB gene promoter	Reaction	TFAP2 (AP-2) family regulates transcription of growth factors and their receptors	nucleoplasm	0	10648798
+R-HSA-8864433	5	TFAP2A,TFAP2C homodimers stimulate CGA gene expression	BlackBoxEvent	TFAP2 (AP-2) family regulates transcription of growth factors and their receptors	nucleoplasm	0	10648798
+R-HSA-8864431	5	TFAP2A,TFAP2C homodimers stimulate CGB3 gene expression	BlackBoxEvent	TFAP2 (AP-2) family regulates transcription of growth factors and their receptors	extracellular region/nucleoplasm	0	10648798
+R-HSA-8864395	5	TFAP2A,TFAP2C homodimers stimulate ESR1 gene expression	BlackBoxEvent	TFAP2 (AP-2) family regulates transcription of growth factors and their receptors	nucleoplasm	0	10497269
+R-HSA-8874789	2	TFAP2C homodimer binds the EGFR gene promoter	Reaction	TFAP2 (AP-2) family regulates transcription of growth factors and their receptors	nucleoplasm	0	25772240
+R-HSA-8864999	5	TGFA gene expression is stimulated by the TFAP2A homodimer	BlackBoxEvent	TFAP2 (AP-2) family regulates transcription of growth factors and their receptors	nucleoplasm	0	9162057
+R-HSA-8864936	5	VEGFA gene expression is inhibited by the TFAP2A homodimer	BlackBoxEvent	TFAP2 (AP-2) family regulates transcription of growth factors and their receptors	extracellular region/nucleoplasm	0	14744778
+R-HSA-8864729	5	PITX2 gene expression is stimulated by TFAP2A,TFAP2C homodimers:CITED2	BlackBoxEvent	TFAP2 (AP-2) family regulates transcription of other transcription factors	nucleoplasm	0	15475956
+R-HSA-8864718	3	TFAP2A,TFAP2C homodimers:CITED2 binds PITX2 gene promoter	Reaction	TFAP2 (AP-2) family regulates transcription of other transcription factors	nucleoplasm	0	15475956
+R-HSA-8869558	5	HSPD1 gene expression is repressed by the complex of NPM1 and TFAP2A homodimer	BlackBoxEvent	TFAP2A acts as a transcriptional repressor during retinoic acid induced cell differentiation	mitochondrial matrix/nucleoplasm	0	17318229
+R-HSA-8869568	6	NPM1 binds TFAP2A homodimer	Reaction	TFAP2A acts as a transcriptional repressor during retinoic acid induced cell differentiation	nucleoplasm	0	17318229
+R-HSA-8869542	3	TFPA2A homodimer and NPM1 bind the HSPD1 gene promoter	Reaction	TFAP2A acts as a transcriptional repressor during retinoic acid induced cell differentiation	nucleoplasm	0	17318229
+R-HSA-8869549	3	TFPA2A homodimer and NPM1 bind the MYBL2 gene promoter	Reaction	TFAP2A acts as a transcriptional repressor during retinoic acid induced cell differentiation	nucleoplasm	0	17318229
+R-HSA-8869543	3	TFPA2A homodimer and NPM1 bind the NOP2 gene promoter	Reaction	TFAP2A acts as a transcriptional repressor during retinoic acid induced cell differentiation	nucleoplasm	0	17318229
+R-HSA-8869566	6	The MYBL2 gene expression is repressed by the complex of NPM1 and TFAP2A homodimer	BlackBoxEvent	TFAP2A acts as a transcriptional repressor during retinoic acid induced cell differentiation	nucleoplasm	0	17318229
+R-HSA-8869560	5	The NOP2 gene expression is repressed by the complex of NPM1 and TFAP2A homodimer	BlackBoxEvent	TFAP2A acts as a transcriptional repressor during retinoic acid induced cell differentiation	nucleoplasm	0	17318229
+R-HSA-198609	6	AKT phosphorylates TSC2, inhibiting it	Reaction	TP53 Regulates Metabolic Genes	cytosol	0	12150915
+R-HSA-5632738	3	DDIT4 binds 14-3-3 dimer	Reaction	TP53 Regulates Metabolic Genes	cytosol	0	18198340
+R-HSA-163214	8	Electron transfer from reduced cytochrome c to molecular oxygen	Reaction	TP53 Regulates Metabolic Genes	mitochondrial inner membrane/mitochondrial intermembrane space/mitochondrial matrix	0	11340051
+R-HSA-165179	3	Formation of TSC1:TSC2 complex	Reaction	TP53 Regulates Metabolic Genes	cytosol/plasma membrane	0	15589136
+R-HSA-70377	7	G6PD multimers dehydrogenate G6P	Reaction	TP53 Regulates Metabolic Genes	cytosol	0	10745013
+R-HSA-70475	6	GPI dimer isomerizes Fru(6)P to G6P	Reaction	TP53 Regulates Metabolic Genes	cytosol	0	13538944
+R-HSA-3341277	3	GPX2 catalyzes 2 glutathione, reduced + H2O2 => glutathione, oxidized + 2 H2O	Reaction	TP53 Regulates Metabolic Genes	cytosol	0	8428933
+R-HSA-5631885	4	PRDX1 overoxidizes	Reaction	TP53 Regulates Metabolic Genes	cytosol	0	12161445
+R-HSA-3341343	4	PRDX1,2,5 catalyze TXN reduced + H2O2 => TXN oxidized + 2H2O	Reaction	TP53 Regulates Metabolic Genes	cytosol	0	10514471
+R-HSA-5632993	9	PTEN gene transcription is stimulated by TP53	BlackBoxEvent	TP53 Regulates Metabolic Genes	cytosol/nucleoplasm	0	11545734
+R-HSA-2321904	5	PTEN mRNA translation negatively regulated by microRNAs	BlackBoxEvent	TP53 Regulates Metabolic Genes	cytosol	0	19487573
+R-HSA-380979	4	RHEB in mTORC1:RHEB:GTP hydrolyses GTP	Reaction	TP53 Regulates Metabolic Genes	cytosol/lysosomal membrane	0	12869586
+R-HSA-73646	6	Regeneration of active (reduced) Thioredoxin	Reaction	TP53 Regulates Metabolic Genes	cytosol	0	16750198
+R-HSA-5631941	4	SESN1,2,3 bind AMPK	Reaction	TP53 Regulates Metabolic Genes	cytosol	0	18692468
+R-HSA-5631903	4	SESN1,2,3 bind overoxidized PRDX1	Reaction	TP53 Regulates Metabolic Genes	cytosol	0	15105503
+R-HSA-5628905	7	TIGAR converts D-fructose-2,6-bisphosphate to D-fructose 6-phosphate	Reaction	TP53 Regulates Metabolic Genes	cytosol	0	10329961
+R-HSA-5629187	4	TP53 binds regulatory elements of SESN1,2,3 genes	Reaction	TP53 Regulates Metabolic Genes	nucleoplasm	0	12203114
+R-HSA-5632914	5	TP53 binds the GLS2 promoter	Reaction	TP53 Regulates Metabolic Genes	nucleoplasm	0	20351271
+R-HSA-5632939	7	TP53 binds the PTEN promoter	Reaction	TP53 Regulates Metabolic Genes	nucleoplasm	0	11545734
+R-HSA-5632887	5	TP53 binds the RRM2B gene	Reaction	TP53 Regulates Metabolic Genes	nucleoplasm	0	10716435
+R-HSA-5632759	5	TP53 binds the SCO2 gene	Reaction	TP53 Regulates Metabolic Genes	nucleoplasm	0	16413492
+R-HSA-5628899	5	TP53 binds the TIGAR gene	Reaction	TP53 Regulates Metabolic Genes	nucleoplasm	0	16839880
+R-HSA-5632924	5	TP53 stimulates GLS2 transcription	BlackBoxEvent	TP53 Regulates Metabolic Genes	mitochondrial matrix/nucleoplasm	0	20351271
+R-HSA-5632766	5	TP53 stimulates SCO2 gene transcription	BlackBoxEvent	TP53 Regulates Metabolic Genes	mitochondrial matrix/nucleoplasm	0	13298683
+R-HSA-5628901	5	TP53 stimulates TIGAR expression	BlackBoxEvent	TP53 Regulates Metabolic Genes	cytosol/nucleoplasm	0	16140933
+R-HSA-5629189	5	TP53 stimulates expression of SESN1,2,3 genes	BlackBoxEvent	TP53 Regulates Metabolic Genes	nucleoplasm	0	12203114
+R-HSA-5632892	6	TP53 stimulates transcription of RRM2B gene	BlackBoxEvent	TP53 Regulates Metabolic Genes	nucleoplasm	0	10716435
+R-HSA-5632393	4	TP63/TP53 bind the DDIT4 gene promoter	Reaction	TP53 Regulates Metabolic Genes	nucleoplasm	0	12453409
+R-HSA-5632386	5	TP63/TP53 stimulates transcription of DDIT4 gene	BlackBoxEvent	TP53 Regulates Metabolic Genes	cytosol/nucleoplasm	0	12453409
+R-HSA-70609	5	glutamine + H2O => glutamate + NH4+ (GLS)	Reaction	TP53 Regulates Metabolic Genes	mitochondrial matrix	0	10620514
+R-HSA-71682	5	glutathione (oxidized) + NADPH + H+ => 2 glutathione (reduced) + NADP+	Reaction	TP53 Regulates Metabolic Genes	cytosol	0	14086726
+R-HSA-2318752	8	miR-26A microRNAs bind PTEN mRNA	Reaction	TP53 Regulates Metabolic Genes	cytosol	0	19487573
+R-HSA-380927	5	p-AMPK phosphorylates TSC1:TSC2	Reaction	TP53 Regulates Metabolic Genes	cytosol/plasma membrane	0	14651849
+R-HSA-5632732	5	p-S939,T1462-TSC2 binding to 14-3-3 dimer is negatively regulated by DDIT4	Reaction	TP53 Regulates Metabolic Genes	cytosol	0	12438239
+R-HSA-6800490	3	ATM phosphorylates PIDD1	Reaction	TP53 Regulates Transcription of Caspase Activators and Caspases	nucleoplasm	0	22854598
+R-HSA-6800794	2	PIDD1 associates with CRADD	Reaction	TP53 Regulates Transcription of Caspase Activators and Caspases	cytosol	0	15073321
+R-HSA-6800793	2	PIDD1 translocates to the cytosol	Reaction	TP53 Regulates Transcription of Caspase Activators and Caspases	cytosol/nucleoplasm	0	22854598
+R-HSA-6791349	3	TP53 binds the APAF1 gene promoter	Reaction	TP53 Regulates Transcription of Caspase Activators and Caspases	nucleoplasm	0	11559530
+R-HSA-6798138	3	TP53 binds the CASP10 gene	Reaction	TP53 Regulates Transcription of Caspase Activators and Caspases	nucleoplasm	0	14688482
+R-HSA-6798129	3	TP53 binds the CASP6 gene	Reaction	TP53 Regulates Transcription of Caspase Activators and Caspases	nucleoplasm	0	12089322
+R-HSA-6801355	3	TP53 binds the NLRC4 gene	Reaction	TP53 Regulates Transcription of Caspase Activators and Caspases	nucleoplasm	0	15580302
+R-HSA-6800279	3	TP53 binds the PIDD1 gene	Reaction	TP53 Regulates Transcription of Caspase Activators and Caspases	nucleoplasm	0	10973264
+R-HSA-6798082	2	TP53 family members bind the CASP1 gene	Reaction	TP53 Regulates Transcription of Caspase Activators and Caspases	nucleoplasm	0	11278253
+R-HSA-6798081	4	TP53 family members stimulate CASP1 expression	BlackBoxEvent	TP53 Regulates Transcription of Caspase Activators and Caspases	cytosol/nucleoplasm	0	11278253
+R-HSA-6791348	4	TP53 stimulates APAF1 gene expression	BlackBoxEvent	TP53 Regulates Transcription of Caspase Activators and Caspases	cytosol/nucleoplasm	0	10393175
+R-HSA-6798139	5	TP53 stimulates CASP10 expression	BlackBoxEvent	TP53 Regulates Transcription of Caspase Activators and Caspases	cytosol/nucleoplasm	0	11717445
+R-HSA-6798126	4	TP53 stimulates CASP6 expression	BlackBoxEvent	TP53 Regulates Transcription of Caspase Activators and Caspases	cytosol/nucleoplasm	0	12089322
+R-HSA-6801415	4	TP53 stimulates NLRC4 expression	BlackBoxEvent	TP53 Regulates Transcription of Caspase Activators and Caspases	cytosol/nucleoplasm	0	11278253
+R-HSA-6800396	4	TP53 stimulates PIDD1 expression	BlackBoxEvent	TP53 Regulates Transcription of Caspase Activators and Caspases	nucleoplasm	0	10973264
+R-HSA-6800797	2	The PIDDosome activates CASP2	Reaction	TP53 Regulates Transcription of Caspase Activators and Caspases	cytosol	0	15073321
+R-HSA-6800798	3	The PIDDosome binds CASP2	Reaction	TP53 Regulates Transcription of Caspase Activators and Caspases	cytosol	0	15073321
+R-HSA-6797090	2	CCNK binds CDK12	Reaction	TP53 Regulates Transcription of DNA Repair Genes	nucleoplasm	0	22012619
+R-HSA-6797100	2	CCNK binds CDK13	Reaction	TP53 Regulates Transcription of DNA Repair Genes	nucleoplasm	0	22012619
+R-HSA-6797616	2	CCNK:CDK12 binds RNA Pol II at DNA repair genes	Reaction	TP53 Regulates Transcription of DNA Repair Genes	nucleoplasm	0	22012619
+R-HSA-6797606	2	CDK12 phosphorylates RNA Pol II CTD at DNA repair genes	Reaction	TP53 Regulates Transcription of DNA Repair Genes	nucleoplasm	0	22012619
+R-HSA-6797712	4	CDK12 stimulates expression of DNA repair genes	BlackBoxEvent	TP53 Regulates Transcription of DNA Repair Genes	nucleoplasm	0	22012619
+R-HSA-6806412	3	TP53 and AP-1 bind the MSH2 promoter	Reaction	TP53 Regulates Transcription of DNA Repair Genes	nucleoplasm	0	10984493
+R-HSA-6806394	4	TP53 and AP-1 stimulate MSH2 expression	BlackBoxEvent	TP53 Regulates Transcription of DNA Repair Genes	nucleoplasm	0	10984493
+R-HSA-6796649	3	TP53 binds the CCNK gene	Reaction	TP53 Regulates Transcription of DNA Repair Genes	nucleoplasm	0	11988847
+R-HSA-6806417	3	TP53 binds the DDB2 gene	Reaction	TP53 Regulates Transcription of DNA Repair Genes	nucleoplasm	0	11971958
+R-HSA-6806419	3	TP53 binds the FANCC gene	Reaction	TP53 Regulates Transcription of DNA Repair Genes	nucleoplasm	0	9063748
+R-HSA-6806413	3	TP53 binds the MLH1 gene	Reaction	TP53 Regulates Transcription of DNA Repair Genes	nucleoplasm	0	15781865
+R-HSA-6806408	3	TP53 binds the PMS2 gene	Reaction	TP53 Regulates Transcription of DNA Repair Genes	nucleoplasm	0	15781865
+R-HSA-6796647	4	TP53 stimulates CCNK expression	BlackBoxEvent	TP53 Regulates Transcription of DNA Repair Genes	nucleoplasm	0	11988847
+R-HSA-6806423	4	TP53 stimulates DDB2 expression	BlackBoxEvent	TP53 Regulates Transcription of DNA Repair Genes	nucleoplasm	0	11971958
+R-HSA-6806425	4	TP53 stimulates FANCC expression	BlackBoxEvent	TP53 Regulates Transcription of DNA Repair Genes	nucleoplasm	0	9063748
+R-HSA-6806392	4	TP53 stimulates MLH1 expression	BlackBoxEvent	TP53 Regulates Transcription of DNA Repair Genes	nucleoplasm	0	15781865
+R-HSA-6806405	4	TP53 stimulates PMS2 expression	BlackBoxEvent	TP53 Regulates Transcription of DNA Repair Genes	nucleoplasm	0	15781865
+R-HSA-6800035	3	IGFBP3 binds TMEM219	Reaction	TP53 Regulates Transcription of Death Receptors and Ligands	extracellular region/plasma membrane	0	20353938
+R-HSA-5633414	3	TP53 binds TNFRSF10A,TNFRSF10B,TNFRSF10C,TNFRSF10D genes	Reaction	TP53 Regulates Transcription of Death Receptors and Ligands	nucleoplasm	0	10777207
+R-HSA-6800042	3	TP53 binds the IGFBP3 gene	Reaction	TP53 Regulates Transcription of Death Receptors and Ligands	nucleoplasm	0	15769996
+R-HSA-6799815	3	TP53 family members bind the FAS gene	Reaction	TP53 Regulates Transcription of Death Receptors and Ligands	nucleoplasm	0	19615968
+R-HSA-6800001	4	TP53 family members stimulate FAS gene expression	BlackBoxEvent	TP53 Regulates Transcription of Death Receptors and Ligands	nucleoplasm/plasma membrane	0	19615968
+R-HSA-6800044	4	TP53 stimulates IGFBP3 expression	BlackBoxEvent	TP53 Regulates Transcription of Death Receptors and Ligands	extracellular region/nucleoplasm	0	26378048
+R-HSA-5633441	4	TP53 stimulates transcription of TNFRSF10A, TNFRSF10B,TNFRSF10C and TNFRSF10D genes	BlackBoxEvent	TP53 Regulates Transcription of Death Receptors and Ligands	nucleoplasm/plasma membrane	0	10777207
+R-HSA-6799097	2	ATM phosphorylates ZNF420	Reaction	TP53 Regulates Transcription of Genes Involved in Cytochrome C Release	nucleoplasm	0	19377469
+R-HSA-6801195	3	STEAP3 binds BNIP3L	Reaction	TP53 Regulates Transcription of Genes Involved in Cytochrome C Release	endosome membrane/mitochondrial outer membrane	0	12606722
+R-HSA-6797993	3	TP53 and CREBBP bind BNIP3L gene	Reaction	TP53 Regulates Transcription of Genes Involved in Cytochrome C Release	nucleoplasm	0	15607964
+R-HSA-6791302	3	TP53 binds the AIFM2 gene promoter	Reaction	TP53 Regulates Transcription of Genes Involved in Cytochrome C Release	nucleoplasm	0	15273740
+R-HSA-4331340	6	TP53 binds the BBC3 (PUMA) promoter	Reaction	TP53 Regulates Transcription of Genes Involved in Cytochrome C Release	nucleoplasm	0	11463392
+R-HSA-6791285	3	TP53 binds the BID gene promoter	Reaction	TP53 Regulates Transcription of Genes Involved in Cytochrome C Release	nucleoplasm	0	12402042
+R-HSA-4331331	6	TP53 binds the PMAIP1 (NOXA) promoter	Reaction	TP53 Regulates Transcription of Genes Involved in Cytochrome C Release	nucleoplasm	0	10807576
+R-HSA-6801166	3	TP53 binds the STEAP3 gene	Reaction	TP53 Regulates Transcription of Genes Involved in Cytochrome C Release	nucleoplasm	0	12606722
+R-HSA-6798615	3	TP53 binds the TP53AIP1 gene	Reaction	TP53 Regulates Transcription of Genes Involved in Cytochrome C Release	nucleoplasm	0	11030628
+R-HSA-6799418	3	TP53 binds the TP53INP1 gene	Reaction	TP53 Regulates Transcription of Genes Involved in Cytochrome C Release	nucleoplasm	0	11511362
+R-HSA-6801209	3	TP53 binds the TRIAP1 gene	Reaction	TP53 Regulates Transcription of Genes Involved in Cytochrome C Release	nucleoplasm	0	15735003
+R-HSA-3700981	2	TP53 family members bind the BAX promoter	Reaction	TP53 Regulates Transcription of Genes Involved in Cytochrome C Release	nucleoplasm	0	11684014
+R-HSA-3700984	4	TP53 family members stimulate BAX transcription	BlackBoxEvent	TP53 Regulates Transcription of Genes Involved in Cytochrome C Release	cytosol/nucleoplasm	0	11684014
+R-HSA-6791306	4	TP53 stimulates AIFM2 gene expression	BlackBoxEvent	TP53 Regulates Transcription of Genes Involved in Cytochrome C Release	mitochondrial outer membrane/nucleoplasm	0	15273740
+R-HSA-139913	7	TP53 stimulates BBC3 (PUMA) expression	BlackBoxEvent	TP53 Regulates Transcription of Genes Involved in Cytochrome C Release	nucleoplasm	0	11463392
+R-HSA-6791291	4	TP53 stimulates BID gene expression	BlackBoxEvent	TP53 Regulates Transcription of Genes Involved in Cytochrome C Release	nucleoplasm	0	12402042
+R-HSA-6798004	4	TP53 stimulates BNIP3L expression	BlackBoxEvent	TP53 Regulates Transcription of Genes Involved in Cytochrome C Release	mitochondrial outer membrane/nucleoplasm	0	15607964
+R-HSA-140214	6	TP53 stimulates PMAIP1 (NOXA) expression	BlackBoxEvent	TP53 Regulates Transcription of Genes Involved in Cytochrome C Release	nucleoplasm	0	10807576
+R-HSA-6801184	4	TP53 stimulates STEAP3 expression	BlackBoxEvent	TP53 Regulates Transcription of Genes Involved in Cytochrome C Release	endosome membrane/nucleoplasm	0	12606722
+R-HSA-6801213	4	TP53 stimulates TRIAP1 expression	BlackBoxEvent	TP53 Regulates Transcription of Genes Involved in Cytochrome C Release	mitochondrial intermembrane space/nucleoplasm	0	15735003
+R-HSA-6798611	4	TP53 stimulates and ZNF420 inhibits TP53AIP1 expression	BlackBoxEvent	TP53 Regulates Transcription of Genes Involved in Cytochrome C Release	mitochondrial matrix/nucleoplasm	0	11030628
+R-HSA-6799416	4	TP53 stimulates expression of TP53INP1	BlackBoxEvent	TP53 Regulates Transcription of Genes Involved in Cytochrome C Release	nucleoplasm	0	11511362
+R-HSA-6801242	3	TRIAP1 binds PRELID1, PRELID3A	Reaction	TP53 Regulates Transcription of Genes Involved in Cytochrome C Release	mitochondrial intermembrane space	0	23931759
+R-HSA-6801250	5	TRIAP1:PRELID1, PRELID3A transports PA from the outer to the inner mitochondrial membrane	Reaction	TP53 Regulates Transcription of Genes Involved in Cytochrome C Release	mitochondrial inner membrane/mitochondrial intermembrane space/mitochondrial outer membrane	0	23931759
+R-HSA-6798624	2	ZNF420 binds TP53AIP1 gene	Reaction	TP53 Regulates Transcription of Genes Involved in Cytochrome C Release	nucleoplasm	0	22334068
+R-HSA-6798347	3	E2F7 and E2F8 homo- and heterodimers bind the E2F1 gene promoter	Reaction	TP53 Regulates Transcription of Genes Involved in G1 Cell Cycle Arrest	nucleoplasm	0	14633988
+R-HSA-6798353	5	E2F7 and E2F8 homo- and heterodimers inhibit E2F1 expression	BlackBoxEvent	TP53 Regulates Transcription of Genes Involved in G1 Cell Cycle Arrest	nucleoplasm	0	14633988
+R-HSA-8953013	2	E2F7 binds E2F8	Reaction	TP53 Regulates Transcription of Genes Involved in G1 Cell Cycle Arrest	nucleoplasm	0	18194653
+R-HSA-8952996	2	E2F7 forms homodimers	Reaction	TP53 Regulates Transcription of Genes Involved in G1 Cell Cycle Arrest	nucleoplasm	0	14633988
+R-HSA-8953037	2	E2F8 forms homodimers	Reaction	TP53 Regulates Transcription of Genes Involved in G1 Cell Cycle Arrest	nucleoplasm	0	15722552
+R-HSA-6791387	3	TP53 binds the ARID3A gene	Reaction	TP53 Regulates Transcription of Genes Involved in G1 Cell Cycle Arrest	nucleoplasm	0	12692263
+R-HSA-6798304	3	TP53 binds the E2F7 gene	Reaction	TP53 Regulates Transcription of Genes Involved in G1 Cell Cycle Arrest	nucleoplasm	0	22802528
+R-HSA-6803391	3	TP53 binds the PCBP4 gene	Reaction	TP53 Regulates Transcription of Genes Involved in G1 Cell Cycle Arrest	nucleoplasm	0	10891498
+R-HSA-6803801	2	TP53 in complex with ZNF385A binds the CDKN1A promoter	Reaction	TP53 Regulates Transcription of Genes Involved in G1 Cell Cycle Arrest	nucleoplasm	0	14580351
+R-HSA-6791363	4	TP53 stimulates ARID3A gene expression	BlackBoxEvent	TP53 Regulates Transcription of Genes Involved in G1 Cell Cycle Arrest	nucleoplasm	0	11812999
+R-HSA-6803388	4	TP53 stimulates CDKN1A (p21) transcription	BlackBoxEvent	TP53 Regulates Transcription of Genes Involved in G1 Cell Cycle Arrest	cytosol/nucleoplasm	0	17719541
+R-HSA-6798299	4	TP53 stimulates E2F7 expression	BlackBoxEvent	TP53 Regulates Transcription of Genes Involved in G1 Cell Cycle Arrest	nucleoplasm	0	22802528
+R-HSA-6803400	4	TP53 stimulates PCBP4 expression	BlackBoxEvent	TP53 Regulates Transcription of Genes Involved in G1 Cell Cycle Arrest	cytosol/nucleoplasm	0	10891498
+R-HSA-6791235	2	GADD45A binds AURKA	Reaction	TP53 Regulates Transcription of Genes Involved in G2 Cell Cycle Arrest	nucleoplasm	0	16772293
+R-HSA-6791109	2	GADD45A binds PCNA	Reaction	TP53 Regulates Transcription of Genes Involved in G2 Cell Cycle Arrest	nucleoplasm	0	20460379
+R-HSA-6803892	2	SFN dimer binds BAX	Reaction	TP53 Regulates Transcription of Genes Involved in G2 Cell Cycle Arrest	cytosol	0	11574543
+R-HSA-6803875	2	SFN dimer binds CDK1 and CCNB1	Reaction	TP53 Regulates Transcription of Genes Involved in G2 Cell Cycle Arrest	cytosol	0	10524633
+R-HSA-6803890	2	SFN dimerizes	Reaction	TP53 Regulates Transcription of Genes Involved in G2 Cell Cycle Arrest	cytosol	0	17172876
+R-HSA-6798282	3	TP53 and E2F4 bind the CDC25C gene	Reaction	TP53 Regulates Transcription of Genes Involved in G2 Cell Cycle Arrest	nucleoplasm	0	15574328
+R-HSA-6798268	4	TP53 and E2F4 inhibit CDC25C expression	BlackBoxEvent	TP53 Regulates Transcription of Genes Involved in G2 Cell Cycle Arrest	nucleoplasm	0	15574328
+R-HSA-6803858	2	TP53 binds the SFN gene	Reaction	TP53 Regulates Transcription of Genes Involved in G2 Cell Cycle Arrest	nucleoplasm	0	17719541
+R-HSA-3215152	3	TP53 in complex with EP300, PRMT1 and CARM1 binds the GADD45A promoter	Reaction	TP53 Regulates Transcription of Genes Involved in G2 Cell Cycle Arrest	nucleoplasm	0	15186775
+R-HSA-3215144	4	TP53 in complex with EP300, PRMT1 and CARM1 stimulates GADD45A transcription	BlackBoxEvent	TP53 Regulates Transcription of Genes Involved in G2 Cell Cycle Arrest	nucleoplasm	0	15186775
+R-HSA-6803871	4	TP53 stimulates SFN expression	BlackBoxEvent	TP53 Regulates Transcription of Genes Involved in G2 Cell Cycle Arrest	cytosol/nucleoplasm	0	10524633
+R-HSA-6798044	2	BTG2 binds CCR4-NOT complex	Reaction	TP53 regulates transcription of additional cell cycle genes whose exact role in the p53 pathway remain uncertain	cytosol	0	18337750
+R-HSA-6801666	3	PLK2 phosphorylates CENPJ	Reaction	TP53 regulates transcription of additional cell cycle genes whose exact role in the p53 pathway remain uncertain	cytosol	0	20531387
+R-HSA-6801675	2	PLK2 phosphorylates NPM1	Reaction	TP53 regulates transcription of additional cell cycle genes whose exact role in the p53 pathway remain uncertain	cytosol	0	20352051
+R-HSA-6802973	2	PLK3 phosphorylates CDC25C	Reaction	TP53 regulates transcription of additional cell cycle genes whose exact role in the p53 pathway remain uncertain	nucleoplasm	0	14968113
+R-HSA-6798020	3	TP53 binds the BTG2 gene	Reaction	TP53 regulates transcription of additional cell cycle genes whose exact role in the p53 pathway remain uncertain	nucleoplasm	0	11814693
+R-HSA-6803935	3	TP53 binds the PLAGL1 gene	Reaction	TP53 regulates transcription of additional cell cycle genes whose exact role in the p53 pathway remain uncertain	nucleoplasm	0	11896574
+R-HSA-6801641	3	TP53 binds the PLK2 gene	Reaction	TP53 regulates transcription of additional cell cycle genes whose exact role in the p53 pathway remain uncertain	nucleoplasm	0	12897130
+R-HSA-6802165	3	TP53 binds the PLK3 gene	Reaction	TP53 regulates transcription of additional cell cycle genes whose exact role in the p53 pathway remain uncertain	nucleoplasm	0	16140933
+R-HSA-6803914	3	TP53 binds the RGCC gene	Reaction	TP53 regulates transcription of additional cell cycle genes whose exact role in the p53 pathway remain uncertain	nucleoplasm	0	17146433
+R-HSA-6798031	4	TP53 stimulates BTG2 expression	BlackBoxEvent	TP53 regulates transcription of additional cell cycle genes whose exact role in the p53 pathway remain uncertain	cytosol/nucleoplasm	0	11814693
+R-HSA-6803946	4	TP53 stimulates PLAGL1 expression	BlackBoxEvent	TP53 regulates transcription of additional cell cycle genes whose exact role in the p53 pathway remain uncertain	nucleoplasm	0	11896574
+R-HSA-6801637	4	TP53 stimulates PLK2 expression	BlackBoxEvent	TP53 regulates transcription of additional cell cycle genes whose exact role in the p53 pathway remain uncertain	cytosol/nucleoplasm	0	12897130
+R-HSA-6802170	4	TP53 stimulates PLK3 expression	BlackBoxEvent	TP53 regulates transcription of additional cell cycle genes whose exact role in the p53 pathway remain uncertain	nucleoplasm	0	16140933
+R-HSA-6803917	4	TP53 stimulates RGCC expression	BlackBoxEvent	TP53 regulates transcription of additional cell cycle genes whose exact role in the p53 pathway remain uncertain	cytosol/nucleoplasm	0	15713436
+R-HSA-6801109	2	CHM binds RGGT	Reaction	TP53 regulates transcription of several additional cell death genes whose specific roles in p53-dependent apoptosis remain uncertain	cytosol/plasma membrane	0	11675392
+R-HSA-6801101	2	RABGGTA binds RABGGTB	Reaction	TP53 regulates transcription of several additional cell death genes whose specific roles in p53-dependent apoptosis remain uncertain	cytosol/plasma membrane	0	1321151
+R-HSA-6799733	3	Semiquinone reacts with oxygen	Reaction	TP53 regulates transcription of several additional cell death genes whose specific roles in p53-dependent apoptosis remain uncertain	cytosol	0	17009925
+R-HSA-6791327	3	TP53 binds the BCL2L14 gene	Reaction	TP53 regulates transcription of several additional cell death genes whose specific roles in p53-dependent apoptosis remain uncertain	nucleoplasm	0	15958553
+R-HSA-6800253	3	TP53 binds the BCL6 gene	Reaction	TP53 regulates transcription of several additional cell death genes whose specific roles in p53-dependent apoptosis remain uncertain	nucleoplasm	0	16249378
+R-HSA-6797766	3	TP53 binds the BIRC5 gene	Reaction	TP53 regulates transcription of several additional cell death genes whose specific roles in p53-dependent apoptosis remain uncertain	nucleoplasm	0	11714700
+R-HSA-5633295	3	TP53 binds the NDRG1 gene promoter	Reaction	TP53 regulates transcription of several additional cell death genes whose specific roles in p53-dependent apoptosis remain uncertain	nucleoplasm	0	15377670
+R-HSA-6801087	3	TP53 binds the RABGGTA gene	Reaction	TP53 regulates transcription of several additional cell death genes whose specific roles in p53-dependent apoptosis remain uncertain	nucleoplasm	0	16140933
+R-HSA-6799462	2	TP53 family members bind the TP53I3 (PIG3) gene promoter	Reaction	TP53 regulates transcription of several additional cell death genes whose specific roles in p53-dependent apoptosis remain uncertain	nucleoplasm	0	11684014
+R-HSA-6797763	5	TP53 inhibits BIRC5 expression	BlackBoxEvent	TP53 regulates transcription of several additional cell death genes whose specific roles in p53-dependent apoptosis remain uncertain	nucleoplasm	0	11714700
+R-HSA-6800836	3	TP53 or TP63 binds the PERP gene	Reaction	TP53 regulates transcription of several additional cell death genes whose specific roles in p53-dependent apoptosis remain uncertain	nucleoplasm	0	10733530
+R-HSA-6800816	4	TP53 or TP63 stimulates PERP gene expression	BlackBoxEvent	TP53 regulates transcription of several additional cell death genes whose specific roles in p53-dependent apoptosis remain uncertain	nucleoplasm/plasma membrane	0	10733530
+R-HSA-6791323	4	TP53 stimulates BCL2L14 gene expression	BlackBoxEvent	TP53 regulates transcription of several additional cell death genes whose specific roles in p53-dependent apoptosis remain uncertain	cytosol/nucleoplasm	0	11054413
+R-HSA-6800250	4	TP53 stimulates BCL6 expression	BlackBoxEvent	TP53 regulates transcription of several additional cell death genes whose specific roles in p53-dependent apoptosis remain uncertain	nucleoplasm	0	15577913
+R-HSA-5633314	4	TP53 stimulates NDRG1 gene expression	BlackBoxEvent	TP53 regulates transcription of several additional cell death genes whose specific roles in p53-dependent apoptosis remain uncertain	cytosol/nucleoplasm	0	15377670
+R-HSA-6801089	4	TP53 stimulates RABGGTA expression	BlackBoxEvent	TP53 regulates transcription of several additional cell death genes whose specific roles in p53-dependent apoptosis remain uncertain	nucleoplasm/plasma membrane	0	16140933
+R-HSA-6799441	4	TP53 stimulates expression of the TP53I3 (PIG3) gene	BlackBoxEvent	TP53 regulates transcription of several additional cell death genes whose specific roles in p53-dependent apoptosis remain uncertain	nucleoplasm	0	11684014
+R-HSA-6799466	3	TP53I3 dimerizes	Reaction	TP53 regulates transcription of several additional cell death genes whose specific roles in p53-dependent apoptosis remain uncertain	cytosol	0	19349281
+R-HSA-6799722	5	TP53I3 oxidoreductase generates unstable semiquinones	Reaction	TP53 regulates transcription of several additional cell death genes whose specific roles in p53-dependent apoptosis remain uncertain	cytosol	0	19349281
+R-HSA-9007496	4	APAF1 gene expression is stimulated by E2F1 and inhibited by E2F6	BlackBoxEvent	Transcriptional Regulation by E2F6	cytosol/nucleoplasm	0	17600109
+R-HSA-9007605	4	BRCA1 gene expression is inhibited by E2F6	BlackBoxEvent	Transcriptional Regulation by E2F6	nucleoplasm	0	12909625
+R-HSA-9007283	2	CBX3 and PRC1.6 associate with E2F6.com-1	Reaction	Transcriptional Regulation by E2F6	nucleoplasm	0	12004135
+R-HSA-9007646	4	CBX5 gene expression is inhibited by E2F6	BlackBoxEvent	Transcriptional Regulation by E2F6	nucleoplasm	0	12909625
+R-HSA-9007462	4	CDC7 gene expression is repressed by the PRC1L4 complex	BlackBoxEvent	Transcriptional Regulation by E2F6	nucleoplasm	0	21596310
+R-HSA-9007539	2	CHEK1 phosphorylates E2F6	Reaction	Transcriptional Regulation by E2F6	nucleoplasm	0	23954429
+R-HSA-9007514	2	E2F1 binds APAF1 gene promoter	Reaction	Transcriptional Regulation by E2F6	nucleoplasm	0	17600109
+R-HSA-9007561	2	E2F1 binds RAD51 gene promoter	Reaction	Transcriptional Regulation by E2F6	nucleoplasm	0	23954429
+R-HSA-8953556	4	E2F1 gene transcription is inhibited by E2F6	BlackBoxEvent	Transcriptional Regulation by E2F6	nucleoplasm	0	12004135
+R-HSA-9007522	2	E2F6 binds APAF1 gene promoter	Reaction	Transcriptional Regulation by E2F6	nucleoplasm	0	17600109
+R-HSA-9007606	2	E2F6 binds BRCA1 gene promoter	Reaction	Transcriptional Regulation by E2F6	nucleoplasm	0	12909625
+R-HSA-9007647	2	E2F6 binds CBX5 gene promoter	Reaction	Transcriptional Regulation by E2F6	nucleoplasm	0	12909625
+R-HSA-9007546	4	E2F6 binds RAD51 gene promoter	Reaction	Transcriptional Regulation by E2F6	nucleoplasm	0	23954429
+R-HSA-9007631	2	E2F6 binds RBBP4 gene promoter	Reaction	Transcriptional Regulation by E2F6	nucleoplasm	0	12909625
+R-HSA-9007615	2	E2F6 binds RBBP8 gene promoter	Reaction	Transcriptional Regulation by E2F6	nucleoplasm	0	12909625
+R-HSA-9007591	4	E2F6 binds RRM2 gene promoter	Reaction	Transcriptional Regulation by E2F6	nucleoplasm	0	23954429
+R-HSA-8953111	2	E2F6 binds TFDP1	Reaction	Transcriptional Regulation by E2F6	nucleoplasm	0	12004135
+R-HSA-8954056	2	E2F6 binds TFDP2	Reaction	Transcriptional Regulation by E2F6	nucleoplasm	0	9501179
+R-HSA-8954082	2	E2F6 binds the PRC1 complex	Reaction	Transcriptional Regulation by E2F6	nucleoplasm	0	11171983
+R-HSA-9007447	2	E2F6 forms the PRC1L4 complex	Reaction	Transcriptional Regulation by E2F6	nucleoplasm	0	21596310
+R-HSA-8953452	2	E2F6.com-1 complex binds the E2F1 gene promoter	Reaction	Transcriptional Regulation by E2F6	nucleoplasm	0	12004135
+R-HSA-8954117	2	E2F6:TFDP1 binds EPC1	Reaction	Transcriptional Regulation by E2F6	nucleoplasm	0	15536069
+R-HSA-8953115	2	E2F6:TFDP1 binds to MGA:MAX	Reaction	Transcriptional Regulation by E2F6	nucleoplasm	0	12004135
+R-HSA-9007220	2	E2F6:TFDP1/2 binds the E2F1 gene promoter	Reaction	Transcriptional Regulation by E2F6	nucleoplasm	0	18562691
+R-HSA-8954110	2	E2F6:TFDP1:EPC1 binds the PRC2 complex	Reaction	Transcriptional Regulation by E2F6	nucleoplasm	0	15536069
+R-HSA-8953418	2	EHMT1:EHMT2 complex binds E2F6.com-1 core	Reaction	Transcriptional Regulation by E2F6	nucleoplasm	0	12004135
+R-HSA-9007582	4	RAD51 gene expression is stimulated by E2F1 and inhibited by E2F6	BlackBoxEvent	Transcriptional Regulation by E2F6	nucleoplasm	0	23954429
+R-HSA-9007640	4	RBBP4 gene expression is inhibited by E2F6	BlackBoxEvent	Transcriptional Regulation by E2F6	nucleoplasm	0	12909625
+R-HSA-9007625	4	RBBP8 gene expression is inhibited by E2F6	BlackBoxEvent	Transcriptional Regulation by E2F6	nucleoplasm	0	12909625
+R-HSA-8961982	5	RRM2 gene expression is stimulated by E2F1 and inhibited by E2F6	BlackBoxEvent	Transcriptional Regulation by E2F6	nucleoplasm	0	15014447
+R-HSA-9007467	2	The PRC1L4 complex binds the CDC7 gene promoter	Reaction	Transcriptional Regulation by E2F6	nucleoplasm	0	21596310
+R-HSA-9007464	2	The PRC1L4 complex binds the UXT gene promoter	Reaction	Transcriptional Regulation by E2F6	nucleoplasm	0	12909625
+R-HSA-9007465	4	UXT gene expression is repressed by the PRC1L4 complex	BlackBoxEvent	Transcriptional Regulation by E2F6	nucleoplasm	0	12909625
+R-HSA-9021953	3	GAMT gene expression is stimulated by MECP2	BlackBoxEvent	Transcriptional Regulation by MECP2	cytosol/nucleoplasm	1	
+R-HSA-9615829	2	IRAK1 gene expression is inhibited by MECP2	BlackBoxEvent	Transcriptional Regulation by MECP2	cytosol/nucleoplasm	1	
+R-HSA-9615536	2	MECP2 and SOX2 bind MIR137 gene	Reaction	Transcriptional Regulation by MECP2	nucleoplasm	1	
+R-HSA-9022453	2	MECP2 binds 5hmC-DNA	Reaction	Transcriptional Regulation by MECP2	nucleoplasm	0	23260135
+R-HSA-9022456	2	MECP2 binds 5mC-DNA	Reaction	Transcriptional Regulation by MECP2	nucleoplasm	0	23260135
+R-HSA-9022315	2	MECP2 binds DGCR8	Reaction	Transcriptional Regulation by MECP2	nucleoplasm	1	
+R-HSA-9021945	3	MECP2 binds GAMT gene promoter	Reaction	Transcriptional Regulation by MECP2	nucleoplasm	1	
+R-HSA-9615801	2	MECP2 binds IRAK1 gene	Reaction	Transcriptional Regulation by MECP2	nucleoplasm	1	
+R-HSA-9022872	2	MECP2 binds MOBP gene promoter	Reaction	Transcriptional Regulation by MECP2	nucleoplasm	1	
+R-HSA-9022770	2	MECP2 binds SGK1 gene promoter	Reaction	Transcriptional Regulation by MECP2	nucleoplasm	1	
+R-HSA-9006503	2	MECP2 binds the PVALB gene promoter	Reaction	Transcriptional Regulation by MECP2	nucleoplasm	1	
+R-HSA-9615554	2	MIR137 gene expression is inhibited by MECP2 and SOX2	BlackBoxEvent	Transcriptional Regulation by MECP2	cytosol/nucleoplasm	1	
+R-HSA-9022870	2	MOBP gene expression is inhibited by MECP2	BlackBoxEvent	Transcriptional Regulation by MECP2	cytosol/nucleoplasm	1	
+R-HSA-9615571	2	PTEN mRNA translation is inhibited by miR-137	BlackBoxEvent	Transcriptional Regulation by MECP2	cytosol	0	26843422
+R-HSA-9006508	2	PVALB gene expression is repressed by MECP2	BlackBoxEvent	Transcriptional Regulation by MECP2	cytosol/nucleoplasm	1	
+R-HSA-9022764	2	SGK1 gene expression is inhibited by MECP2	BlackBoxEvent	Transcriptional Regulation by MECP2	cytosol/nucleoplasm	1	
+R-HSA-9615570	3	miR-137 binds PTEN mRNA	Reaction	Transcriptional Regulation by MECP2	cytosol	0	28683304
+R-HSA-3857305	4	Activated CEBPB and NFKB complex bind IL6 promoter	Reaction	Transcriptional Regulation by VENTX	nucleoplasm	0	18411265
+R-HSA-8853956	2	Expression of CCND1 is stimulated by CTNNB1:TCF4,LEF1 and inhibited by VENTX:TCF4,LEF1	BlackBoxEvent	Transcriptional Regulation by VENTX	nucleoplasm	0	10201372
+R-HSA-3790130	6	Regulation of IL6 transcription	BlackBoxEvent	Transcriptional Regulation by VENTX	extracellular region/nucleoplasm	0	11114305
+R-HSA-3209114	5	Translation of p16INK4A mRNA is inhibited by miR-24	BlackBoxEvent	Transcriptional Regulation by VENTX	cytosol	0	18365017
+R-HSA-8853920	2	VENTX binds the CDKN2A gene	Reaction	Transcriptional Regulation by VENTX	nucleoplasm	0	21325273
+R-HSA-8853898	2	VENTX binds the CSF1R (M-CSF-R) gene promoter	Reaction	Transcriptional Regulation by VENTX	nucleoplasm	0	21670496
+R-HSA-8853890	2	VENTX binds the IL6 gene promoter	Reaction	Transcriptional Regulation by VENTX	nucleoplasm	0	24706756
+R-HSA-8853915	2	VENTX binds the TP53 gene promoter	Reaction	Transcriptional Regulation by VENTX	nucleoplasm	0	21325273
+R-HSA-8853965	2	VENTX disrupts binding of CTNNB1 (beta-catenin) to TCF4 or LEF1	Reaction	Transcriptional Regulation by VENTX	nucleoplasm	0	20028861
+R-HSA-8853908	2	VENTX stimulates CSF1R (M-CSF-R) expression	BlackBoxEvent	Transcriptional Regulation by VENTX	nucleoplasm/plasma membrane	0	21670496
+R-HSA-8853911	2	VENTX stimulates TP53 gene expression	BlackBoxEvent	Transcriptional Regulation by VENTX	nucleoplasm	0	21325273
+R-HSA-8853921	2	VENTX stimulates p16-INK4A transcription	BlackBoxEvent	Transcriptional Regulation by VENTX	nucleoplasm	0	21325273
+R-HSA-3209151	4	miR-24 binds p16INK4A and p14ARF mRNAs	Reaction	Transcriptional Regulation by VENTX	cytosol	0	18365017
+R-HSA-9008839	4	BAX gene expression is stimulated by RUNX2	BlackBoxEvent	Transcriptional regulation by RUNX2	cytosol/nucleoplasm	0	18223689
+R-HSA-9009282	2	CDK1 phosphorylates RUNX2	Reaction	Transcriptional regulation by RUNX2	nucleoplasm	0	16407259
+R-HSA-9008412	2	CDK4 phosphorylates RUNX2	Reaction	Transcriptional regulation by RUNX2	nucleoplasm	0	21913213
+R-HSA-9008456	4	CDKN1A gene expression is inhibited by RUNX2	BlackBoxEvent	Transcriptional regulation by RUNX2	nucleoplasm	0	12391164
+R-HSA-9008822	2	PPM1D dephosphorylates RUNX2	Reaction	Transcriptional regulation by RUNX2	nucleoplasm	0	22065775
+R-HSA-9008832	4	RUNX2 binds BAX gene promoter	Reaction	Transcriptional regulation by RUNX2	nucleoplasm	0	18223689
+R-HSA-8865425	2	RUNX2 binds CBFB	Reaction	Transcriptional regulation by RUNX2	nucleoplasm	1	11857736
+R-HSA-9008433	2	RUNX2 binds CDKN1A gene promoter	Reaction	Transcriptional regulation by RUNX2	nucleoplasm	0	21913213
+R-HSA-9007816	2	RUNX2 binds HAND2	Reaction	Transcriptional regulation by RUNX2	nucleoplasm	1	19144722
+R-HSA-8985343	2	RUNX2 binds SOX9	Reaction	Transcriptional regulation by RUNX2	nucleoplasm	0	17142326
+R-HSA-9007860	2	RUNX2 binds TWIST1,(TWIST2)	Reaction	Transcriptional regulation by RUNX2	nucleoplasm	1	15030764
+R-HSA-5578742	4	AGO1,2:small RNA complexes interact with chromatin	Reaction	Transcriptional regulation by small RNAs	nucleoplasm	0	16373483
+R-HSA-5578712	2	Importin-8 binds AGO2:miRNA	Reaction	Transcriptional regulation by small RNAs	cytosol	0	18852463
+R-HSA-5578744	5	Importin-8 imports AGO2:miRNA into the nucleus	Reaction	Transcriptional regulation by small RNAs	cytosol/nuclear envelope/nucleoplasm	0	15643423
+R-HSA-5578965	2	TNRC6A binds AGO2:miRNA	Reaction	Transcriptional regulation by small RNAs	cytosol	0	13130130
+R-HSA-5578966	2	TNRC6A:AGO2:miRNA is transported into the nucleus	BlackBoxEvent	Transcriptional regulation by small RNAs	cytosol/nucleoplasm	0	23150874
+R-HSA-8869580	4	DEK binds TFAP2A homodimers	Reaction	Transcriptional regulation by the AP-2 (TFAP2) family of transcription factors	nucleoplasm	0	12595566
+R-HSA-8869575	3	TFAP2A in complex with DEK binds the APOE gene promoter	Reaction	Transcriptional regulation by the AP-2 (TFAP2) family of transcription factors	nucleoplasm	0	12595566
+R-HSA-8869590	5	The APOE gene transcription is stimulated by the complex of TFAP2A homodimer and DEK	BlackBoxEvent	Transcriptional regulation by the AP-2 (TFAP2) family of transcription factors	nucleoplasm	0	12595566
+R-HSA-2032800	4	Expression of NPPA (ANF)	BlackBoxEvent	YAP1- and WWTR1 (TAZ)-stimulated gene expression	extracellular region	0	10587520
+R-HSA-2032781	2	WWTR1 (TAZ) binds TEAD	Reaction	YAP1- and WWTR1 (TAZ)-stimulated gene expression	nucleoplasm	0	19324876
+R-HSA-2032794	2	WWTR1 (TAZ), TBX5, and PCAF form a complex	Reaction	YAP1- and WWTR1 (TAZ)-stimulated gene expression	nucleoplasm	0	16332960
+R-HSA-2032775	3	YAP1 binds TEAD1	Reaction	YAP1- and WWTR1 (TAZ)-stimulated gene expression	nucleoplasm	0	19324876
+R-HSA-8871260	3	YAP1 binds TEAD2	Reaction	YAP1- and WWTR1 (TAZ)-stimulated gene expression	nucleoplasm	0	19324876
+R-HSA-8871266	3	YAP1 binds TEAD3	Reaction	YAP1- and WWTR1 (TAZ)-stimulated gene expression	nucleoplasm	0	19324876
+R-HSA-8871265	3	YAP1 binds TEAD4	Reaction	YAP1- and WWTR1 (TAZ)-stimulated gene expression	nucleoplasm	0	19324876

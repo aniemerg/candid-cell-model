@@ -1,0 +1,439 @@
+event_id	version	event	kind	parent	compartments	inferred_count	first_pmid
+R-HSA-5682285	2	ABCA12 transports lipids from cytosol to extracellular region	Reaction	ABC transporters in lipid homeostasis	cytosol/extracellular region/plasma membrane	0	16007253
+R-HSA-5683714	2	ABCA3 transports PC, PG from ER membrane to lamellar body	Reaction	ABC transporters in lipid homeostasis	cytosol/endoplasmic reticulum membrane/lamellar body/lamellar body membrane	0	11718719
+R-HSA-8848053	3	ABCA5 transports CHOL from lysosomal lumen to cytosol	Reaction	ABC transporters in lipid homeostasis	cytosol/lysosomal lumen/lysosomal membrane	0	12504089
+R-HSA-382553	2	ABCA7:Apo1A-mediated phospholipid efflux	Reaction	ABC transporters in lipid homeostasis	cytosol/extracellular region/plasma membrane	0	10873640
+R-HSA-1369028	2	ABCAs mediate lipid efflux	Reaction	ABC transporters in lipid homeostasis	cytosol/extracellular region/plasma membrane	0	11178988
+R-HSA-1369052	2	ABCAs mediate lipid influx	Reaction	ABC transporters in lipid homeostasis	plasma membrane	0	11178988
+R-HSA-382575	4	ABCD1-3 dimers transfer LCFAs from cytosol to peroxisomal matrix	Reaction	ABC transporters in lipid homeostasis	cytosol/peroxisomal matrix/peroxisomal membrane	0	10777694
+R-HSA-266082	3	ABCG1-mediated transport of intracellular cholesterol to the cell surface	Reaction	ABC transporters in lipid homeostasis	cytosol/plasma membrane/transport vesicle membrane	0	15994327
+R-HSA-1454928	2	ABCG4 may mediate cholesterol efflux	Reaction	ABC transporters in lipid homeostasis	cytosol/extracellular region/plasma membrane	0	11606068
+R-HSA-265783	2	ABCG5:ABCG8 transports sterols from cytosol to extracellular region	Reaction	ABC transporters in lipid homeostasis	cytosol/extracellular region/plasma membrane	0	11099417
+R-HSA-382613	2	PEX-19 docks ABCD1/D2/D3 to peroximal membrane	Reaction	ABC transporters in lipid homeostasis	cytosol/peroxisomal membrane	0	10551832
+R-HSA-1467466	2	ABCA4 mediates atRAL transport	Reaction	ABC-family protein mediated transport	cytosol/photoreceptor outer segment membrane	0	10075733
+R-HSA-5678706	2	ABCB4 transports PC from plasma membrane to extracellular region	Reaction	ABC-family protein mediated transport	extracellular region/plasma membrane	0	17523162
+R-HSA-5223317	2	ABCB9 transports peptides from cytosol to lysosomal lumen	Reaction	ABC-family protein mediated transport	cytosol/lysosomal lumen/lysosomal membrane	0	10748049
+R-HSA-5227009	2	ABCF1 binds EIF2	Reaction	ABC-family protein mediated transport	cytosol	0	17894550
+R-HSA-8866551	3	CFTR binds components of the ERAD machinery for ubiquitination and degradation	Reaction	ABC-family protein mediated transport	endoplasmic reticulum membrane	0	11812794
+R-HSA-8866851	3	CFTR transits to the plasma membrane	BlackBoxEvent	ABC-family protein mediated transport	plasma membrane	0	24685677
+R-HSA-5678863	3	CFTR transports Cl- from cytosol to extracellular region	Reaction	ABC-family protein mediated transport	cytosol/extracellular region/plasma membrane	0	22178883
+R-HSA-383190	3	HCO3- transport through ion channel	Reaction	ABC-family protein mediated transport	cytosol/extracellular region/plasma membrane	0	11562789
+R-HSA-8866546	4	RNF5 and RNF185 ubiquitinate misfolded CFTR	Reaction	ABC-family protein mediated transport	endoplasmic reticulum membrane	0	16901789
+R-HSA-1454916	3	The ABCC family mediates organic anion transport	Reaction	ABC-family protein mediated transport	cytosol/extracellular region/plasma membrane	0	16816140
+R-HSA-8866542	3	VCP-catalyzed ATP hydrolysis promotes the translocation of misfolded CFTR into the cytosol	Reaction	ABC-family protein mediated transport	endoplasmic reticulum membrane	0	19002207
+R-HSA-8866553	4	misfolded CFTR is degraded by the 26S proteasome	BlackBoxEvent	ABC-family protein mediated transport	cytosol	0	24019521
+R-HSA-352158	3	SLC16A10-mediated uptake of aromatic amino acids	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	11278508
+R-HSA-352364	3	SLC1A4-mediated exchange of extracellular alanine for cytosolic serine, threonine, or cysteine	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	8101838
+R-HSA-352354	3	SLC1A4-mediated exchange of extracellular cysteine for cytosolic alanine, serine, or threonine	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	8101838
+R-HSA-352347	3	SLC1A4-mediated exchange of extracellular serine for cytosolic alanine, threonine, or cysteine	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	8101838
+R-HSA-352371	3	SLC1A4-mediated exchange of extracellular threonine for cytosolic alanine, serine, or cysteine	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	8101838
+R-HSA-352379	3	SLC1A5-mediated exchange of alanine and glutamine across the plasma membrane	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	10698697
+R-HSA-352385	3	SLC1A5-mediated exchange of glutamine and alanine across the plasma membrane	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	10698697
+R-HSA-8959781	3	SLC25A29 transports basic amino acids from cytosol to mitochondrial matrix	BlackBoxEvent	Amino acid transport across the plasma membrane	cytosol/mitochondrial inner membrane/mitochondrial matrix	0	24652292
+R-HSA-375417	3	SLC36A1-mediated uptake of glycine, proline, and alanine	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	12527723
+R-HSA-375405	3	SLC36A2 cotransports Gly, L-Pro with H+ from extracellular region to cytosol	Reaction	Amino acid transport across the plasma membrane	cytosol/extracellular region/plasma membrane	0	12809675
+R-HSA-8870354	4	SLC36A4 transports extracellular L-Pro to the cytosol	Reaction	Amino acid transport across the plasma membrane	cytosol/extracellular region/plasma membrane	0	21097500
+R-HSA-352119	3	SLC38A1 (ATA1)-mediated uptake of neutral amino acids	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	10891391
+R-HSA-352108	3	SLC38A2 (ATA2)-mediated uptake of neutral amino acids	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	10930503
+R-HSA-352174	3	SLC38A3-mediated uptake of glutamine, histidine, asparagine, and alanine	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	10823827
+R-HSA-352136	3	SLC38A4 (ATA3)-mediated uptake of arginine and lysine	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	11342143
+R-HSA-352182	4	SLC38A5-mediated uptake of glutamine, histidine, asparagine, and serine	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	11243884
+R-HSA-352103	3	SLC43A1 (LAT3)-mediated uptake of large neutral amino acids	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	12930836
+R-HSA-352107	3	SLC43A2 (LAT4)-mediated uptake of large neutral amino acids	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	15659399
+R-HSA-352029	3	SLC6A12 (BGT-1)-mediated uptake of GABA and betaine	Reaction	Amino acid transport across the plasma membrane	cytosol/extracellular region/plasma membrane	0	10358010
+R-HSA-375487	3	SLC6A14 cotransports SLC6A14 ligands, Cl-, 2Na+ from extracellular region to cytosol	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	10446133
+R-HSA-352059	3	SLC6A15-mediated amino acid uptake	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	16226721
+R-HSA-375473	3	SLC6A19 cotransports neutral amino acids, Na+ from extracellular region to cytosol	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	15286787
+R-HSA-352052	3	SLC6A20 cotransports L-Pro, Na+ from the extracellular region to cytosol	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	15632147
+R-HSA-351987	3	SLC6A6-mediated uptake of taurine and beta-alanine	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	8010975
+R-HSA-375776	3	SLC7A1 (CAT-1)-mediated uptake of cationic amino acids	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	10485994
+R-HSA-376200	3	SLC7A10-mediated uptake of small neutral amino acids	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	10863037
+R-HSA-378513	3	SLC7A11-mediated exchange of extracellular cysteine and cytosolic glutamate	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	11417227
+R-HSA-375790	3	SLC7A2, isoform A (CAT-2A)-mediated uptake of cationic amino acids	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	18195088
+R-HSA-375768	3	SLC7A2, isoform B (CAT-2B)-mediated uptake of cationic amino acids	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	12202949
+R-HSA-375770	3	SLC7A3 (CAT-3)-mediated uptake of cationic amino acids	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	11591158
+R-HSA-352232	6	SLC7A5:SLC3A2 transports neutral amino acids from extracellular region to cytosol	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	10049700
+R-HSA-379426	3	SLC7A6 (y+LAT2)-mediated exchange of extracellular leucine for cytosolic arginine	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	10903140
+R-HSA-379415	3	SLC7A7:SLC3A2 exchanges L-Arg for L-Leu, Na+ across the plasma membrane	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	9878049
+R-HSA-352191	4	SLC7A8-mediated uptake of neutral amino acids	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	10391915
+R-HSA-379432	3	SLC7A9:SLC3A1 exchanges L-Arg, CySS-, L-Lys for L-Leu	Reaction	Amino acid transport across the plasma membrane	plasma membrane	0	11318953
+R-HSA-8856525	4	ANGPTL8 binds ANGPTL3	Reaction	Assembly of active LPL and LIPC lipase complexes	extracellular region	0	22569073
+R-HSA-6784622	4	APOA4,APOA5,APOC2,CIDEC,FGF21 genes express APOA4,APOA5,APOC2,CIDEC,FGF21 proteins	BlackBoxEvent	Assembly of active LPL and LIPC lipase complexes	cytosol/nucleoplasm	1	21666694
+R-HSA-6784648	4	CREB3L3 (1-?) translocates from cytosol to nucleoplasm	BlackBoxEvent	Assembly of active LPL and LIPC lipase complexes	cytosol/nucleoplasm	1	15800215
+R-HSA-8857928	4	GPIHBP1 binds HSPG:LPL dimer	Reaction	Assembly of active LPL and LIPC lipase complexes	extracellular region/plasma membrane	0	17883852
+R-HSA-6784861	4	HSPG binds LPL dimer	Reaction	Assembly of active LPL and LIPC lipase complexes	extracellular region/plasma membrane	0	7592670
+R-HSA-6785213	4	LIPC dimer binds heparin	Reaction	Assembly of active LPL and LIPC lipase complexes	extracellular region	0	30288870
+R-HSA-5694109	3	LIPC dimer hydrolyses TAG to DAG and FA	Reaction	Assembly of active LPL and LIPC lipase complexes	extracellular region	0	1301939
+R-HSA-6785181	4	LMF1,2 bind LIPC dimer	Reaction	Assembly of active LPL and LIPC lipase complexes	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	17994020
+R-HSA-6785178	4	LMF1,2 transport LIPC dimer from ER lumen to extracellular region	BlackBoxEvent	Assembly of active LPL and LIPC lipase complexes	endoplasmic reticulum lumen/endoplasmic reticulum membrane/extracellular region	0	17994020
+R-HSA-6784620	4	MBTPS1,2 cleaves CREB3L3 to CREB3L3(1-?) and CREB3L3(?-461)	Reaction	Assembly of active LPL and LIPC lipase complexes	cytosol/endoplasmic reticulum membrane	1	19361614
+R-HSA-6784676	6	PCSK5 mediates dissociation of 2 x LPL from GPIHBP1:HSPG:LPL dimer	Reaction	Assembly of active LPL and LIPC lipase complexes	extracellular region/plasma membrane	0	17088546
+R-HSA-6784628	6	PCSK6,FURIN mediate dissociation of 2 x LPL from GPIHBP1:HSPG:LPL dimer	Reaction	Assembly of active LPL and LIPC lipase complexes	extracellular region/plasma membrane	0	10900462
+R-HSA-425577	3	Na+-driven Cl-/HCO3- exchanger transport	Reaction	Bicarbonate transporters	plasma membrane	0	10362779
+R-HSA-425482	3	SLC4A1,2,3 exchanges HCO3- for Cl-	Reaction	Bicarbonate transporters	plasma membrane	0	2594752
+R-HSA-8878664	5	SLC4A4 cotransports Na+ with 3HCO3-	Reaction	Bicarbonate transporters	cytosol/extracellular region/plasma membrane	0	10545938
+R-HSA-425483	4	SLC4A5,7,9 cotransport Na+ with 3HCO3-	Reaction	Bicarbonate transporters	plasma membrane	0	10347222
+R-HSA-426086	3	SLC12A1,2 cotransports Na+, K+, 2Cl- from extracellular region to cytosol	Reaction	Cation-coupled Chloride cotransporters	plasma membrane	0	7629105
+R-HSA-426130	3	SLC12A3 cotransports Cl-, Na+ from extracellular region to cytosol	Reaction	Cation-coupled Chloride cotransporters	plasma membrane	0	8528245
+R-HSA-426155	3	SLC12A4,5,6,7 cotransport K+, Cl- from cytosol to extracellular region	Reaction	Cation-coupled Chloride cotransporters	plasma membrane	0	10347194
+R-HSA-429567	3	Co-transport (influx) of glucose/mannose and Na+ ions by SGLT4	Reaction	Cellular hexose transport	plasma membrane	0	15607332
+R-HSA-5339524	6	GLUT1 (SLC2A1) tetramer transports Glc from extracellular region to cytosol	Reaction	Cellular hexose transport	cytosol/extracellular region/plasma membrane	0	11425315
+R-HSA-450088	4	GLUT1 tetramer binds 4xATP	Reaction	Cellular hexose transport	cytosol/plasma membrane	0	17635959
+R-HSA-8981553	3	GLUT14 (SLC2A14) tetramer transports Glc from extracellular region to cytosol	Reaction	Cellular hexose transport	cytosol/extracellular region/plasma membrane	0	12504846
+R-HSA-450092	4	GLUT1:ATP tetramer dissociates to GLUT1 tetramer and 4xATP	Reaction	Cellular hexose transport	cytosol/plasma membrane	0	17635959
+R-HSA-8981574	4	GLUT2 (SLC2A2) tetramer transports Glc from extracellular region to cytosol	Reaction	Cellular hexose transport	cytosol/extracellular region/plasma membrane	0	10987651
+R-HSA-450095	5	GLUT2 (SLC2A2) transports Glc from cytosol to extracellular region	Reaction	Cellular hexose transport	cytosol/extracellular region/plasma membrane	0	8457197
+R-HSA-8981564	4	GLUT3 (SLC2A3) tetramer transports Glc from extracellular region to cytosol	Reaction	Cellular hexose transport	cytosol/extracellular region/plasma membrane	0	8457197
+R-HSA-8981570	3	GLUT4 (SLC2A4) tetramer transports Glc from extracellular region to cytosol	Reaction	Cellular hexose transport	cytosol/extracellular region/plasma membrane	0	11994746
+R-HSA-428779	3	GLUT7 and GLUT11 transport glucose and fructose	Reaction	Cellular hexose transport	plasma membrane	0	11583593
+R-HSA-429094	3	SLC2A6,8,10,12 transport Glc from extracellular region to cytosol	Reaction	Cellular hexose transport	plasma membrane	0	10821868
+R-HSA-429036	3	SLC2A9 transports Fru, Glc, urate	Reaction	Cellular hexose transport	plasma membrane	0	10860667
+R-HSA-8875902	4	SLC45A3 transports Glc from extracellular region to cytosol	Reaction	Cellular hexose transport	cytosol/extracellular region/plasma membrane	0	11245466
+R-HSA-8876319	3	SLC50A1 transports Glc from cytosol to extracellular region	Reaction	Cellular hexose transport	cytosol/extracellular region/plasma membrane	0	21107422
+R-HSA-8876283	2	SLC5A10 cotransports Na+ with Man, Fru from extracellular region to cytosol	Reaction	Cellular hexose transport	cytosol/extracellular region/plasma membrane	0	22212718
+R-HSA-189208	7	SLC5A2 cotransports Na+ and glucose from extracellular region to cytosol	Reaction	Cellular hexose transport	plasma membrane	0	11133510
+R-HSA-429613	3	SLC5As, NAGLT1 cotransport Glc and Na+ from extracellular region to cytosol	Reaction	Cellular hexose transport	cytosol/extracellular region/plasma membrane	0	12590146
+R-HSA-174786	4	ApoB-48 + 40 triacylglycerol + 60 phospholipid => ApoB-48:TG:PL complex	Reaction	Chylomicron assembly	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	14732096
+R-HSA-174741	5	ApoB-48:TG:PL complex + 100 triacylglycerols + ApoA-I + ApoA-IV => nascent chylomicron	Reaction	Chylomicron assembly	endoplasmic reticulum lumen	0	12518019
+R-HSA-174731	4	Degradation of newly synthesized ApoB-48	BlackBoxEvent	Chylomicron assembly	endoplasmic reticulum lumen	0	1848237
+R-HSA-174660	2	nascent chylomicron + spherical HDL:apoC-II:apoC-III:apoE =>spherical HDL + chylomicron	Reaction	Chylomicron assembly	extracellular region	0	4345202
+R-HSA-174587	5	nascent chylomicron [endoplasmic reticulum lumen] => nascent chylomicron [extracellular]	Reaction	Chylomicron assembly	plasma membrane	0	12692552
+R-HSA-174657	5	chylomicron remnant:apoE complex + LDLR => chylomicron remnant:apoE:LDLR complex	Reaction	Chylomicron clearance	plasma membrane	0	8300609
+R-HSA-174624	4	chylomicron remnant:apoE:LDLR complex => chylomicron remnant:apoE + LDLR	Reaction	Chylomicron clearance	endosome lumen/endosome membrane	1	
+R-HSA-174808	4	chylomicron remnant:apoE:LDLR complex [coated vesicle membrane] => chylomicron remnant:apoE:LDLR complex [endosome membrane]	Reaction	Chylomicron clearance	clathrin-coated endocytic vesicle membrane	1	
+R-HSA-174706	6	chylomicron remnant:apoE:LDLR complex [plasma membrane] => chylomicron remnant:apoE:LDLR complex [clathrin-coated vesicle] (LDLRAP1-dependent)	Reaction	Chylomicron clearance	plasma membrane	0	8300609
+R-HSA-174690	3	TG-depleted chylomicron + spherical HDL => chylomicron remnant + spherical HDL:apoA-I:apoA-II:apoA-IV:apoC-II:apoC-III	Reaction	Chylomicron remodeling	extracellular region	0	
+R-HSA-174757	5	chylomicron => TG-depleted chylomicron + 50 long-chain fatty acids + 50 diacylglycerols	Reaction	Chylomicron remodeling	extracellular region/plasma membrane	0	1279089
+R-HSA-174739	4	chylomicron remnant + apoE => chylomicron remnant:apoE complex	Reaction	Chylomicron remodeling	extracellular region	0	8300609
+R-HSA-1237042	4	AQP1 tetramer transports CO2 from extracellular region to cytosol	Reaction	Erythrocytes take up carbon dioxide and release oxygen	cytosol/extracellular region/plasma membrane	0	12754312
+R-HSA-1475435	3	CA1:Zn2+,CA2:Zn2+ hydrate CO2 to HCO3-	Reaction	Erythrocytes take up carbon dioxide and release oxygen	cytosol	0	1554744
+R-HSA-1237047	4	CA4:Zn2+ hydrates CO2 to HCO3-	Reaction	Erythrocytes take up carbon dioxide and release oxygen	extracellular region/plasma membrane	0	10090333
+R-HSA-6806831	3	CYB5Rs reduce MetHb to HbA	Reaction	Erythrocytes take up carbon dioxide and release oxygen	cytosol/endoplasmic reticulum membrane	0	10611283
+R-HSA-1237325	3	Hemoglobin A is protonated and carbamated causing release of oxygen	Reaction	Erythrocytes take up carbon dioxide and release oxygen	cytosol	0	10529219
+R-HSA-1237069	4	RHAG transports CO2 from extracellular region to cytosol	Reaction	Erythrocytes take up carbon dioxide and release oxygen	cytosol/extracellular region/plasma membrane	0	16563834
+R-HSA-1237038	2	SLC4A1 exchanges cytosolic HCO3- for extracellular Cl-	Reaction	Erythrocytes take up carbon dioxide and release oxygen	cytosol/extracellular region/plasma membrane	0	11606574
+R-HSA-1247649	3	AQP1 tetramer transports CO2 from cytosol to extracellular region	Reaction	Erythrocytes take up oxygen and release carbon dioxide	cytosol/extracellular region/plasma membrane	0	12754312
+R-HSA-1475436	3	CA1:Zn2+,CA2:Zn2+ dehydrate HCO3- to CO2	Reaction	Erythrocytes take up oxygen and release carbon dioxide	cytosol	0	1554744
+R-HSA-1237059	4	CA4:Zn2+ dehydrates HCO3- to CO2	Reaction	Erythrocytes take up oxygen and release carbon dioxide	extracellular region/plasma membrane	0	10090333
+R-HSA-1247668	4	Hemoglobin A binds O2, releasing H+ and CO2	Reaction	Erythrocytes take up oxygen and release carbon dioxide	cytosol	0	1395
+R-HSA-1247645	3	RHAG transports CO2 from cytosol to extracellular region	Reaction	Erythrocytes take up oxygen and release carbon dioxide	cytosol/extracellular region/plasma membrane	0	16563834
+R-HSA-1247665	3	SLC4A1 exchanges cytosolic Cl- for extracellular HCO3-	Reaction	Erythrocytes take up oxygen and release carbon dioxide	cytosol/extracellular region/plasma membrane	0	11606574
+R-HSA-9844955	2	CLN3 transports GalCer to plasma membrane	BlackBoxEvent	Glycosphingolipid transport	Golgi membrane/plasma membrane	0	18317235
+R-HSA-5339535	4	CPTP transports C1P from plasma membrane to Golgi membrane	Reaction	Glycosphingolipid transport	cytosol/plasma membrane	0	23863933
+R-HSA-8857662	5	ESYT1:ESYT2:ESYT3 transport GPL from plasma membrane to ER membrane	Reaction	Glycosphingolipid transport	endoplasmic reticulum membrane/plasma membrane	0	23791178
+R-HSA-5340320	3	GLTP transports GSL from plasma membrane to ER membrane	Reaction	Glycosphingolipid transport	cytosol/endoplasmic reticulum membrane/plasma membrane	0	15329726
+R-HSA-9845055	2	PLEKHA8 catalyzes transport of GlcCer to plasma membrane	Reaction	Glycosphingolipid transport	Golgi membrane/plasma membrane	0	15107860
+R-HSA-9850731	3	Vesicles transport GSL from Golgi to plasma membrane	BlackBoxEvent	Glycosphingolipid transport	Golgi membrane/plasma membrane	0	31054928
+R-HSA-5682103	2	4xPALM-C-ABCA1 tetramer translocates from ER membrane to plasma membrane	Reaction	HDL assembly	endoplasmic reticulum membrane/plasma membrane	0	19556522
+R-HSA-216727	2	4xPALM-C-p-2S-ABCA1 tetramer binds APOA1	Reaction	HDL assembly	extracellular region/plasma membrane	0	15280376
+R-HSA-216723	4	4xPALM-C-p-2S-ABCA1 tetramer transports CHOL from transport vesicle membrane to plasma membrane	Reaction	HDL assembly	plasma membrane	0	17604270
+R-HSA-216757	2	4xPALM-C-p-2S-ABCA1 tetramer transports PL from transport vesicle membrane to plasma membrane	Reaction	HDL assembly	plasma membrane	0	17604270
+R-HSA-216756	2	Apolipoprotein A-I binds membrane-associated cholesterol and phospholipid to form a discoidal HDL particle	Reaction	HDL assembly	extracellular region/plasma membrane	0	17478755
+R-HSA-264758	3	BMP1-3:Zn2+ cleaves pro-APOA1 to APOA1	Reaction	HDL assembly	extracellular region	0	16548525
+R-HSA-5682101	2	PKA phosphorylates 4xPALM-C-p-2S-ABCA1 tetramer	Reaction	HDL assembly	cytosol/plasma membrane	0	12196520
+R-HSA-5682084	2	ZDHCC8 transfers PALM from PALM-CoA to ABCA1 tetramer	Reaction	HDL assembly	cytosol/endoplasmic reticulum membrane	0	19556522
+R-HSA-349657	2	pre-beta HDL binds membrane-associated cholesterol and phospholipid to form a discoidal HDL particle	Reaction	HDL assembly	extracellular region/plasma membrane	0	17478755
+R-HSA-349638	2	Disassembly of SR-BI-bound spherical HDL	Reaction	HDL clearance	extracellular region/plasma membrane	0	11561168
+R-HSA-264834	2	Endocytosis and degradation of apoA-I	BlackBoxEvent	HDL clearance	endosome	0	10371504
+R-HSA-8858252	4	HDLBP binds HDL	Reaction	HDL clearance	cytosol/plasma membrane	0	11284697
+R-HSA-264848	2	apoA-I binds to CUBN:AMN	Reaction	HDL clearance	extracellular region/plasma membrane	0	10371504
+R-HSA-349637	2	spherical HDL and SR-BI receptor form a complex at the cell surface	Reaction	HDL clearance	extracellular region/plasma membrane	0	9211901
+R-HSA-266328	3	CETP-mediated lipid exchange: spherical HDL gains triacylglycerol	Reaction	HDL remodeling	extracellular region	0	17237796
+R-HSA-266089	3	Discoidal HDL binds membrane-associated free cholesterol	Reaction	HDL remodeling	extracellular region/plasma membrane	0	15994327
+R-HSA-264678	3	LCAT + discoidal HDL <=> LCAT:discoidal HDL complex	Reaction	HDL remodeling	extracellular region	0	9829992
+R-HSA-266315	3	LCAT + spherical HDL <=> LCAT:spherical HDL complex	Reaction	HDL remodeling	extracellular region	0	9829992
+R-HSA-264689	4	LCAT:discoidal HDL complex <=> LCAT + discoidal HDL	Reaction	HDL remodeling	extracellular region	0	9829992
+R-HSA-266310	3	LCAT:spherical HDL complex <=> LCAT + spherical HDL	Reaction	HDL remodeling	extracellular region	0	9829992
+R-HSA-8980228	3	LIPG dimer hydrolyzes HDL-associated TAG to DAG and LCFA	Reaction	HDL remodeling	extracellular region	0	19567873
+R-HSA-264679	3	Serum albumin binds 2-lysophosphatidylcholine	Reaction	HDL remodeling	extracellular region	0	4360812
+R-HSA-266303	3	Spherical HDL binds C and E apolipoproteins	Reaction	HDL remodeling	extracellular region	0	16968945
+R-HSA-266299	5	Spherical HDL binds membrane-associated free cholesterol and phospholipids	Reaction	HDL remodeling	extracellular region/plasma membrane	0	14559902
+R-HSA-264695	5	cholesterol + phosphatidylcholine (lecithin) => cholesterol ester + 2-lysophosphatidylcholine (lysolecithin)	Reaction	HDL remodeling	extracellular region	0	4335615
+R-HSA-427570	3	Group 3 - Selective Cl- transport	Reaction	Inorganic anion exchange by SLC26 transporters	plasma membrane	0	11829495
+R-HSA-427555	7	SLC26A1,2 cotransport SO4(2-), anion from extracellular region to cytosol	Reaction	Inorganic anion exchange by SLC26 transporters	plasma membrane	0	11241838
+R-HSA-8875871	2	SLC26A11 transports SO4(2-) from extracellular region to cytosol	Reaction	Inorganic anion exchange by SLC26 transporters	cytosol/extracellular region/plasma membrane	0	12626430
+R-HSA-427666	3	SLC26A3,6 exchange Cl- for HCO3-	Reaction	Inorganic anion exchange by SLC26 transporters	plasma membrane	0	11247665
+R-HSA-5627802	4	SLC26A4 exports I- to follicular lumen	Reaction	Inorganic anion exchange by SLC26 transporters	cytosol/extracellular region/plasma membrane	0	15155570
+R-HSA-429571	3	Co-transport (influx) of myo-inositol/D-chiro-inositol and two Na+ ions by SGLT6	Reaction	Inositol transporters	plasma membrane	0	12039040
+R-HSA-429101	3	HMIT co-transports myo-inositol with a proton	Reaction	Inositol transporters	plasma membrane	0	11500374
+R-HSA-429663	4	SLC5A3 (SMIT1) transports myo-inositol (Ins) with Na+ from extracellular region to cytosol	Reaction	Inositol transporters	plasma membrane	0	7537337
+R-HSA-5340214	3	CYGB binds O2	Reaction	Intracellular oxygen transport	cytosol	0	11893755
+R-HSA-8982617	2	CYGB:O2 dissociates	Reaction	Intracellular oxygen transport	cytosol	0	11893755
+R-HSA-8981606	2	Myoglobin binds oxygen	Reaction	Intracellular oxygen transport	cytosol	0	13584010
+R-HSA-8981622	2	Myoglobin:oxygen dissociates	Reaction	Intracellular oxygen transport	cytosol	0	13584010
+R-HSA-8981610	2	Neuroglobin binds oxygen	Reaction	Intracellular oxygen transport	cytosol	0	11029004
+R-HSA-8981621	2	Neuroglobin:oxygen dissociates	Reaction	Intracellular oxygen transport	cytosol	0	11029004
+R-HSA-5252133	2	ATP6AP1 binds V-ATPase	Reaction	Ion channel transport	cytosol/early endosome membrane	0	22087256
+R-HSA-937311	3	ATP12A:ATP4B exchanges K+ for H+	Reaction	Ion transport by P-type ATPases	plasma membrane	0	1656976
+R-HSA-5692462	2	ATP13A1 transports Mn2+ from cytosol to ER lumen	Reaction	Ion transport by P-type ATPases	cytosol/endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	24392018
+R-HSA-5692480	2	ATP13A2 transports cations from cytosol to lysosomal lumen	Reaction	Ion transport by P-type ATPases	cytosol/lysosomal lumen/lysosomal membrane	0	22186024
+R-HSA-5251989	2	ATP13A4,5 transport divalent ions from extracellular region to cytosol	Reaction	Ion transport by P-type ATPases	cytosol/extracellular region/plasma membrane	0	15925480
+R-HSA-427910	4	ATP2A1-3 transport Ca2+ from cytosol to ER lumen	Reaction	Ion transport by P-type ATPases	endoplasmic reticulum membrane	0	15754088
+R-HSA-418365	3	ATP2A1-3 transport cytosolic Ca2+ to dense tubular network lumen	Reaction	Ion transport by P-type ATPases	platelet dense tubular network membrane	0	2953725
+R-HSA-418309	2	ATP2B1-4 transport cytosolic Ca2+ to extracellular region	Reaction	Ion transport by P-type ATPases	plasma membrane	0	2844759
+R-HSA-936883	2	ATP2C1/2:Mg2+ transport cytosolic Ca2+ to Golgi lumen	Reaction	Ion transport by P-type ATPases	Golgi membrane	0	10615129
+R-HSA-9727198	2	ATP4A:ATP4B exchanges K+ for H+	Reaction	Ion transport by P-type ATPases	cytosol/extracellular region/plasma membrane	0	1656976
+R-HSA-936802	3	ATP7A transports cytosolic Cu1+ to extracellular region	Reaction	Ion transport by P-type ATPases	plasma membrane	0	10401004
+R-HSA-936895	3	ATP7B transports cytosolic Cu1+ to Golgi lumen	Reaction	Ion transport by P-type ATPases	Golgi membrane	0	40414313
+R-HSA-5334788	2	CUTC binds Cu+	Reaction	Ion transport by P-type ATPases	cytosol	1	16182249
+R-HSA-939763	2	P-type ATPases type IV transport external-facing APLs to internal side of the plasma membrane	Reaction	Ion transport by P-type ATPases	cytosol/plasma membrane	0	15919184
+R-HSA-947591	2	P-type ATPases type IV transport internal-facing APLs to external side of the plasma membrane	Reaction	Ion transport by P-type ATPases	cytosol/plasma membrane	0	15919184
+R-HSA-917979	5	ABCG2 tetramer transports heme from cytosol to extracellular region	Reaction	Iron uptake and transport	plasma membrane	0	12958161
+R-HSA-5690873	3	ACO1 binds 4Fe-4S	Reaction	Iron uptake and transport	cytosol	0	16407072
+R-HSA-5690886	4	ACO1, IREB2 bind IREs in TFRC, ALAD, FTL, FTH1 mRNAs	Reaction	Iron uptake and transport	cytosol	0	1946430
+R-HSA-5691131	2	CANDI binds CUL1	Reaction	Iron uptake and transport	cytosol	0	12504026
+R-HSA-5691167	2	CUL1, SKP1, FBXL5 bind	Reaction	Iron uptake and transport	cytosol	0	19762596
+R-HSA-917805	4	CYBRD1:Heme reduces Fe3+ to Fe2+	Reaction	Iron uptake and transport	extracellular region/plasma membrane	0	16510471
+R-HSA-917892	5	FLVCR1-1 transports heme from cytosol to extracellular region	Reaction	Iron uptake and transport	plasma membrane	0	15369674
+R-HSA-5691107	2	FTMT 24mer oxidises 4Fe2+ to 4Fe(3+)O(OH)	Reaction	Iron uptake and transport	mitochondrial matrix	0	11323407
+R-HSA-5671707	3	Fe3+ dissociates from SLC22A17:LCN2:2,5DHBA	Reaction	Iron uptake and transport	cytosol/extracellular region/plasma membrane	0	12453412
+R-HSA-1562626	2	Ferritin Complex oxidises 4Fe2+ to Fe(3+)O(OH)	Reaction	Iron uptake and transport	cytosol	0	8695634
+R-HSA-189398	5	HMOX1 dimer, HMOX2 cleave heme	Reaction	Iron uptake and transport	cytosol/endoplasmic reticulum membrane	0	
+R-HSA-5229273	2	LCN2:2,5DHBA binds Fe3+	Reaction	Iron uptake and transport	extracellular region	0	12453412
+R-HSA-5691176	2	NEDD8 binds CUL1 (in SKP1:CUL1:FXBL5)	Reaction	Iron uptake and transport	cytosol	0	10597293
+R-HSA-5691108	3	SKP1:FBXL5:CUL1:NEDD8 ubiquitinylates IREB2	Reaction	Iron uptake and transport	cytosol	0	19762596
+R-HSA-435349	3	SLC11A2 cotransports Fe2+, H+ from extracellular region to cytosol	Reaction	Iron uptake and transport	plasma membrane	0	10625641
+R-HSA-5246444	2	SLC22A17 binds LCN2:2,5DHBA:Fe3+	Reaction	Iron uptake and transport	cytosol/extracellular region/plasma membrane	1	12453412
+R-HSA-917891	3	SLC40A1:CP:6Cu2+ oxidises Fe2+ to Fe3+	Reaction	Iron uptake and transport	external side of plasma membrane	0	2154449
+R-HSA-904830	3	SLC40A1:CP:6Cu2+ transports Fe2+ from cytosol to extracellular region	Reaction	Iron uptake and transport	plasma membrane	0	15692071
+R-HSA-917933	3	SLC40A1:HEPH:6Cu2+ oxidises 4Fe2+ to 4Fe3+	Reaction	Iron uptake and transport	external side of plasma membrane	0	16274220
+R-HSA-442368	4	SLC40A1:HEPH:6Cu2+ transports Fe2+ from cytosol to extracellular region	Reaction	Iron uptake and transport	plasma membrane	0	15692071
+R-HSA-917870	4	SLC46A1 transports hemes from extracellular region to cytosol	Reaction	Iron uptake and transport	plasma membrane	0	16143108
+R-HSA-917888	3	apoTF binds 2Fe3+ to form holoTF	Reaction	Iron uptake and transport	extracellular region	0	16793765
+R-HSA-8937442	3	CES3 hydrolyses CHEST to CHOL and LCFA(-)	Reaction	LDL clearance	cytosol/lipid droplet/transport vesicle membrane	0	20422440
+R-HSA-8876731	2	CHEST translocates from ER membrane to lipid particle	BlackBoxEvent	LDL clearance	endoplasmic reticulum membrane/lipid droplet	0	18566308
+R-HSA-8876485	2	CHOL translocates from lysosome membrane to ER membrane	BlackBoxEvent	LDL clearance	endoplasmic reticulum membrane/lysosomal membrane	0	18772377
+R-HSA-6784738	3	Degradation of PCSK9:LDLR:Clathrin-coated vesicle	BlackBoxEvent	LDL clearance	clathrin-coated endocytic vesicle membrane/endolysosome membrane	0	22764087
+R-HSA-171122	4	LDL + LDLR => LDL:LDLR complex	Reaction	LDL clearance	extracellular region/plasma membrane	0	221835
+R-HSA-8876366	2	LDL translocates from endosome lumen to lysosome lumen	BlackBoxEvent	LDL clearance	endosome lumen/lysosomal lumen	0	221835
+R-HSA-171141	5	LDL:LDLR complex [plasma membrane] => LDL:LDLR complex [clathrin-coated vesicle] (LDLRAP1-independent)	Reaction	LDL clearance	plasma membrane	0	12221107
+R-HSA-171087	4	LDLR [endosome membrane] => LDLR [plasma membrane]	Reaction	LDL clearance	endosome membrane	0	221835
+R-HSA-171106	5	LDLR:LDL complex => LDLR + LDL	Reaction	LDL clearance	endosome lumen/endosome membrane	0	221835
+R-HSA-171059	4	LDLR:LDL complex [coated vesicle membrane] => LDLR:LDL complex [endosome membrane]	Reaction	LDL clearance	clathrin-coated endocytic vesicle membrane	0	
+R-HSA-8865667	2	LIPA hydrolyses sterol esters to sterols and fatty acids	Reaction	LDL clearance	lysosomal lumen	0	1718995
+R-HSA-8933258	2	LSR trimer binds LDL	Reaction	LDL clearance	extracellular region/plasma membrane	1	10224102
+R-HSA-6813720	3	NCEH1 hydrolyzes cholesterol esters	Reaction	LDL clearance	cytosol/endoplasmic reticulum membrane/lipid droplet/transport vesicle membrane	0	18782767
+R-HSA-8876472	2	NPC2 binds CHOL	Reaction	LDL clearance	lysosomal lumen	0	17018531
+R-HSA-8876484	2	NPC2 transfers CHOL to NPC1	Reaction	LDL clearance	lysosomal lumen/lysosomal membrane	0	18772377
+R-HSA-6784734	3	PCSK9 binds LDLR	Reaction	LDL clearance	extracellular region/plasma membrane	0	17452316
+R-HSA-6784735	4	PCSK9:LDLR bind to Clathrin	Reaction	LDL clearance	clathrin-coated endocytic vesicle membrane/plasma membrane	0	22764087
+R-HSA-6784729	3	PCSK9:LDLR:Clathrin-coated vesicle transport from plasma membrane to endolysosome	Reaction	LDL clearance	endolysosome membrane/plasma membrane	0	22764087
+R-HSA-8876696	2	SOAT1,2 transfer acyl group to CHOL forming CHEST	Reaction	LDL clearance	cytosol/endoplasmic reticulum membrane	0	10438503
+R-HSA-266350	5	CETP-mediated lipid exchange: LDL gains cholesterol ester	Reaction	LDL remodeling	extracellular region	0	17237796
+R-HSA-176879	4	apolipoprotein(a) + LDL => Lp(a)	Reaction	LDL remodeling	extracellular region	0	9548923
+R-HSA-435171	3	NRAMP1 transports divalent metal ions across phagosomal membranes of macrophages	Reaction	Metal ion SLC transporters	cytosol/late endosome membrane/phagocytic vesicle lumen	0	11237855
+R-HSA-8959798	3	SLC30A10 transports Mn2+ from cytosol to extracellular region	Reaction	Metal ion SLC transporters	cytosol/extracellular region/plasma membrane	0	22341971
+R-HSA-437300	5	SLC31A1 transports Cu1+ from extracellular region to cytosol	Reaction	Metal ion SLC transporters	plasma membrane	0	11734551
+R-HSA-442661	4	SLC41A1,2 transport Mg2+ from extracellular region to cytosol	Reaction	Metal ion SLC transporters	plasma membrane	0	15804357
+R-HSA-5226979	2	ADD1:ADD2 binds DMTN	Reaction	Miscellaneous transport and binding events	cytosol	0	12951058
+R-HSA-5226999	2	ADD1:ADD3 binds DMTN	Reaction	Miscellaneous transport and binding events	cytosol	0	12951058
+R-HSA-5226964	2	ANKH transports PPi from cytosol to extracellular region	Reaction	Miscellaneous transport and binding events	cytosol/extracellular region/plasma membrane	0	11326272
+R-HSA-5252072	2	AZGP1 binds PIP	Reaction	Miscellaneous transport and binding events	extracellular region	0	14984739
+R-HSA-5340124	2	CSN polymer binds CaPO4	Reaction	Miscellaneous transport and binding events	extracellular region	0	4018271
+R-HSA-5340130	3	CTNS cotransports CySS-, H+ from lysosomal lumen to cytosol	Reaction	Miscellaneous transport and binding events	cytosol/lysosomal lumen/lysosomal membrane	0	10571941
+R-HSA-5339538	2	MAGT1 transports Mg2+ from extracellular region to cytosol	Reaction	Miscellaneous transport and binding events	cytosol/extracellular region/plasma membrane	0	15804357
+R-HSA-5336454	2	MMGT1 transports Mg2+ from cytosol to Golgi lumen	Reaction	Miscellaneous transport and binding events	Golgi lumen/Golgi membrane/cytosol	1	18057121
+R-HSA-5336466	2	MRS2 transports Mg2+ from cytosol to mitochondrial matrix	Reaction	Miscellaneous transport and binding events	cytosol/mitochondrial inner membrane/mitochondrial matrix	0	11401429
+R-HSA-5336453	2	NIPAs transport Mg2+ from extracellular region to cytosol	Reaction	Miscellaneous transport and binding events	cytosol/extracellular region/plasma membrane	0	17166836
+R-HSA-8932851	2	PQLC2 transports L-Arg,L-His,L-Lys from lysosomal lumen to cytosol	Reaction	Miscellaneous transport and binding events	cytosol/lysosomal lumen/lysosomal membrane	0	23169667
+R-HSA-5339528	2	TUSC3 transports Mg2+ from extracellular region to cytosol	Reaction	Miscellaneous transport and binding events	cytosol/extracellular region/plasma membrane	0	19717468
+R-HSA-8941543	2	VRAC heteromer transports I-, Cl- from cytosol to extracellular region	Reaction	Miscellaneous transport and binding events	cytosol/extracellular region/plasma membrane	0	24725410
+R-HSA-382560	2	ABC7, mABC1 and mABC2 mediate heme transport	Reaction	Mitochondrial ABC transporters	cytosol/mitochondrial inner membrane/mitochondrial matrix	0	10196363
+R-HSA-1369065	2	ABCB6 transports porphyrin from cytosol to mitchondrial matrix	Reaction	Mitochondrial ABC transporters	cytosol/mitochondrial matrix/mitochondrial outer membrane	0	10837493
+R-HSA-8949687	3	LETM1 exchanges protons (mitochondrial intermembrane space) for calcium (mitochondrial matrix)	Reaction	Mitochondrial calcium ion transport	mitochondrial inner membrane	1	15904662
+R-HSA-8949178	2	MCU translocates calcium from the mitochondrial intermembrane space to the mitochondrial matrix	Reaction	Mitochondrial calcium ion transport	mitochondrial inner membrane	0	20693986
+R-HSA-8949703	2	SLC8A3 (NCX3) exchanges sodium (cytosol) for calcium (mitochondrial intermembrane space)	Reaction	Mitochondrial calcium ion transport	mitochondrial outer membrane	1	
+R-HSA-8949688	2	SLC8B1 (NCLX) exchanges sodium (mitochondrial intermembrane space) for calcium (mitochondrial matrix)	Reaction	Mitochondrial calcium ion transport	mitochondrial inner membrane	0	20018762
+R-HSA-8949145	2	VDAC1,2,3 translocate calcium from the cytosol to the mitochondrial intermembrane space	Reaction	Mitochondrial calcium ion transport	mitochondrial outer membrane	1	12438411
+R-HSA-561059	2	OAT2 and OAT4 mediate transport of sulphate conjugates	Reaction	Organic anion transport by SLC22 transporters	plasma membrane	0	10660625
+R-HSA-561253	3	SLC22A12 exchanges extracellular urate for cytosolic LACT	Reaction	Organic anion transport by SLC22 transporters	plasma membrane	0	12024214
+R-HSA-428585	5	SLC17A5 cotransports Neu5Ac, H+ from lysosomal lumen to cytosol	Reaction	Organic anion transport by SLC5/17/25 transporters	cytosol/lysosomal lumen/lysosomal membrane	0	10581036
+R-HSA-75849	6	SLC25A1 exchanges CIT and MAL	Reaction	Organic anion transport by SLC5/17/25 transporters	cytosol/mitochondrial inner membrane/mitochondrial matrix	0	19787704
+R-HSA-372449	4	SLC25A1 may exchange mitochondrial PEP for cytosolic anion	Reaction	Organic anion transport by SLC5/17/25 transporters	cytosol/mitochondrial inner membrane/mitochondrial matrix	0	11945784
+R-HSA-372843	6	SLC25A10 mediates exchange of malate and phosphate	Reaction	Organic anion transport by SLC5/17/25 transporters	cytosol/mitochondrial inner membrane/mitochondrial matrix	0	10585886
+R-HSA-198440	7	SLC25A11 exchanges malate and alpha-ketoglutarate (2-oxoglutarate) across the inner mitochondrial membrane	Reaction	Organic anion transport by SLC5/17/25 transporters	cytosol/mitochondrial inner membrane/mitochondrial matrix	0	16920706
+R-HSA-8876312	3	SLC5A12 cotransports Na+ with LACT, PYR, NCA from extracellular region to cytosol	Reaction	Organic anion transport by SLC5/17/25 transporters	cytosol/extracellular region/plasma membrane	0	17692818
+R-HSA-429749	5	SLC5A8 (SMCT) co-transports monocarboxylates and Na+ from extracellular region to cytosol	Reaction	Organic anion transport by SLC5/17/25 transporters	cytosol/extracellular region/plasma membrane	0	14966140
+R-HSA-1614546	5	Sulfate is exported to the cytosol in exchange for dicarboxylate	Reaction	Organic anion transport by SLC5/17/25 transporters	cytosol/mitochondrial inner membrane/mitochondrial matrix	0	10585886
+R-HSA-194083	5	SLCO1B1 transports ALB:(GCCA,TCCA) from extracellular region to cytosol	Reaction	Organic anion transport by SLCO transporters	plasma membrane	0	10358072
+R-HSA-9631987	3	SLCO1B1 transports T3,T4 from extracellular region to cytosol	Reaction	Organic anion transport by SLCO transporters	plasma membrane	0	10358072
+R-HSA-194079	4	SLCO1B3 transports ALB:(GCCA, TCCA) from extracellular region to cytosol	Reaction	Organic anion transport by SLCO transporters	plasma membrane	0	11159893
+R-HSA-879528	3	SLCO2A1 transports PGT substrates from extracellular region to cytosol	Reaction	Organic anion transport by SLCO transporters	plasma membrane	0	8787677
+R-HSA-879562	4	SLCO2B1 has a narrow substrate specificity	Reaction	Organic anion transport by SLCO transporters	plasma membrane	0	11159893
+R-HSA-879584	3	SLCO3A1 isoform 1 has a broad substrate specificity	Reaction	Organic anion transport by SLCO transporters	plasma membrane	0	16971491
+R-HSA-879594	2	SLCO4C1 mediates the transport of digoxin	Reaction	Organic anion transport by SLCO transporters	plasma membrane	0	14993604
+R-HSA-879575	5	SLCOs, SLC16A2 transport T3,T4 from extracellular region to cytosol	Reaction	Organic anion transport by SLCO transporters	plasma membrane	0	10358072
+R-HSA-194130	5	Transport (influx) of bile salts and acids by OATP-A	Reaction	Organic anion transport by SLCO transporters	plasma membrane	0	7557095
+R-HSA-432034	4	Aquaporin-6 passively transports anions into vesicles	Reaction	Passive transport by Aquaporins	cytosol/transport vesicle/transport vesicle membrane	1	8812490
+R-HSA-432036	5	Aquaporin-6 passively transports anions out of vesicles	Reaction	Passive transport by Aquaporins	cytosol/transport vesicle/transport vesicle membrane	1	8812490
+R-HSA-507869	4	Aquaporins passively transport glycerol into cells	Reaction	Passive transport by Aquaporins	cytosol/extracellular region/plasma membrane	0	10510269
+R-HSA-507871	4	Aquaporins passively transport glycerol out of cells	Reaction	Passive transport by Aquaporins	cytosol/extracellular region/plasma membrane	0	10510269
+R-HSA-507875	4	Aquaporins passively transport urea into cells	Reaction	Passive transport by Aquaporins	cytosol/extracellular region/plasma membrane	0	10564231
+R-HSA-507873	4	Aquaporins passively transport urea out of cells	Reaction	Passive transport by Aquaporins	cytosol/extracellular region/plasma membrane	0	10564231
+R-HSA-507868	5	Aquaporins passively transport water into cells	Reaction	Passive transport by Aquaporins	cytosol/extracellular region/plasma membrane	0	10510269
+R-HSA-507870	5	Aquaporins passively transport water out of cells	Reaction	Passive transport by Aquaporins	cytosol/extracellular region/plasma membrane	0	10510269
+R-HSA-8949659	3	AFG3L2 (m-AAA protease) degrades SMDT1 that is not assembled in MCU	BlackBoxEvent	Processing of SMDT1	mitochondrial inner membrane	0	27642048
+R-HSA-8949661	2	C2orf47:AFG3L2 binds the transit peptide of SMDT1	Reaction	Processing of SMDT1	mitochondrial inner membrane	0	27642048
+R-HSA-8949649	2	PMPCA:PMPCB cleaves the transit peptide of proSMDT1 (proEMRE)	Reaction	Processing of SMDT1	mitochondrial inner membrane	0	27642048
+R-HSA-8953461	2	SMDT1 assists in assembling MCU, MCUB, MICU1, MICU2 (or MICU3) yielding the MCU complex	Reaction	Processing of SMDT1	mitochondrial inner membrane	0	27642048
+R-HSA-8949668	3	YME1L1 proteolyzes unassembled proSMDT1	BlackBoxEvent	Processing of SMDT1	mitochondrial inner membrane	0	27642048
+R-HSA-373875	6	BSG:MCTs cotransport LACT, H+ from cytosol to extracellular region	Reaction	Proton-coupled monocarboxylate transport	cytosol/extracellular region/plasma membrane	0	15917240
+R-HSA-373867	6	BSG:MCTs cotransport LACT, H+ from extracellular region to cytosol	Reaction	Proton-coupled monocarboxylate transport	cytosol/extracellular region/plasma membrane	0	15917240
+R-HSA-9645220	5	SLC16A1:BSG cotransports monocarboxylates, H+ from extracellular region to cytosol	Reaction	Proton-coupled monocarboxylate transport	cytosol/extracellular region/plasma membrane	0	10590411
+R-HSA-433698	5	SLC16A3,7,8 cotransport monocarboxylates, H+ from extracellular region to cytosol	Reaction	Proton-coupled monocarboxylate transport	cytosol/extracellular region/plasma membrane	0	10493836
+R-HSA-428007	3	Proton-coupled histidine and di-peptide cotransport	Reaction	Proton/oligopeptide cotransporters	lysosomal membrane	0	11741232
+R-HSA-444416	3	RHAG transports NH4+ from cytosol to extracellular region (red blood cells)	Reaction	Rhesus glycoproteins mediate ammonium transport	plasma membrane	0	11062476
+R-HSA-444419	2	RhBG mediates ammonium effflux out of kidney collecting duct cells	Reaction	Rhesus glycoproteins mediate ammonium transport	plasma membrane	0	11024028
+R-HSA-446278	2	RhBG mediates ammonium influx into kidney collecting duct cells	Reaction	Rhesus glycoproteins mediate ammonium transport	plasma membrane	0	11024028
+R-HSA-446277	2	RhCG mediates ammonium efflux out of kidney collecting duct cells	Reaction	Rhesus glycoproteins mediate ammonium transport	plasma membrane	0	10852913
+R-HSA-444393	2	RhCG mediates ammonium influx into kidney collecting duct cells	Reaction	Rhesus glycoproteins mediate ammonium transport	plasma membrane	0	10852913
+R-HSA-444433	3	Cho transports from the extracellular space to the cytosol	Reaction	SLC-mediated bile acid transport	cytosol/extracellular region/plasma membrane	0	10677542
+R-HSA-429594	3	SLC5A7 cotransports Cho, Cl-, Na+ from extracellular region to cytosol	Reaction	SLC-mediated bile acid transport	cytosol/extracellular region/plasma membrane	0	11027560
+R-HSA-433089	3	SOAT can transport taurolithocholate-3-sulphate	Reaction	SLC-mediated bile acid transport	plasma membrane	0	17491011
+R-HSA-428015	3	SLC1A1,2,3,6,7 cotransport L-Glu,L-Asp,D-Asp,H+,3Na+ from extracellular region to cytosol	Reaction	SLC-mediated transport of amino acids	cytosol/extracellular region/plasma membrane	0	16116111
+R-HSA-429767	4	Passive I- efflux mediated by SLC5A8	Reaction	SLC-mediated transport of inorganic anions	cytosol/extracellular region/plasma membrane	0	12107270
+R-HSA-429591	3	SLC5A5 cotransports Na+ with I- from extracellular region to cytosol	Reaction	SLC-mediated transport of inorganic anions	cytosol/extracellular region/plasma membrane	0	8806637
+R-HSA-444007	3	GAT1-3 mediate Na+/Cl- dependent GABA transport	Reaction	SLC-mediated transport of neurotransmitters	cytosol/extracellular region/plasma membrane	0	10973981
+R-HSA-444100	2	PROT mediates L-proline uptake	Reaction	SLC-mediated transport of neurotransmitters	plasma membrane	0	7651355
+R-HSA-380620	3	Reuptake of serotonin from the synapse	Reaction	SLC-mediated transport of neurotransmitters	cytosol/extracellular region/plasma membrane	0	17726476
+R-HSA-428052	2	SLC17A6,7,8 exchange cytosolic L-Glu for synaptic vesicle H+	Reaction	SLC-mediated transport of neurotransmitters	cytosol/synaptic vesicle/synaptic vesicle membrane	0	11698620
+R-HSA-8875623	3	SLC25A18,22 import L-Glu, H+	Reaction	SLC-mediated transport of neurotransmitters	cytosol/mitochondrial inner membrane/mitochondrial matrix	0	11897791
+R-HSA-443997	3	SLC6A2 cotransports NAd, Na+,Cl- from extracellular region to cytosol	Reaction	SLC-mediated transport of neurotransmitters	plasma membrane	0	10684912
+R-HSA-379393	5	SLC6A3 cotransports DA, Na+, Cl- from extracellular region to cytosol	Reaction	SLC-mediated transport of neurotransmitters	cytosol/extracellular region/plasma membrane	0	10889531
+R-HSA-444120	2	SLC6A5,9 cotransport Gly, Cl-, Na+ from extracellular region to cytosol	Reaction	SLC-mediated transport of neurotransmitters	plasma membrane	0	16751771
+R-HSA-374896	3	Uptake of Noradrenaline	Reaction	SLC-mediated transport of neurotransmitters	plasma membrane	0	9260930
+R-HSA-428625	3	Vesicular inhibitory amino acid transport	Reaction	SLC-mediated transport of neurotransmitters	synaptic vesicle membrane	0	12115694
+R-HSA-433104	2	NACT co-transports trivalent citrate and a sodium ion	Reaction	SLC-mediated transport of organic anions	plasma membrane	0	12445824
+R-HSA-433131	2	NaDC1 co-transports dicarboxylic acids and a sodium ion	Reaction	SLC-mediated transport of organic anions	plasma membrane	0	8967342
+R-HSA-433101	2	NaDC3 co-transports the dicarboxylic acid succinate and three sodium ion	Reaction	SLC-mediated transport of organic anions	plasma membrane	0	10794676
+R-HSA-444126	3	HUT2 and HUT11 mediate urea transport in kidney and erythrocytes respectively	Reaction	SLC-mediated transport of organic cations	plasma membrane	0	7989337
+R-HSA-549129	3	OCT1 transports organic cations into hepatic cells	Reaction	SLC-mediated transport of organic cations	plasma membrane	0	9260930
+R-HSA-549322	3	OCT1 transports organic cations out of hepatic cells	Reaction	SLC-mediated transport of organic cations	plasma membrane	0	9260930
+R-HSA-549304	3	OCT3 mediates renal clearance of organic cations	Reaction	SLC-mediated transport of organic cations	plasma membrane	0	10196521
+R-HSA-561072	3	OCT3 mediates renal uptake of organic cations	Reaction	SLC-mediated transport of organic cations	plasma membrane	0	10196521
+R-HSA-549241	4	SLC22A4 cotransports ERGT, Na+ from extracellular region to cytosol	Reaction	SLC-mediated transport of organic cations	cytosol/extracellular region/plasma membrane	0	14608356
+R-HSA-549297	4	SLC22A4, 5,15,16 cotransport CAR, Na+ from extracellular region to cytosol	Reaction	SLC-mediated transport of organic cations	plasma membrane	0	10072434
+R-HSA-8855062	3	SLC25A26 exchanges cytosolic AdoMet for mitochondrial AdoHcy	Reaction	SLC-mediated transport of organic cations	cytosol/mitochondrial inner membrane/mitochondrial matrix	0	14674884
+R-HSA-427605	3	SLC20A1,2 cotransport Pi, Na+ from extracellular region to cytosol	Reaction	Sodium-coupled phosphate cotransporters	cytosol/extracellular region/plasma membrane	0	10516278
+R-HSA-428609	2	Type I Na+-coupled phosphate co-transport	Reaction	Sodium-coupled phosphate cotransporters	cytosol/extracellular region/plasma membrane	0	8288239
+R-HSA-433114	2	NaS1 co-transports sulphate and a sodium ion	Reaction	Sodium-coupled sulphate, di- and tri-carboxylate transporters	plasma membrane	0	11161786
+R-HSA-433099	2	NaS2 co-transports sulphate and two sodium ions	Reaction	Sodium-coupled sulphate, di- and tri-carboxylate transporters	plasma membrane	0	10535998
+R-HSA-425822	3	K+-independent Li+/Ca2+ exchanger transport	Reaction	Sodium/Calcium exchangers	plasma membrane	0	14625281
+R-HSA-425678	3	SLC24A1-4 exchange extracellular 4Na+ for cytosolic Ca2+, K+	Reaction	Sodium/Calcium exchangers	plasma membrane	0	10662833
+R-HSA-5626316	3	SLC24A5 exchanges cytosolic 4Na+ for Golgi luminal Ca2+, K+	Reaction	Sodium/Calcium exchangers	Golgi lumen/cytosol/trans-Golgi network membrane	0	18166528
+R-HSA-425661	5	SLC8A1,2,3 exchange 3Na+ for Ca2+	Reaction	Sodium/Calcium exchangers	cytosol/extracellular region/plasma membrane	0	12406570
+R-HSA-425994	3	Na+/H+ exchanger transport (at cell membrane)	Reaction	Sodium/Proton exchangers	plasma membrane	0	10444453
+R-HSA-426015	3	Na+/H+ exchanger transport (at trans-golgi membrane)	Reaction	Sodium/Proton exchangers	Golgi membrane	0	11279194
+R-HSA-425983	3	SLC9A6,7 exchange Na+ for H+ across the early endosome membrane	Reaction	Sodium/Proton exchangers	early endosome membrane	0	11940519
+R-HSA-425965	3	SLC9A9 exchanges Na+ for H+ across the late endosome membrane	Reaction	Sodium/Proton exchangers	late endosome membrane	0	15522866
+R-HSA-9659568	2	ANO1 transports cytosolic Cl- to extracellular region	Reaction	Stimuli-sensing channels	cytosol/extracellular region/plasma membrane	0	18724360
+R-HSA-2684901	4	ANOs transport cytosolic Cl- to extracellular region	Reaction	Stimuli-sensing channels	cytosol/extracellular region/plasma membrane	0	18724360
+R-HSA-9650165	2	ASIC trimers bind H+	Reaction	Stimuli-sensing channels	extracellular region/plasma membrane	0	10767424
+R-HSA-8863494	3	ASICs bind STOML3, (STOM)	Reaction	Stimuli-sensing channels	plasma membrane	0	22773952
+R-HSA-2744361	4	BESTs transport cytosolic Cl- to extracellular region	Reaction	Stimuli-sensing channels	cytosol/extracellular region/plasma membrane	0	11904445
+R-HSA-2752067	2	BESTs transport cytosolic HCO3- to extracellular region	Reaction	Stimuli-sensing channels	cytosol/extracellular region/plasma membrane	0	18400985
+R-HSA-5333671	3	CLCAs self cleave	Reaction	Stimuli-sensing channels	extracellular region/plasma membrane	0	11842292
+R-HSA-2744228	2	CLCN1/2/KA/KB transport cytosolic Cl- to extracellular region	Reaction	Stimuli-sensing channels	cytosol/extracellular region/plasma membrane	0	10831588
+R-HSA-2731002	2	CLCN3 exchanges Cl- for H+	Reaction	Stimuli-sensing channels	cytosol/late endosome lumen/late endosome membrane	1	11182090
+R-HSA-2730692	2	CLCN4/5/6 exchange Cl- for H+	Reaction	Stimuli-sensing channels	cytosol/endosome lumen/endosome membrane	0	10564087
+R-HSA-2730959	2	CLCN7:OSTM1 exchanges Cl- for H+	Reaction	Stimuli-sensing channels	cytosol/lysosomal lumen/lysosomal membrane	0	14584882
+R-HSA-2682349	4	RAF1:SGK:TSC22D3:WPP ubiquitinates SCNN channels	Reaction	Stimuli-sensing channels	cytosol/plasma membrane	0	10642508
+R-HSA-2855020	4	RYR tetramers transport Ca2+ from sarcoplasmic reticulum lumen to cytosol	Reaction	Stimuli-sensing channels	cytosol/sarcoplasmic reticulum lumen/sarcoplasmic reticulum membrane	0	10830164
+R-HSA-2872498	2	SLC17A3-1 cotransports extracellular Na+ and Pi to cytosol	Reaction	Stimuli-sensing channels	cytosol/endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	15505377
+R-HSA-2872497	2	SLC17A3-2 transports cytosolic urate to extracellular region	Reaction	Stimuli-sensing channels	cytosol/extracellular region/plasma membrane	0	20810651
+R-HSA-2872444	2	SLC9B1/C2 exchange Na+ for H+	Reaction	Stimuli-sensing channels	cytosol/extracellular region/plasma membrane	0	16850186
+R-HSA-2889070	3	SLC9B2 exchanges Na+ for H+	Reaction	Stimuli-sensing channels	mitochondrial inner membrane/mitochondrial intermembrane space/mitochondrial matrix	0	18000046
+R-HSA-2872463	2	SLC9C1 exchanges Na+ for H+	Reaction	Stimuli-sensing channels	extracellular region/sperm flagellum	1	14634667
+R-HSA-2685505	3	TPCN1/2 transport lysosomal Ca2+ to cytosol	Reaction	Stimuli-sensing channels	cytosol/lysosomal lumen/lysosomal membrane	0	19387438
+R-HSA-2744349	2	TTYH1 transports cytosolic Cl- to extracellular region	Reaction	Stimuli-sensing channels	cytosol/extracellular region/plasma membrane	0	10950931
+R-HSA-2744242	4	TTYH2/3 transport cytosolic Cl- to extracellular region	Reaction	Stimuli-sensing channels	cytosol/extracellular region/plasma membrane	0	15010458
+R-HSA-2730664	4	UNC79:UNC80:NALCN transports Na+ extracellular region to cytosol	Reaction	Stimuli-sensing channels	cytosol/extracellular region/plasma membrane	0	17448995
+R-HSA-9701055	2	TRPA1 tetramer transports Ca2+ from extracellular region to cytosol	Reaction	TRP channels	cytosol/extracellular region/plasma membrane	0	20025796
+R-HSA-3295580	2	TRPM4,5 transport extracellular Na+ to cytosol	Reaction	TRP channels	cytosol/extracellular region/plasma membrane	0	12015988
+R-HSA-9701141	2	TRPV1 transports Ca2+ from extracellular region to cytosol	Reaction	TRP channels	cytosol/extracellular region/plasma membrane	0	11050376
+R-HSA-3295579	4	TRPs transport extracellular Ca2+ to cytosol	Reaction	TRP channels	cytosol/extracellular region/plasma membrane	0	20025796
+R-HSA-917841	3	Acidification of Tf:TfR1 containing endosome	Reaction	Transferrin endocytosis and recycling	endosome membrane	0	17662945
+R-HSA-917835	2	Fe3+ dissociates from holoTF:TFRC dimer	Reaction	Transferrin endocytosis and recycling	endosome lumen/endosome membrane	0	16564538
+R-HSA-5691154	2	HFE binds TFRC dimer	Reaction	Transferrin endocytosis and recycling	plasma membrane	0	9465039
+R-HSA-917936	2	MCOLN1 transports Fe2+ from endosome lumen to cytosol	Reaction	Transferrin endocytosis and recycling	endosome membrane	0	18794901
+R-HSA-917811	3	STEAP3,STEAP4 reduce Fe3+ to Fe2+	Reaction	Transferrin endocytosis and recycling	endosome lumen/endosome membrane	0	16227996
+R-HSA-5691150	2	TFR2 dimer binds 2xholoTF	Reaction	Transferrin endocytosis and recycling	extracellular region/plasma membrane	0	10409623
+R-HSA-917987	2	TFRC dimer binds 2xholoTF	Reaction	Transferrin endocytosis and recycling	extracellular region/plasma membrane	0	11800564
+R-HSA-917839	2	apo-Transferrin dissociates from the receptor complex	Reaction	Transferrin endocytosis and recycling	external side of plasma membrane	0	16564538
+R-HSA-917814	2	apoTF:TFRC dimer translocates from endosome membrane to plasma membrane	Reaction	Transferrin endocytosis and recycling	cytosol	0	6141558
+R-HSA-917807	3	holoTF:TFRC dimer translocates from plasma membrane to endosome membrane	BlackBoxEvent	Transferrin endocytosis and recycling	endosome membrane/plasma membrane	0	6141558
+R-HSA-5229283	2	LCNs bind lipids	Reaction	Transport of fatty acids	extracellular region	0	16504339
+R-HSA-879585	2	SLC27A1,4,6 transport LCFAs from extracellular region to cytosol	Reaction	Transport of fatty acids	plasma membrane	0	10518211
+R-HSA-432074	4	Aquaporin-7 passively transports glycerol out of cell	Reaction	Transport of glycerol from adipocytes to the liver by Aquaporins	cytosol/extracellular region/plasma membrane	0	11952783
+R-HSA-432049	4	Aquaporin-9 passively transports glycerol into cell	Reaction	Transport of glycerol from adipocytes to the liver by Aquaporins	cytosol/extracellular region/plasma membrane	0	10564231
+R-HSA-5250217	2	ARL2:GTP binds ARL2BP	Reaction	Transport of nucleosides and free purine and pyrimidine bases across the plasma membrane	cytosol	0	18981177
+R-HSA-5250209	4	ARL2:GTP:ARL2BP binds SLC25A4	Reaction	Transport of nucleosides and free purine and pyrimidine bases across the plasma membrane	mitochondrial inner membrane/mitochondrial matrix	0	18981177
+R-HSA-5250210	3	ARL2:GTP:ARL2BP translocates from cytosol to the mitochondrial matrix	Reaction	Transport of nucleosides and free purine and pyrimidine bases across the plasma membrane	cytosol/mitochondrial matrix	0	11809823
+R-HSA-5672027	6	ARL2:GTP:ARL2BP:SLC25A4 dimer exchanges ATP for ADP across the mitochondrial inner membrane	Reaction	Transport of nucleosides and free purine and pyrimidine bases across the plasma membrane	mitochondrial inner membrane	0	11809823
+R-HSA-109530	3	Concentrative transport (import) of a nucleoside and a sodium ions by solute carrier family 28 (sodium-coupled nucleoside transporter), member 1	Reaction	Transport of nucleosides and free purine and pyrimidine bases across the plasma membrane	cytosol/extracellular region/plasma membrane	0	9124315
+R-HSA-109538	3	Concentrative transport (import) of a nucleoside and two sodium ions by solute carrier family 28 (sodium-coupled nucleoside transporter), member 3	Reaction	Transport of nucleosides and free purine and pyrimidine bases across the plasma membrane	cytosol/extracellular region/plasma membrane	0	11032837
+R-HSA-109539	3	Concentrative transport (import) of nucleosides plus sodium ions by solute carrier family 28 (sodium-coupled nucleoside transporter), member 2	Reaction	Transport of nucleosides and free purine and pyrimidine bases across the plasma membrane	cytosol/extracellular region/plasma membrane	0	10455109
+R-HSA-727768	3	Equilibrative transport (export) of adenosine and biogenic amines by solute carrier family 29 (nucleoside transporters), member 4	Reaction	Transport of nucleosides and free purine and pyrimidine bases across the plasma membrane	cytosol/extracellular region/plasma membrane	0	15448143
+R-HSA-109534	4	Equilibrative transport (export) of nucleosides and free bases by solute carrier family 29 (nucleoside transporters), member 1	Reaction	Transport of nucleosides and free purine and pyrimidine bases across the plasma membrane	cytosol/extracellular region/plasma membrane	0	8986748
+R-HSA-109529	3	Equilibrative transport (export) of nucleosides and free bases by solute carrier family 29 (nucleoside transporters), member 2	Reaction	Transport of nucleosides and free purine and pyrimidine bases across the plasma membrane	cytosol/extracellular region/plasma membrane	0	9478986
+R-HSA-727740	3	Equilibrative transport (import) of adenosine and biogenic amines by solute carrier family 29 (nucleoside transporters), member 4	Reaction	Transport of nucleosides and free purine and pyrimidine bases across the plasma membrane	cytosol/extracellular region/plasma membrane	0	15448143
+R-HSA-109536	4	Equilibrative transport (import) of nucleosides and free bases by solute carrier family 29 (nucleoside transporters), member 1	Reaction	Transport of nucleosides and free purine and pyrimidine bases across the plasma membrane	cytosol/extracellular region/plasma membrane	0	8986748
+R-HSA-109527	3	Equilibrative transport (import) of nucleosides and free bases by solute carrier family 29 (nucleoside transporters), member 2	Reaction	Transport of nucleosides and free purine and pyrimidine bases across the plasma membrane	cytosol/extracellular region/plasma membrane	0	9478986
+R-HSA-163215	3	SLC25A5,6 dimers exchange ATP for ADP across the mitochondrial inner membrane	Reaction	Transport of nucleosides and free purine and pyrimidine bases across the plasma membrane	mitochondrial inner membrane	0	2648994
+R-HSA-727767	3	SLC29A3 transports nucleosides from cytosol to lysosomal lumen	Reaction	Transport of nucleosides and free purine and pyrimidine bases across the plasma membrane	cytosol/lysosomal lumen/lysosomal membrane	0	15701636
+R-HSA-727749	3	SLC29A3 transports nucleosides from lysosomal lumen to cytosol	Reaction	Transport of nucleosides and free purine and pyrimidine bases across the plasma membrane	cytosol/lysosomal lumen/lysosomal membrane	0	15701636
+R-HSA-727807	4	SLC35A1 exchanges CMP-Neu5Ac for CMP	Reaction	Transport of nucleotide sugars	Golgi lumen/Golgi membrane/cytosol	0	15576474
+R-HSA-735702	2	SLC35A2 exchanges UDP-Gal, UDP-GalNAc for UMP	Reaction	Transport of nucleotide sugars	Golgi lumen/Golgi membrane/cytosol	0	11784306
+R-HSA-741450	2	SLC35A3 exchanges UDP-GlcNAc for UMP	Reaction	Transport of nucleotide sugars	Golgi lumen/Golgi membrane/cytosol	0	10393322
+R-HSA-741449	4	SLC35B2,3 exchange cytosolic PAPS with Golgi PAP	Reaction	Transport of nucleotide sugars	Golgi lumen/Golgi membrane/cytosol	0	12716889
+R-HSA-742354	2	SLC35B4 mediates the transport of UDP-N-acetylglucosamine into the Golgi lumen	Reaction	Transport of nucleotide sugars	Golgi membrane	0	15911612
+R-HSA-742373	2	SLC35B4 mediates the transport of UDP-xylose into the Golgi lumen	Reaction	Transport of nucleotide sugars	Golgi membrane	0	15911612
+R-HSA-742345	5	SLC35C1 transports GDP-Fuc from cytosol to Golgi lumen	Reaction	Transport of nucleotide sugars	Golgi lumen/Golgi membrane/cytosol	0	11326280
+R-HSA-174368	2	SLC35D1 hexamer transports UDP-GlcA, UDP-GlcNAc from cytosol to endoplasmic reticulum lumen	Reaction	Transport of nucleotide sugars	endoplasmic reticulum membrane	0	11322953
+R-HSA-9792608	2	SLC35D2 exchanges UDP-D-glucose for UMP	Reaction	Transport of nucleotide sugars	Golgi membrane	0	15082721
+R-HSA-9912889	2	SLC35D2 exchanges UDP-GlcA for UMP	Reaction	Transport of nucleotide sugars	Golgi membrane	1	15607426
+R-HSA-744231	4	SLC35D2 exchanges UDP-GlcNAc for UMP	Reaction	Transport of nucleotide sugars	Golgi membrane	0	15082721
+R-HSA-744230	2	SLC35D2 mediates the antiport of GDP-mannose in exchange for GMP	Reaction	Transport of nucleotide sugars	Golgi membrane	0	15082721
+R-HSA-727759	2	SLC33A1 transports Ac-CoA from cytosol to Golgi lumen	Reaction	Transport of vitamins, nucleosides, and related molecules	Golgi membrane	0	19061983
+R-HSA-429581	2	SLC5A6 transports vitamins from extracellular region to cytosol	Reaction	Transport of vitamins, nucleosides, and related molecules	plasma membrane	0	10329687
+R-HSA-427656	5	SLC34A1,2 cotransports Pi, 3Na+ from extracellular region to cytosol	Reaction	Type II Na+/Pi cotransporters	plasma membrane	0	10198426
+R-HSA-427645	3	SLC34A3 cotransports Pi, 2Na+	Reaction	Type II Na+/Pi cotransporters	plasma membrane	0	11880379
+R-HSA-8866321	3	VLDL binds APOC1 and APOC4	Reaction	VLDL assembly	extracellular region	0	11353333
+R-HSA-8866327	3	VLDL translocates from SER lumen to extracellular region	BlackBoxEvent	VLDL assembly	extracellular region/smooth endoplasmic reticulum	0	22517366
+R-HSA-8866304	3	pre-VLDL binds lipids to form VLDL	Reaction	VLDL assembly	cytosol	0	11369260
+R-HSA-8866308	3	pre-VLDL translocates from RER membrane to SER lumen	BlackBoxEvent	VLDL assembly	endoplasmic reticulum membrane/smooth endoplasmic reticulum	0	11369260
+R-HSA-8854408	4	APOBR dimer binds VLDLs	Reaction	VLDL clearance	extracellular region/plasma membrane	0	10191299
+R-HSA-8933292	2	LSR trimer binds VLDL	Reaction	VLDL clearance	extracellular region/plasma membrane	1	10224102
+R-HSA-8854462	4	VLDLR binds VLDL	Reaction	VLDL clearance	extracellular region/plasma membrane	0	12700345
+R-HSA-8854628	5	MYLIP dimer ubiquitinates VLDLR on Lys-839	Reaction	VLDLR internalisation and degradation	cytosol/plasma membrane	0	19520913
+R-HSA-8855111	3	VLDLR binds PCSK9	Reaction	VLDLR internalisation and degradation	extracellular region/plasma membrane	0	18039658
+R-HSA-8855131	3	VLDLR:PCSK9 binds Clathrin-coated vesicles	Reaction	VLDLR internalisation and degradation	extracellular region/plasma membrane	0	17452316
+R-HSA-8855130	3	VLDLR:PCSK9:Clathrin-coated vesicle translocates from the plasma membrane to lysosomal membrane	BlackBoxEvent	VLDLR internalisation and degradation	lysosomal membrane/plasma membrane	0	17452316
+R-HSA-392263	3	AVP(20-28) binds AVPR2	Reaction	Vasopressin regulates renal water homeostasis via Aquaporins	extracellular region/plasma membrane	0	1534149
+R-HSA-432188	2	AVP:AVPR2 Complex binds inactive heterotrimeric G(s) complex	Reaction	Vasopressin regulates renal water homeostasis via Aquaporins	plasma membrane	0	8621513
+R-HSA-432195	2	AVP:AVPR2:heterotrimeric G(s) complex exchanges GDP for GTP	Reaction	Vasopressin regulates renal water homeostasis via Aquaporins	cytosol/plasma membrane	0	10649434
+R-HSA-164377	5	Activated Adenylate cyclase catalyses cAMP synthesis	Reaction	Vasopressin regulates renal water homeostasis via Aquaporins	cytosol/plasma membrane	0	3104109
+R-HSA-432010	3	Aquaporin-1 passively transports water into cell	Reaction	Vasopressin regulates renal water homeostasis via Aquaporins	cytosol/extracellular region/plasma membrane	0	11034202
+R-HSA-432054	3	Aquaporin-1 passively transports water out of cell	Reaction	Vasopressin regulates renal water homeostasis via Aquaporins	cytosol/extracellular region/plasma membrane	0	11034202
+R-HSA-445714	3	Aquaporin-3 passively transports water out of cell	Reaction	Vasopressin regulates renal water homeostasis via Aquaporins	cytosol/extracellular region/plasma membrane	0	15703994
+R-HSA-432067	3	Aquaporin-4 passively transports water out of cell	Reaction	Vasopressin regulates renal water homeostasis via Aquaporins	cytosol/extracellular region/plasma membrane	0	14514735
+R-HSA-163617	7	G alpha (s) activates adenylate cyclase	Reaction	Vasopressin regulates renal water homeostasis via Aquaporins	plasma membrane	0	12058044
+R-HSA-422320	4	Heterotrimeric G(s) complex dissociates	Reaction	Vasopressin regulates renal water homeostasis via Aquaporins	plasma membrane	0	15569269
+R-HSA-432232	3	Phosphorylation of Aquaporin-2 by Protein Kinase A (PKA)	Reaction	Vasopressin regulates renal water homeostasis via Aquaporins	cytosol/transport vesicle membrane	0	12194985
+R-HSA-432237	2	Translocation of Aquaporin-2 from intracellular vesicles to the apical plasma membrane	BlackBoxEvent	Vasopressin regulates renal water homeostasis via Aquaporins	plasma membrane/transport vesicle membrane	0	11076974
+R-HSA-8951727	6	cAMP binds PKA tetramer	Reaction	Vasopressin regulates renal water homeostasis via Aquaporins	cytosol	0	16407073
+R-HSA-111925	7	cAMP induces dissociation of inactive PKA tetramers	Reaction	Vasopressin regulates renal water homeostasis via Aquaporins	cytosol	0	16407073
+R-HSA-432065	3	p-S256-Aquaporin-2 passively transports water into cell	Reaction	Vasopressin regulates renal water homeostasis via Aquaporins	cytosol/extracellular region/plasma membrane	0	11076974
+R-HSA-437136	3	SLC30A8 transports Zn2+ from cytosol to secretory granule	Reaction	Zinc efflux and compartmentalization by the SLC30 family	Golgi membrane	0	16158222
+R-HSA-435366	3	ZnT1 mediates the efflux of zinc from the cell	Reaction	Zinc efflux and compartmentalization by the SLC30 family	plasma membrane	0	15276077
+R-HSA-435375	3	ZnT2 facilitates zinc vesicular sequestration	Reaction	Zinc efflux and compartmentalization by the SLC30 family	endosome membrane	1	30893306
+R-HSA-437084	3	ZnT3 transports zinc into synaptic vesicles	Reaction	Zinc efflux and compartmentalization by the SLC30 family	synaptic vesicle membrane	1	8962159
+R-HSA-437085	3	ZnT5 transports zinc into secretory granules in pancreatic beta cells	Reaction	Zinc efflux and compartmentalization by the SLC30 family	cytosol/secretory granule lumen	0	11904301
+R-HSA-9820566	3	ZnT5 transports zinc into the golgi apparatus	Reaction	Zinc efflux and compartmentalization by the SLC30 family	Golgi membrane	0	11904301
+R-HSA-437139	4	ZnT8 transports zinc into the Golgi apparatus	Reaction	Zinc efflux and compartmentalization by the SLC30 family	Golgi membrane	0	15331542
+R-HSA-442422	3	SLC39A1-4 transports Zn2+ from extracellular region to cytosol	Reaction	Zinc influx into cells by the SLC39 gene family	plasma membrane	0	10364181
+R-HSA-442317	3	ZIP6 and ZIP14 mediate zinc influx into cells	Reaction	Zinc influx into cells by the SLC39 gene family	plasma membrane	0	12839489
+R-HSA-442393	3	ZIP7 mediates zinc efflux from the endoplasmic reticulum	Reaction	Zinc influx into cells by the SLC39 gene family	endoplasmic reticulum membrane	0	14525538
+R-HSA-442387	3	ZIP8 mediates zinc influx into cells	Reaction	Zinc influx into cells by the SLC39 gene family	plasma membrane	0	16638970
+R-HSA-442345	3	hZIP10 mediates zinc influx into cells	Reaction	Zinc influx into cells by the SLC39 gene family	plasma membrane	1	16804107
+R-HSA-442405	3	hZIP5 mediates zinc uptake by cells	Reaction	Zinc influx into cells by the SLC39 gene family	plasma membrane	1	15322118

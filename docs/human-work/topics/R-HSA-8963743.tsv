@@ -1,0 +1,29 @@
+event_id	version	event	kind	parent	compartments	inferred_count	first_pmid
+R-HSA-8878787	3	ALPI dimer hydrolyses phosphate monoesters	Reaction	Digestion	extracellular region/plasma membrane	0	24966474
+R-HSA-8936214	2	GUCY2C trimer binds GUCA2A,B	Reaction	Digestion	extracellular region/plasma membrane	0	11123935
+R-HSA-8953398	3	PIR oxygenates quercetin	Reaction	Digestion	nucleoplasm	0	15951572
+R-HSA-6786421	2	CHIA hydrolyses chitin	BlackBoxEvent	Digestion of dietary carbohydrate	extracellular region	0	11085997
+R-HSA-6786652	2	CHIT1 hydrolyses CHIT to 3xADGP	Reaction	Digestion of dietary carbohydrate	extracellular region	0	7836450
+R-HSA-189053	3	Digestion of 1-6 linkages of limit dextrins to yield maltose, maltotriose, longer maltosides, and glucose	Reaction	Digestion of dietary carbohydrate	extracellular region/plasma membrane	0	3897250
+R-HSA-191114	2	Digestion of branched starch (amylopectin) by extracellular amylase	Reaction	Digestion of dietary carbohydrate	extracellular region	0	10769135
+R-HSA-188979	2	Digestion of linear starch (amylose) by extracellular amylase	Reaction	Digestion of dietary carbohydrate	extracellular region	0	10769135
+R-HSA-5659861	3	isomaltose + H2O => 2 D-glucose (sucrase-isomaltase)	Reaction	Digestion of dietary carbohydrate	extracellular region/plasma membrane	0	20356844
+R-HSA-189062	3	lactose + H2O => D-glucose + D-galactose	Reaction	Digestion of dietary carbohydrate	extracellular region/plasma membrane	0	12692040
+R-HSA-189102	3	maltose + H2O => 2 D-glucose (maltase-glucoamylase)	Reaction	Digestion of dietary carbohydrate	extracellular region/plasma membrane	0	12547908
+R-HSA-191108	4	maltose + H2O => 2 D-glucose (sucrase-isomaltase)	Reaction	Digestion of dietary carbohydrate	extracellular region/plasma membrane	0	12547908
+R-HSA-191116	3	maltotriose + H2O => maltose + D-glucose (maltase-glucoamylase)	Reaction	Digestion of dietary carbohydrate	extracellular region/plasma membrane	0	12547908
+R-HSA-191101	4	maltotriose + H2O => maltose + D-glucose (sucrase-isomaltase)	Reaction	Digestion of dietary carbohydrate	extracellular region/plasma membrane	0	12547908
+R-HSA-189069	2	sucrose + H2O => glucose + fructose	Reaction	Digestion of dietary carbohydrate	extracellular region/plasma membrane	0	3897250
+R-HSA-188985	3	trehalose + H2O => 2 D-glucose	Reaction	Digestion of dietary carbohydrate	extracellular region/plasma membrane	1	1697585
+R-HSA-192417	4	Digestion of cholesterol esters by extracellular CEL (bile salt-dependent lipase)	Reaction	Digestion of dietary lipid	extracellular region	0	7350913
+R-HSA-192434	5	Digestion of diacylglycerols by extracellular PTL:colipase	Reaction	Digestion of dietary lipid	extracellular region	0	11040182
+R-HSA-192425	5	Digestion of monoacylglycerols by extracellular CEL (bile salt-dependent lipase)	Reaction	Digestion of dietary lipid	extracellular region	0	2318975
+R-HSA-192430	4	Digestion of triacylglycerols by extracellular CEL (bile salt-dependent lipase)	Reaction	Digestion of dietary lipid	extracellular region	0	7350912
+R-HSA-192422	4	Digestion of triacylglycerols by extracellular PTL:colipase	Reaction	Digestion of dietary lipid	extracellular region	0	11040182
+R-HSA-192475	4	Digestion of triacylglycerols by extracellular pancreatic lipase-related protein 2	Reaction	Digestion of dietary lipid	extracellular region	0	1379598
+R-HSA-8979996	3	LIPs hydrolyze TG to DAG and LCFA	Reaction	Digestion of dietary lipid	extracellular region	0	10358049
+R-HSA-975593	4	PNLIP:CLPS hydrolyses RPALM to atROL and PALM	Reaction	Digestion of dietary lipid	extracellular region/plasma membrane	0	10769148
+R-HSA-189242	6	SLC2A2 tetramer transports Fru, Gal, Glc from cytosol to extracellular region	Reaction	Intestinal hexose absorption	plasma membrane	0	1701966
+R-HSA-189222	5	SLC2A5 transports fructose from extracellular region to cytosol	Reaction	Intestinal hexose absorption	plasma membrane	0	1550217
+R-HSA-8932955	5	SLC5A1 cotransports Glc,Gal with Na+ from extracellular region to cytosol	Reaction	Intestinal hexose absorption	plasma membrane	0	12885248
+R-HSA-265545	2	NPC1L1-mediated phytosterol uptake	Reaction	Intestinal lipid absorption	plasma membrane	1	

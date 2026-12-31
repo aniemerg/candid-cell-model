@@ -1,0 +1,183 @@
+event_id	version	event	kind	parent	compartments	inferred_count	first_pmid
+R-HSA-5624953	2	ARL13B binds INPP5E	Reaction	ARL13B-mediated ciliary trafficking of INPP5E	cilium	0	23150559
+R-HSA-5624954	2	INPP5E translocates to the primary cilium	BlackBoxEvent	ARL13B-mediated ciliary trafficking of INPP5E	cilium	0	19668215
+R-HSA-5624956	2	PDE6D binds INPP5E	Reaction	ARL13B-mediated ciliary trafficking of INPP5E	cytosol	0	19668215
+R-HSA-5638012	2	PDE6D dissociates from ARL13B:INPP5E	Reaction	ARL13B-mediated ciliary trafficking of INPP5E	cilium	0	23150559
+R-HSA-1592244	2	AMPK phosphorylates PPARGC1A	Reaction	Activation of PPARGC1A (PGC-1alpha) by phosphorylation	nucleoplasm	1	19112161
+R-HSA-1592233	2	p38 MAPK phosphorylates PPARGC1A	Reaction	Activation of PPARGC1A (PGC-1alpha) by phosphorylation	nucleoplasm	1	10601328
+R-HSA-5626223	2	C2CD3 and OFD1 recruit 5 distal appendage proteins to the centriole	Reaction	Anchoring of the basal body to the plasma membrane	cytosol	0	20230748
+R-HSA-5626220	2	C2CD3 binds the mother centriole	Reaction	Anchoring of the basal body to the plasma membrane	cytosol	0	19004860
+R-HSA-5638009	3	CEP164 recruits RAB3IP-carrying Golgi-derived vesicles to the basal body	Reaction	Anchoring of the basal body to the plasma membrane	cytosol	0	17574030
+R-HSA-5626227	2	CP110 and CEP97 dissociate from the centriole	Reaction	Anchoring of the basal body to the plasma membrane	cytosol	0	17719545
+R-HSA-5626699	2	MARK4 binds ODF2 in the centriole	Reaction	Anchoring of the basal body to the plasma membrane	cytosol	0	23141541
+R-HSA-5638014	2	RAB11A:GTP-containing Golgi vesicles recruit RAB3IP	Reaction	Anchoring of the basal body to the plasma membrane	Golgi-associated vesicle membrane	0	17574030
+R-HSA-5617816	2	RAB3IP stimulates nucleotide exchange on RAB8A	Reaction	Anchoring of the basal body to the plasma membrane	cytosol	0	17574030
+R-HSA-5626681	4	Recruitment of transition zone proteins	Reaction	Anchoring of the basal body to the plasma membrane	cytosol	0	16357211
+R-HSA-5626228	2	The distal appendage proteins recruit TTBK2	Reaction	Anchoring of the basal body to the plasma membrane	cytosol	0	17719545
+R-HSA-9993552	1	DRC1 binds DRC2	Reaction	Assembly of the N-DRC complex	cytosol	0	20008568
+R-HSA-9993542	1	DRC1:DRC2 binds DRC4	Reaction	Assembly of the N-DRC complex	cilium	0	20008568
+R-HSA-9993549	1	DRC1:DRC2 translocates to the cilium	BlackBoxEvent	Assembly of the N-DRC complex	cilium/cytosol	0	23354437
+R-HSA-9993560	1	DRC1:DRC2:DRC4 dimer binds DRC3, DRC5, FBXL13, DRC7 and DRC8:DRC11	Reaction	Assembly of the N-DRC complex	cilium	0	20008568
+R-HSA-9993570	1	DRC9 and DRC10 bind the assembling N-DRC complex	BlackBoxEvent	Assembly of the N-DRC complex	cilium	0	23427265
+R-HSA-9998414	1	C2a projection components bind central microtubule pair:SPAG16	BlackBoxEvent	Assembly of the central apparatus	cilium	0	23281266
+R-HSA-9998055	1	C2c projection binds the central microtubule pair	BlackBoxEvent	Assembly of the central apparatus	cilium	0	15572440
+R-HSA-9997941	1	CFAP46, CFAP54, CFAP74, CFAP221 and STK36 form the C1d projection	BlackBoxEvent	Assembly of the central apparatus	cilium	1	18039845
+R-HSA-9996183	1	Formation of the central microtubule pair	BlackBoxEvent	Assembly of the central apparatus	cilium/cytosol	2	15302820
+R-HSA-9998020	1	HYDIN binds the C2 microtubule to form the C2b projection	BlackBoxEvent	Assembly of the central apparatus	cilium	0	15998802
+R-HSA-9997534	1	LRGUK, MYCBP and ENO4 bind SPEF2:CFAP69 to complete the C1b projection	BlackBoxEvent	Assembly of the central apparatus	cilium	0	16030251
+R-HSA-9996294	1	SPAG16 bridges the central microtubule pair	Reaction	Assembly of the central apparatus	cilium	1	12391165
+R-HSA-9996865	1	SPAG17 binds the central microtubule pair:SPAG16:SPAG6	Reaction	Assembly of the central apparatus	cilium	0	11251084
+R-HSA-9996511	1	SPAG6 binds central microtubule pair:SPAG16	Reaction	Assembly of the central apparatus	cilium	0	10493827
+R-HSA-9997521	1	SPATA17, DLEC1, DPY30, CALM1, CFAP119 and STK36 join the C1a-c-e projection	BlackBoxEvent	Assembly of the central apparatus	cilium	0	16188941
+R-HSA-9997537	1	SPEF2 and CFAP69 bind SPAG6 to initiate C1b projection formation	BlackBoxEvent	Assembly of the central apparatus	cilium	0	21715716
+R-HSA-9993697	1	ARL3 hydrolyzes GTP, releasing DNAAF9	Reaction	Assembly of the epithelial motile cilia	cilium	0	41023246
+R-HSA-9993694	1	ARL3:GTP binds DNAAF9	Reaction	Assembly of the epithelial motile cilia	cilium	0	41023246
+R-HSA-9969469	1	ATP hydrolysis drives ciliary beating	Reaction	Assembly of the epithelial motile cilia	cilium	0	20188560
+R-HSA-9993511	1	CCDC39 binds CCDC40	Reaction	Assembly of the epithelial motile cilia	cilium	1	17971504
+R-HSA-9993520	1	CCDC39:CCDC40 binds outer doublet microtubule:MIPs	Reaction	Assembly of the epithelial motile cilia	cilium	0	25395538
+R-HSA-9993523	1	CCDC39:CCDC40 recruit IDAs and N-DRC to axoneme	Reaction	Assembly of the epithelial motile cilia	cilium	0	17971504
+R-HSA-9993531	1	DNAAF19 dimer binds the outer doublet microtubule:MIPs	Reaction	Assembly of the epithelial motile cilia	cilium	0	22581229
+R-HSA-9993604	1	Distal ODA:DNAAF9 translocates to the cilium	BlackBoxEvent	Assembly of the epithelial motile cilia	cilium/cytosol	0	18852297
+R-HSA-9993703	1	Final assembly of the mature 9+2 axoneme	BlackBoxEvent	Assembly of the epithelial motile cilia	cilium	0	27527589
+R-HSA-9993504	1	Formation of the outer doublet microtubules	BlackBoxEvent	Assembly of the epithelial motile cilia	cilium/cytosol	0	16738547
+R-HSA-9995366	1	IDA I1/f is recruited with T/TH, MAPs and MIA	Reaction	Assembly of the epithelial motile cilia	cilium	0	22733763
+R-HSA-9995362	1	IDA I1/f translocates to the cilium	BlackBoxEvent	Assembly of the epithelial motile cilia	cilium/cytosol	0	25252184
+R-HSA-9998785	1	IDA a and c translocate to the cilium	BlackBoxEvent	Assembly of the epithelial motile cilia	cilium/cytosol	0	39537792
+R-HSA-9998791	1	IDA b, e and g translocate to the cilium	BlackBoxEvent	Assembly of the epithelial motile cilia	cilium/cytosol	0	39537792
+R-HSA-9998788	1	IDA d translocates to the cilium	BlackBoxEvent	Assembly of the epithelial motile cilia	cilium/cytosol	0	39537792
+R-HSA-9993673	1	ODA docking complex binds outer doublet microtubule core:MIPs:DNAAF19	Reaction	Assembly of the epithelial motile cilia	cilium	0	22396656
+R-HSA-9993683	1	ODA docking complex recruits ODAs to the axoneme	Reaction	Assembly of the epithelial motile cilia	cilium	0	24979786
+R-HSA-9993629	1	ODA:DNAAF9 translocates to the cilium	BlackBoxEvent	Assembly of the epithelial motile cilia	cilium/cytosol	1	30561330
+R-HSA-9995385	1	Radial spoke 1 translocates to the cilium	BlackBoxEvent	Assembly of the epithelial motile cilia	cilium/cytosol	0	14718520
+R-HSA-9995388	1	Radial spoke 2 translocates to the cilium	BlackBoxEvent	Assembly of the epithelial motile cilia	cilium/cytosol	0	14718520
+R-HSA-9995391	1	Radial spoke 3 translocates to the cilium	BlackBoxEvent	Assembly of the epithelial motile cilia	cilium/cytosol	0	14718520
+R-HSA-9995400	1	Radial spokes bind the assembling axoneme	Reaction	Assembly of the epithelial motile cilia	cilium	0	14718520
+R-HSA-5624126	2	ARL6:GTP and the BBSome bind ciliary cargo	Reaction	BBSome-mediated cargo-targeting to cilium	plasma membrane	0	15258860
+R-HSA-5624127	4	ARL6:GTP and the BBSome target cargo to the primary cilium	BlackBoxEvent	BBSome-mediated cargo-targeting to cilium	ciliary membrane	0	19575670
+R-HSA-5617815	2	BBSome binds RAB3IP	Reaction	BBSome-mediated cargo-targeting to cilium	ciliary basal body	0	11252952
+R-HSA-5624125	4	Formation of the BBSome	Reaction	BBSome-mediated cargo-targeting to cilium	cytosol	0	17574030
+R-HSA-5624129	2	LZTFL1 binds the BBSome and prevents its traffic to the cilium	Reaction	BBSome-mediated cargo-targeting to cilium	cytosol	0	20233871
+R-HSA-5618328	3	ATAT acetylates microtubules	Reaction	Cargo trafficking to the periciliary membrane	cytosol	0	17084703
+R-HSA-5618331	3	HDAC6 deacetylates microtubules	Reaction	Cargo trafficking to the periciliary membrane	cytosol	0	12024216
+R-HSA-8949580	2	F1Fo ATP synthase dimerizes	Reaction	Cristae formation	mitochondrial inner membrane	0	17121862
+R-HSA-8949609	2	Formation of MIB complex containing the MICOS complex causes curvature of mitochondrial inner membrane	BlackBoxEvent	Cristae formation	mitochondrial inner membrane	1	17510655
+R-HSA-9982764	1	DNAAF1 binds CFAP298	Reaction	DNAAF-dependent dynein assembly in the cytosol	cytosol	1	18385425
+R-HSA-9970778	1	DNAAF1 binds RUVBL1, RUVBL2 and IFT88	Reaction	DNAAF-dependent dynein assembly in the cytosol	ciliary basal body/cytosol	0	17194703
+R-HSA-9969868	1	DNAAF10 binds the R2TP-like complex	Reaction	DNAAF-dependent dynein assembly in the cytosol	cytosol	0	18218781
+R-HSA-9969495	1	DNAAF11:ZMYND10 bind HSP90 dimer:FKBP8	Reaction	DNAAF-dependent dynein assembly in the cytosol	cytosol	0	23122589
+R-HSA-9969863	1	DNAAF5 binds SPAG1 and DNAAF2	Reaction	DNAAF-dependent dynein assembly in the cytosol	cytosol	0	23040496
+R-HSA-9993537	1	DNAAF9 binds outer dynein arms	Reaction	DNAAF-dependent dynein assembly in the cytosol	cytosol	1	33632841
+R-HSA-9969515	1	DNAI1 binds DNAI2	Reaction	DNAAF-dependent dynein assembly in the cytosol	cytosol	1	22387996
+R-HSA-9969519	1	DNAI1:DNAI2 bind DNAH5 and DNAH9,DNAH11	Reaction	DNAAF-dependent dynein assembly in the cytosol	cytosol	0	17194703
+R-HSA-9969523	1	DNAI3 binds DNAI4 and DNAI7	Reaction	DNAAF-dependent dynein assembly in the cytosol	cytosol	1	15469982
+R-HSA-9969526	1	DNAI3:DNAI4:DNAI7 bind DNAH2 and DNAH10	Reaction	DNAAF-dependent dynein assembly in the cytosol	cytosol	0	10888669
+R-HSA-9969542	1	Formation of inner dynein arm a and c	BlackBoxEvent	DNAAF-dependent dynein assembly in the cytosol	cytosol	0	11086017
+R-HSA-9969546	1	Formation of inner dynein arm d	BlackBoxEvent	DNAAF-dependent dynein assembly in the cytosol	cytosol	0	17094970
+R-HSA-9969545	1	Formation of inner dynein arms b, e and g	BlackBoxEvent	DNAAF-dependent dynein assembly in the cytosol	cytosol	0	11606062
+R-HSA-9969493	1	HSP90 dimer binds FKBP8	Reaction	DNAAF-dependent dynein assembly in the cytosol	cytosol	0	17024179
+R-HSA-9969529	1	HSP90 hydrolyzes ATP	Reaction	DNAAF-dependent dynein assembly in the cytosol	cytosol	0	21170051
+R-HSA-9969536	1	IDA I1/f intermediate and heavy chains recruit light chains	Reaction	DNAAF-dependent dynein assembly in the cytosol	cytosol	0	11086017
+R-HSA-9993579	1	LRRC56 binds IFT88	Reaction	DNAAF-dependent dynein assembly in the cytosol	cilium/cytosol	0	25558044
+R-HSA-9969540	1	ODA heavy and intermediate chains recruit light chains	Reaction	DNAAF-dependent dynein assembly in the cytosol	cytosol	0	15845866
+R-HSA-9969871	1	R2TP- and HSP90-chaperone complexes associate	Reaction	DNAAF-dependent dynein assembly in the cytosol	cytosol	0	28176794
+R-HSA-9969859	1	RPAP3-like proteins bind PIH1D-like proteins	Reaction	DNAAF-dependent dynein assembly in the cytosol	cytosol	0	15766533
+R-HSA-9969856	1	RPAP3:PIH1D-like dimers bind RUVBL1:RUVBL2 dodecamer	Reaction	DNAAF-dependent dynein assembly in the cytosol	cytosol	0	20603327
+R-HSA-9969875	1	RUVBL1:RUVBL2 hydrolyze ATP	Reaction	DNAAF-dependent dynein assembly in the cytosol	cytosol	0	29113992
+R-HSA-9993672	1	ODAD2, ODAD4 and CLXN bind ODAD1:ODAD3	Reaction	Formation of the outer dynein arm docking complex	cilium	1	22396656
+R-HSA-9993670	1	ODAD3 binds ODAD1	Reaction	Formation of the outer dynein arm docking complex	cilium	0	11276076
+R-HSA-9993680	1	ODAD3 translocates to the cilium	BlackBoxEvent	Formation of the outer dynein arm docking complex	cilium/cytosol	0	23261302
+R-HSA-5625416	2	Anterograde IFT	BlackBoxEvent	Intraflagellar transport	cilium	0	17312020
+R-HSA-5617829	2	Assembly of IFT A complex	Reaction	Intraflagellar transport	cilium	0	15523559
+R-HSA-5617820	2	Assembly of IFT B complex	Reaction	Intraflagellar transport	cilium	1	12795688
+R-HSA-5624949	2	Assembly of the anterograde IFT train	Reaction	Intraflagellar transport	cilium	0	15231740
+R-HSA-5624952	2	Assembly of the retrograde IFT train	Reaction	Intraflagellar transport	cilium	0	10069812
+R-HSA-5624948	2	KIF17 enters the cilium	BlackBoxEvent	Intraflagellar transport	cilium	0	20526328
+R-HSA-5625426	2	Retrograde IFT	BlackBoxEvent	Intraflagellar transport	cilium	0	19450523
+R-HSA-5624951	2	TNPO1 binds KIF17 dimer	Reaction	Intraflagellar transport	cytosol	0	15523559
+R-HSA-5617825	2	TRAF3IB1 recruits IFT20 to the IFT B complex from the Golgi	BlackBoxEvent	Intraflagellar transport	cilium	1	16775004
+R-HSA-5617828	2	TRIP11:IFT20 dissociates	Reaction	Intraflagellar transport	Golgi membrane	0	16775004
+R-HSA-5625421	2	The anterograde IFT train dissociates	Reaction	Intraflagellar transport	cilium	0	11285270
+R-HSA-5625424	2	The retrograde IFT train dissociates	Reaction	Intraflagellar transport	cilium	0	11285270
+R-HSA-5638006	2	ARL3 hydrolyzes GTP	Reaction	Trafficking of myristoylated proteins to the cilium	cilium	0	16472755
+R-HSA-5624133	2	ARL3:GTP binds the UNC119B complex	Reaction	Trafficking of myristoylated proteins to the cilium	cilium	0	16525022
+R-HSA-5624130	2	Myristoylated NPHP3 translocates into the ciliary membrane	Reaction	Trafficking of myristoylated proteins to the cilium	cilium	0	22085962
+R-HSA-5638007	2	RP2 activates the GTPase activity of ARL3	Reaction	Trafficking of myristoylated proteins to the cilium	cilium	0	16472755
+R-HSA-5638004	2	RP2 binds ARL3:GTP:UNC119B	Reaction	Trafficking of myristoylated proteins to the cilium	cilium	0	16472755
+R-HSA-5638016	2	RP2:ARL3:GDP:UNC119B dissociates	Reaction	Trafficking of myristoylated proteins to the cilium	cilium	0	22085962
+R-HSA-5624131	2	UNC119B binds myristoylated proteins	Reaction	Trafficking of myristoylated proteins to the cilium	cytosol	0	19850956
+R-HSA-5624132	2	UNC119B stimulates translocation of myristoylated ciliary cargo to the primary cilium	BlackBoxEvent	Trafficking of myristoylated proteins to the cilium	cilium	0	22085962
+R-HSA-111912	4	CaMK4 phosphorylates CREB1	Reaction	Transcriptional activation of mitochondrial biogenesis	nucleoplasm	1	19001277
+R-HSA-1592238	7	Expression of ALAS1	BlackBoxEvent	Transcriptional activation of mitochondrial biogenesis	mitochondrial matrix/nucleoplasm	0	11267664
+R-HSA-1592247	7	Expression of ATP5B	BlackBoxEvent	Transcriptional activation of mitochondrial biogenesis	mitochondrial matrix/nucleoplasm	0	12745923
+R-HSA-1592231	7	Expression of CYCS	BlackBoxEvent	Transcriptional activation of mitochondrial biogenesis	cytosol/nucleoplasm	0	16908542
+R-HSA-1605428	4	Expression of ESRRA (ERR1, ERRalpha)	BlackBoxEvent	Transcriptional activation of mitochondrial biogenesis	nucleoplasm	0	9178750
+R-HSA-1592234	5	Expression of GABPA (NRF2 alpha subunit)	BlackBoxEvent	Transcriptional activation of mitochondrial biogenesis	nucleoplasm	0	7799916
+R-HSA-1592251	6	Expression of MTERF1 (mTERF)	BlackBoxEvent	Transcriptional activation of mitochondrial biogenesis	mitochondrial matrix/nucleoplasm	0	19951946
+R-HSA-1592242	4	Expression of NRF1	BlackBoxEvent	Transcriptional activation of mitochondrial biogenesis	nucleoplasm	0	7629110
+R-HSA-8940309	3	Expression of PERM1	BlackBoxEvent	Transcriptional activation of mitochondrial biogenesis	nucleoplasm	1	
+R-HSA-1592235	5	Expression of POLG2	BlackBoxEvent	Transcriptional activation of mitochondrial biogenesis	mitochondrial matrix/nucleoplasm	0	19951946
+R-HSA-1592243	5	Expression of POLRMT	BlackBoxEvent	Transcriptional activation of mitochondrial biogenesis	mitochondrial matrix/nucleoplasm	0	16079853
+R-HSA-1368140	8	Expression of PPARGC1A (PGC-1alpha)	BlackBoxEvent	Transcriptional activation of mitochondrial biogenesis	nucleoplasm	1	10643692
+R-HSA-1605535	6	Expression of SIRT3	BlackBoxEvent	Transcriptional activation of mitochondrial biogenesis	mitochondrial matrix/nucleoplasm	0	12374852
+R-HSA-1592241	5	Expression of SSBP1	BlackBoxEvent	Transcriptional activation of mitochondrial biogenesis	mitochondrial matrix/nucleoplasm	0	19951946
+R-HSA-1592246	6	Expression of TFAM	BlackBoxEvent	Transcriptional activation of mitochondrial biogenesis	cytosol/nucleoplasm	0	10412986
+R-HSA-1592232	6	Expression of TFB1M	BlackBoxEvent	Transcriptional activation of mitochondrial biogenesis	mitochondrial matrix/nucleoplasm	0	11809803
+R-HSA-1592252	6	Expression of TFB2M	BlackBoxEvent	Transcriptional activation of mitochondrial biogenesis	mitochondrial matrix/nucleoplasm	0	15684387
+R-HSA-1592239	6	Expression of TWINKLE (TWNK, PEO1)	BlackBoxEvent	Transcriptional activation of mitochondrial biogenesis	mitochondrial matrix/nucleoplasm	0	19951946
+R-HSA-1592240	2	Formation of NRF2	Reaction	Transcriptional activation of mitochondrial biogenesis	nucleoplasm	0	7799916
+R-HSA-1592249	2	NRF1, PPRC1, NRF2 bind the TFAM promoter	Reaction	Transcriptional activation of mitochondrial biogenesis	nucleoplasm	0	11340167
+R-HSA-1592250	2	NRF1, PPRC1:HCFC1:NRF2 bind the TFB1M promoter	Reaction	Transcriptional activation of mitochondrial biogenesis	nucleoplasm	0	15684387
+R-HSA-2466367	2	NRF1, PPRC1:HCFC1:NRF2 bind the TFB2M promoter	Reaction	Transcriptional activation of mitochondrial biogenesis	nucleoplasm	0	15684387
+R-HSA-1592245	2	NRF1:PPARGC1B binds the ALAS1 promoter	Reaction	Transcriptional activation of mitochondrial biogenesis	nucleoplasm	1	
+R-HSA-2466369	2	NRF1:PPARGC1B binds the ATP5B promoter	Reaction	Transcriptional activation of mitochondrial biogenesis	nucleoplasm	1	
+R-HSA-2466370	2	NRF1:PPARGC1B binds the CYCS promoter	Reaction	Transcriptional activation of mitochondrial biogenesis	nucleoplasm	1	
+R-HSA-2466391	2	NRF1:p-PPARGC1A, NRF2 bind the TFAM promoter	Reaction	Transcriptional activation of mitochondrial biogenesis	nucleoplasm	0	11340167
+R-HSA-1592236	2	NRF1:p-PPARGC1A, NRF2 bind the TFB1M promoter	Reaction	Transcriptional activation of mitochondrial biogenesis	nucleoplasm	0	10412986
+R-HSA-2466392	2	NRF1:p-PPARGC1A, NRF2 bind the TFB2M promoter	Reaction	Transcriptional activation of mitochondrial biogenesis	nucleoplasm	0	10412986
+R-HSA-5688289	3	SIRT3 deacetylates ACCS2, GLUD, IDH2, SOD2	Reaction	Transcriptional activation of mitochondrial biogenesis	mitochondrial matrix	0	16788062
+R-HSA-5688276	2	SIRT4 transfers ADPRib to GLUD	Reaction	Transcriptional activation of mitochondrial biogenesis	mitochondrial matrix	0	17715127
+R-HSA-5688294	2	SIRT5 deacetylates Cytochrome C	Reaction	Transcriptional activation of mitochondrial biogenesis	mitochondrial intermembrane space	0	18680753
+R-HSA-1592229	2	TFAM translocates from the cytosol to the mitochondrial matrix	BlackBoxEvent	Transcriptional activation of mitochondrial biogenesis	cytosol/mitochondrial matrix	1	16911507
+R-HSA-9962098	1	CCDC78 gene expression	BlackBoxEvent	Transcriptional regulation of multiciliogenesis	cytosol/nucleoplasm	0	24075808
+R-HSA-9961983	1	CCNO gene expression	BlackBoxEvent	Transcriptional regulation of multiciliogenesis	nucleoplasm	0	24747639
+R-HSA-9961986	1	DEUP1 gene expression	BlackBoxEvent	Transcriptional regulation of multiciliogenesis	cytosol/nucleoplasm	0	24075808
+R-HSA-9960942	1	FOXJ1 gene expression	BlackBoxEvent	Transcriptional regulation of multiciliogenesis	nucleoplasm	0	12818891
+R-HSA-9960750	1	GMNC dimer binds E2F4, E2F5 and TFDP1	Reaction	Transcriptional regulation of multiciliogenesis	nucleoplasm	0	22231168
+R-HSA-9960945	1	GMNC dimer:E2F5,E2F4:TFDP1 bind FOXJ1 promoter	Reaction	Transcriptional regulation of multiciliogenesis	nucleoplasm	0	26882546
+R-HSA-9960763	1	GMNC dimer:E2F5,E2F4:TFDP1 binds TP73 tetramer	Reaction	Transcriptional regulation of multiciliogenesis	nucleoplasm	0	26395491
+R-HSA-9960744	1	GMNC dimer:E2F5,E2F4:TFDP1:TP73 tetramer bind TP73 promoter	Reaction	Transcriptional regulation of multiciliogenesis	nucleoplasm	0	30218642
+R-HSA-9960755	1	GMNC dimerizes	Reaction	Transcriptional regulation of multiciliogenesis	nucleoplasm	0	20383140
+R-HSA-9960760	1	GMNC gene expression	BlackBoxEvent	Transcriptional regulation of multiciliogenesis	nucleoplasm	0	26395491
+R-HSA-9960751	1	GMNN binds MCIDAS dimer:E2F4,E2F5:TFDP1	Reaction	Transcriptional regulation of multiciliogenesis	nucleoplasm	0	21543332
+R-HSA-9945553	1	GRHL family transcription factors dimerize	Reaction	Transcriptional regulation of multiciliogenesis	nucleoplasm	0	12175488
+R-HSA-9945708	1	GRHL2 dimer binds MCIDAS gene	Reaction	Transcriptional regulation of multiciliogenesis	nucleoplasm	0	23690579
+R-HSA-9945716	1	GRHL2-dependent MCIDAS expression	BlackBoxEvent	Transcriptional regulation of multiciliogenesis	nucleoplasm	0	22231168
+R-HSA-9960756	1	MCIDAS dimer binds E2F4, E2F5 and TFDP1	Reaction	Transcriptional regulation of multiciliogenesis	nucleoplasm	0	22231168
+R-HSA-9960764	1	MCIDAS dimer:E2F4,E2F5:TFDP1 bind TP73 gene	Reaction	Transcriptional regulation of multiciliogenesis	nucleoplasm	1	24934224
+R-HSA-9960746	1	MCIDAS dimerizes	Reaction	Transcriptional regulation of multiciliogenesis	nucleoplasm	0	21543332
+R-HSA-9960747	1	MCIDAS- and GMNC-dependent TP73 gene expression	BlackBoxEvent	Transcriptional regulation of multiciliogenesis	nucleoplasm	0	24934224
+R-HSA-9960946	1	RFX2 gene expression	BlackBoxEvent	Transcriptional regulation of multiciliogenesis	nucleoplasm	0	10330134
+R-HSA-9960943	1	RFX3 gene expression	BlackBoxEvent	Transcriptional regulation of multiciliogenesis	nucleoplasm	0	10330134
+R-HSA-9961211	1	TP73 binds MIR34B,C genes	Reaction	Transcriptional regulation of multiciliogenesis	nucleoplasm	0	27257214
+R-HSA-9960947	1	TP73 tetramer binds FOXJ1 gene	Reaction	Transcriptional regulation of multiciliogenesis	nucleoplasm	0	26882546
+R-HSA-9961078	1	TP73 tetramer binds MYB gene	Reaction	Transcriptional regulation of multiciliogenesis	nucleoplasm	0	26947080
+R-HSA-9960938	1	TP73 tetramer binds RFX2 gene	Reaction	Transcriptional regulation of multiciliogenesis	nucleoplasm	0	26947080
+R-HSA-9960944	1	TP73 tetramer binds RFX3 gene	Reaction	Transcriptional regulation of multiciliogenesis	nucleoplasm	0	26947080
+R-HSA-9961215	1	TP73-dependent MIR34B,C expression	BlackBoxEvent	Transcriptional regulation of multiciliogenesis	cytosol/nucleoplasm	0	21602795
+R-HSA-9961082	1	TP73-dependent MYB gene expression	BlackBoxEvent	Transcriptional regulation of multiciliogenesis	nucleoplasm	0	24048590
+R-HSA-9949538	1	miR-449 and miR-34 repress DLL1 mRNA translation	BlackBoxEvent	Transcriptional regulation of multiciliogenesis	cytosol/plasma membrane	0	21602795
+R-HSA-9949534	1	miR-449 and miR-34 repress NOTCH1 mRNA translation	BlackBoxEvent	Transcriptional regulation of multiciliogenesis	cytosol/plasma membrane	0	19714243
+R-HSA-9949530	1	mir-34 RISC binds DLL1 mRNA	Reaction	Transcriptional regulation of multiciliogenesis	cytosol	0	21602795
+R-HSA-9960303	1	mir-34 RISC binds NOTCH1 mRNA	Reaction	Transcriptional regulation of multiciliogenesis	cytosol	0	21602795
+R-HSA-9949533	1	mir-449 RISC binds DLL1 mRNA	Reaction	Transcriptional regulation of multiciliogenesis	cytosol	0	21602795
+R-HSA-9960301	1	mir-449 RISC binds NOTCH1 mRNA	Reaction	Transcriptional regulation of multiciliogenesis	cytosol	0	21602795
+R-HSA-5620914	2	ARF4:GTP binds VxPx-motifs of membrane proteins	Reaction	VxPx cargo-targeting to cilium	Golgi membrane	0	15728366
+R-HSA-5620918	2	ASAP1 dimer binds membrane proteins	Reaction	VxPx cargo-targeting to cilium	Golgi membrane	1	16038802
+R-HSA-5620921	2	ASAP1 recruits RAB11FIP3 and RAB11 to the ciliary targeting complex	Reaction	VxPx cargo-targeting to cilium	Golgi membrane	0	17007872
+R-HSA-5623513	2	ASAP1 stimulates GTPase activity of ARF4	Reaction	VxPx cargo-targeting to cilium	Golgi membrane	0	18685082
+R-HSA-5623525	2	Cargo-carrying vesicles bud from the TGN	BlackBoxEvent	VxPx cargo-targeting to cilium	Golgi-associated vesicle membrane	0	16431365
+R-HSA-5623508	2	GBF1 stimulates nucleotide exchange on ARF4	Reaction	VxPx cargo-targeting to cilium	cytosol	0	17956946
+R-HSA-5623519	2	RAB3IP and RAB8A bind to the ciliary targeting complex	Reaction	VxPx cargo-targeting to cilium	Golgi membrane	0	12221131
+R-HSA-5623521	2	RAB3IP stimulates nucleotide exchange on RAB8A	Reaction	VxPx cargo-targeting to cilium	Golgi membrane	0	12221131
+R-HSA-5623524	2	The exocyst complex binds to RAB3IP in the ciliary targeting complex	Reaction	VxPx cargo-targeting to cilium	Golgi-associated vesicle membrane	0	15158452
+R-HSA-5623527	2	VxPx-containing ciliary membrane proteins are delivered to the ciliary membrane	BlackBoxEvent	VxPx cargo-targeting to cilium	ciliary membrane	0	19454479

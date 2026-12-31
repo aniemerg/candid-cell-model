@@ -1,0 +1,145 @@
+event_id	version	event	kind	parent	compartments	inferred_count	first_pmid
+R-HSA-9943412	1	CHD1 and CHD2 bind H3K4me3 nucleosomes	Reaction	CHD1 and CHD2 subfamily	nucleoplasm	0	10199952
+R-HSA-9943567	1	CHD1:H3K4me3 interacts with post-initiation transcription complexes	Reaction	CHD1 and CHD2 subfamily	nucleoplasm	0	10199952
+R-HSA-9943571	1	CHD2 and MYOD heterodimer bind the MYOG gene	Reaction	CHD1 and CHD2 subfamily	nucleoplasm	1	17717186
+R-HSA-9943614	1	CHD2-dependent H3.3 deposition at MYOG gene	Reaction	CHD1 and CHD2 subfamily	nucleoplasm	1	16077006
+R-HSA-9943620	1	CHD2:MYOD heterodimer dependent MYOG gene expression	BlackBoxEvent	CHD1 and CHD2 subfamily	nucleoplasm	0	22569126
+R-HSA-9759141	4	AcK-NFE2L2, CHD6 and MAFK bind NQO1 gene	Reaction	CHD6, CHD7, CHD8, CHD9 subfamily	nucleoplasm	1	11309284
+R-HSA-9759186	4	AcK-NFE2L2- dependent NQO1 gene expression	BlackBoxEvent	CHD6, CHD7, CHD8, CHD9 subfamily	cytosol/nucleoplasm	0	10706635
+R-HSA-9944087	1	CHD6-9-dependent ATP hydrolysis	Reaction	CHD6, CHD7, CHD8, CHD9 subfamily	nucleoplasm	0	16095617
+R-HSA-9944450	1	CHD7 and CHD8 bind FAM124B	Reaction	CHD6, CHD7, CHD8, CHD9 subfamily	nucleoplasm	0	20453063
+R-HSA-9944419	1	CHD8 and CHD7 bind CTCF	Reaction	CHD6, CHD7, CHD8, CHD9 subfamily	nucleoplasm	0	16949368
+R-HSA-9944456	1	CHD8 binds WDR5	Reaction	CHD6, CHD7, CHD8, CHD9 subfamily	nucleoplasm	0	15960975
+R-HSA-5368580	5	CHD8 binds beta-catenin to negatively regulate WNT-dependent gene expression	Reaction	CHD6, CHD7, CHD8, CHD9 subfamily	nucleoplasm	0	10921920
+R-HSA-9944423	1	CHD8:CTCF-dependent repression of maternal IGF2 gene expression	BlackBoxEvent	CHD6, CHD7, CHD8, CHD9 subfamily	nucleoplasm	0	16949368
+R-HSA-9944652	1	CHD8:CTNNB1 represses AXIN2 expression	BlackBoxEvent	CHD6, CHD7, CHD8, CHD9 subfamily	cytosol/nucleoplasm	0	10921920
+R-HSA-9944649	1	CHD8:CTNNB1 represses DKK2 expression	BlackBoxEvent	CHD6, CHD7, CHD8, CHD9 subfamily	cytosol/nucleoplasm	0	10921920
+R-HSA-9944646	1	CHD8:CTNNB1 represses NKD2 expression	BlackBoxEvent	CHD6, CHD7, CHD8, CHD9 subfamily	cytosol/nucleoplasm	0	10921920
+R-HSA-9940460	1	ChAHP binds SINE elements	Reaction	ChAHP complex assembly	nucleoplasm	1	29795351
+R-HSA-9940473	1	ChAHP2 binds H3K9me3 at LTR and LINE elements	Reaction	ChAHP complex assembly	nucleoplasm	1	11242053
+R-HSA-9940477	1	Formation of ChAHP complex	Reaction	ChAHP complex assembly	nucleoplasm	0	24531329
+R-HSA-9940466	1	Formation of ChAHP2 complex	Reaction	ChAHP complex assembly	nucleoplasm	1	29795351
+R-HSA-8865613	4	BRWD1 binds AcK(9,14,18,79)-p(S10,T11)-histone H3	Reaction	Chromatin modifying enzymes	nucleoplasm	0	22464331
+R-HSA-8865605	5	BRWD1 binds SMARCA4	Reaction	Chromatin modifying enzymes	nucleoplasm	0	12889071
+R-HSA-3247569	2	PADI4 deiminates Histones	Reaction	Chromatin modifying enzymes	nucleoplasm	0	15339660
+R-HSA-1183128	2	PADIs:Ca2+ deiminate L-Arg to L-Cit in proteins	Reaction	Chromatin modifying enzymes	cytosol	0	11069618
+R-HSA-9934023	1	Formation of neural BAF (nBAF)	Reaction	Formation of neuronal progenitor and neuronal BAF (npBAF and nBAF)	nucleoplasm	1	12368262
+R-HSA-9934021	1	Formation of neuronal progenitor BAF (npBAF)	Reaction	Formation of neuronal progenitor and neuronal BAF (npBAF and nBAF)	nucleoplasm	0	17640523
+R-HSA-9932437	1	ARID1 binds SMARCC1 dimer:SMARCD1:SMARCE1:SMARCB1	Reaction	Formation of the canonical BAF (cBAF) complex	nucleoplasm	0	22952240
+R-HSA-9932836	1	DPF1,2,3 binds SMARCC1 dimer:SMARCD1:SMARCE1:SMARCB1:ARID1	Reaction	Formation of the canonical BAF (cBAF) complex	nucleoplasm	0	17640523
+R-HSA-9932450	1	SMARCD1 binds SMARCC1 homodimer	Reaction	Formation of the canonical BAF (cBAF) complex	nucleoplasm	0	19279220
+R-HSA-9932447	1	SMARCE1 and SMARCB1 bind SMARCC1 dimer:SMARCD1	Reaction	Formation of the canonical BAF (cBAF) complex	nucleoplasm	0	27941797
+R-HSA-9933238	1	SS18-containing ATPase complex binds SMARCC1 dimer:SMARCD1:SMARCE1:SMARCB1:ARID1:DPF1,2,3	Reaction	Formation of the canonical BAF (cBAF) complex	nucleoplasm	0	23644491
+R-HSA-9934028	1	ARID1A binds SMARCC1:SMARCC2 dimer:SMARCD1:SMARCE1:SMARCB1	Reaction	Formation of the embryonic stem cell BAF (esBAF) complex	nucleoplasm	0	19279218
+R-HSA-9934022	1	DPF2, PHF10 bind SMARCC1:SMARCC2 dimer:SMARD1:ARID1A	Reaction	Formation of the embryonic stem cell BAF (esBAF) complex	nucleoplasm	0	19279218
+R-HSA-9934024	1	SMARCA4, BCL11A,B-containing ATPase module binds SMARCC1:SMACC2 dimer:SMARCD1:SMARCE1:SMARCB1:ARID1A:DPF2, PHF10	Reaction	Formation of the embryonic stem cell BAF (esBAF) complex	nucleoplasm	0	19279220
+R-HSA-9934027	1	SMARCC1 and SMARCC2 bind SMARCD1	Reaction	Formation of the embryonic stem cell BAF (esBAF) complex	nucleoplasm	0	19279218
+R-HSA-9934026	1	SMARCE1 and SMARCB1 bind SMARCC1:SMARCC2 dimer:SMARCD1	Reaction	Formation of the embryonic stem cell BAF (esBAF) complex	nucleoplasm	0	19279218
+R-HSA-9932443	1	BICRA, BICRAL and BRD9 bind SMARCC dimer:SMARCDs	Reaction	Formation of the non-canonical BAF (ncBAF) complex	nucleoplasm	0	21555454
+R-HSA-9933236	1	SS18-containing ATPase complex binds SMARCC dimer:SMARCDs:BICRAs:BRD9	Reaction	Formation of the non-canonical BAF (ncBAF) complex	nucleoplasm	0	30343899
+R-HSA-9932440	1	ARID2 binds SMARCC dimer:SMARCDs:SMARCE1:SMARCB1	Reaction	Formation of the polybromo-BAF (pBAF) complex	nucleoplasm	0	15640446
+R-HSA-9932832	1	BRD7 binds SMARCC dimer:SMARCDs:SMARCE1:SMARCB1:ARID2	Reaction	Formation of the polybromo-BAF (pBAF) complex	nucleoplasm	0	16265664
+R-HSA-9933237	1	PBRM1-containing ATPase complex binds SMARCC dimer:SMARCDs:SMARCE1:SMARCB1:ARID2:BRD&:PHF10	Reaction	Formation of the polybromo-BAF (pBAF) complex	nucleoplasm	0	28945250
+R-HSA-9932843	1	PHF10 binds SMARCC dimer:SMARCDs:SMARCE1:SMARCB1:ARID2:BRD7	Reaction	Formation of the polybromo-BAF (pBAF) complex	nucleoplasm	0	30343899
+R-HSA-9932448	1	SMARCC binds SMARCD	Reaction	Formation of the polybromo-BAF (pBAF) complex	nucleoplasm	0	10078207
+R-HSA-9932449	1	SMARCE1 and SMARCB1 bind SMARCC dimer:SMARCDs	Reaction	Formation of the polybromo-BAF (pBAF) complex	nucleoplasm	0	27941797
+R-HSA-3318415	2	ATF2 acetylates histone H2B, H4	Reaction	HATs acetylate histones	nucleoplasm	0	10821277
+R-HSA-3697920	2	CLOCK acetylates lysine-10 of histone H3, H4	Reaction	HATs acetylate histones	nucleoplasm	1	
+R-HSA-5144542	2	CLOCK acetylates lysine-15 of histone H3, H4	Reaction	HATs acetylate histones	nucleoplasm	1	
+R-HSA-3697008	2	CREBBP acetylates histone H2B, H3, H4	Reaction	HATs acetylate histones	nucleoplasm	1	
+R-HSA-3662335	2	EP300 acetylates histone H2A, H2B, H3, H4	Reaction	HATs acetylate histones	nucleoplasm	0	9880483
+R-HSA-3301345	2	Elongator complex acetylates replicative histone H3, H4	Reaction	HATs acetylate histones	nucleoplasm	1	
+R-HSA-3301237	3	KAT2 complexes acetylate histone H3	Reaction	HATs acetylate histones	nucleoplasm	1	
+R-HSA-3318486	2	KAT6A, KAT6B-containing ING5 complexes acetylate replicative histone H3	Reaction	HATs acetylate histones	nucleoplasm	0	16387653
+R-HSA-3318413	2	KAT7-containing ING4/5 complexes acetylate Me3K-histone H3	Reaction	HATs acetylate histones	nucleoplasm	0	18381289
+R-HSA-3321883	3	MSL acetylates histone H4	Reaction	HATs acetylate histones	nucleoplasm	0	10786633
+R-HSA-5579018	2	NCOA1(868-1441) binds PAX3(1-319)	Reaction	HATs acetylate histones	nucleoplasm	0	15313887
+R-HSA-5579023	2	NCOA2(869-1464) binds KAT6A(1-1118)	Reaction	HATs acetylate histones	nucleoplasm	0	9558366
+R-HSA-3321805	3	NSL acetylates histone H4	Reaction	HATs acetylate histones	nucleoplasm	0	20018852
+R-HSA-3321975	2	NuA4 complex acetylates histone H2A, HIST1H4	Reaction	HATs acetylate histones	nucleoplasm	1	
+R-HSA-3662318	2	Type B histone acetlytransferase complex acetylates histone H4	Reaction	HATs acetylate histones	nucleoplasm	0	9427644
+R-HSA-3782655	2	HDAC10 deacetylates histone	Reaction	HDACs deacetylate histones	nucleoplasm	0	11739383
+R-HSA-3777129	2	HDAC3 containing complexes deacetylate histone	Reaction	HDACs deacetylate histones	nucleoplasm	0	11509652
+R-HSA-3782637	2	HDAC8 deacetylates histones	Reaction	HDACs deacetylate histones	nucleoplasm	0	10748112
+R-HSA-5661122	2	JMJD6 demethylates Me2R3-histone H3	Reaction	HDMs demethylate histones	nucleoplasm	0	17947579
+R-HSA-5661125	2	JMJD6 demethylates Me2sR4-HIST1H4	Reaction	HDMs demethylate histones	nucleoplasm	0	17947579
+R-HSA-4754176	2	JMJD6 demethylates MeR3-histone H3	Reaction	HDMs demethylate histones	nucleoplasm	0	17947579
+R-HSA-5661124	2	JMJD6 demethylates MeR4-HIST1H4	Reaction	HDMs demethylate histones	nucleoplasm	0	17947579
+R-HSA-5661123	3	KDM1A, KDM1B demethylate Me2K5-histone H3	Reaction	HDMs demethylate histones	nucleoplasm	0	15620353
+R-HSA-3214912	2	KDM1A, KDM1B demethylate MeK5-histone H3	Reaction	HDMs demethylate histones	nucleoplasm	0	15620353
+R-HSA-5661114	4	KDM2A, KDM2B, KDM4A demethylate Me2K37-histone H3	Reaction	HDMs demethylate histones	nucleoplasm	0	16362057
+R-HSA-4722133	3	KDM2A, KDM2B, KDM4A demethylate MeK37-histone H3	Reaction	HDMs demethylate histones	nucleoplasm	0	16362057
+R-HSA-5661115	2	KDM3A, KDM3B, KDM7A, PHF2:ARID5B, PHF8 demethylate Me2K10-histone H3	Reaction	HDMs demethylate histones	nucleoplasm	0	16603237
+R-HSA-4724284	2	KDM3A, KDM3B, KDM7A, PHF2:ARID5B, PHF8 demethylate MeK10-histone H3	Reaction	HDMs demethylate histones	nucleoplasm	0	16603237
+R-HSA-4724279	2	KDM4A, KDM4B, KDM4C, KDM4D demethylate Me2K10-histone H3	Reaction	HDMs demethylate histones	nucleoplasm	0	16603238
+R-HSA-5661120	3	KDM4A, KDM4B, KDM4C, KDM4D, MINA demethylate Me3K10-histone H3	Reaction	HDMs demethylate histones	nucleoplasm	0	16603238
+R-HSA-4754181	2	KDM5A-D demethylate Me2K5-histone H3	Reaction	HDMs demethylate histones	nucleoplasm	0	17310255
+R-HSA-5661116	3	KDM5A-D demethylate Me3K5-histone H3	Reaction	HDMs demethylate histones	nucleoplasm	0	17310255
+R-HSA-4754187	2	KDM6A, KDM6B, KDM7A demethylate Me2K28-histone H3	Reaction	HDMs demethylate histones	nucleoplasm	0	17713478
+R-HSA-5661121	3	KDM6A, KDM6B, KDM7A demethylate Me3K28-histone H3	Reaction	HDMs demethylate histones	nucleoplasm	0	17713478
+R-HSA-5423117	2	PHF8 demethylates MeK21-histone H4	Reaction	HDMs demethylate histones	nucleoplasm	0	20622853
+R-HSA-9940948	1	GATAD2A NuRD binds ZMYND8:ZNF532:ZNF592:ZNF687	Reaction	Interaction of NuRD complexes with transcription factors	nucleoplasm	0	21620140
+R-HSA-9944893	1	NuRD binds Ikaros family member proteins	Reaction	Interaction of NuRD complexes with transcription factors	nucleoplasm	0	10204490
+R-HSA-9944706	1	NuRD binds TCF19 at FBP1 gene	Reaction	Interaction of NuRD complexes with transcription factors	nucleoplasm	0	29042441
+R-HSA-9944712	1	NuRD binds TCF19 at G6PC gene	Reaction	Interaction of NuRD complexes with transcription factors	nucleoplasm	0	29042441
+R-HSA-9944714	1	NuRD binds TCF19 at PCK1 gene	Reaction	Interaction of NuRD complexes with transcription factors	nucleoplasm	0	29042441
+R-HSA-9941704	1	NuRD deacetylates telomeric nucleosomes	Reaction	Interaction of NuRD complexes with transcription factors	nucleoplasm	0	25150861
+R-HSA-9941744	2	PHF6 binds NuRD	Reaction	Interaction of NuRD complexes with transcription factors	nucleoplasm	0	21514168
+R-HSA-9944719	1	TCF19:NuRD represses FBP1 gene expression	BlackBoxEvent	Interaction of NuRD complexes with transcription factors	cytosol/nucleoplasm	0	29042441
+R-HSA-9944724	1	TCF19:NuRD represses G6PC gene expression	BlackBoxEvent	Interaction of NuRD complexes with transcription factors	endoplasmic reticulum membrane/nucleoplasm	0	29042441
+R-HSA-9944729	1	TCF19:NuRD represses PCK1 gene expression	BlackBoxEvent	Interaction of NuRD complexes with transcription factors	cytosol/nucleoplasm	0	29042441
+R-HSA-9941697	1	ZNF827 and NR2C2,NR2F2 recruit NuRD to telomeric chromatin	Reaction	Interaction of NuRD complexes with transcription factors	nucleoplasm	0	25150861
+R-HSA-9940468	1	CHD and CDK2AP subunits are recruited to NuRD	Reaction	NuRD complex assembly	nucleoplasm	0	19927129
+R-HSA-9940470	1	GATAD2A is SUMOylated	Reaction	NuRD complex assembly	nucleoplasm	0	16738318
+R-HSA-9940458	1	GATAD2B is SUMOylated	Reaction	NuRD complex assembly	nucleoplasm	0	16738318
+R-HSA-9938418	1	HDAC1, 2 bind MTA1, 2, 3 and RBBP4,7	Reaction	NuRD complex assembly	nucleoplasm	0	15920470
+R-HSA-9940462	1	MBD2, MBD3 and GATAD2A, GATAD2B bind core NuRD complex	Reaction	NuRD complex assembly	nucleoplasm	0	12183469
+R-HSA-9941683	1	MBD3L1 binds MBD2 NuRD core complex	Reaction	NuRD complex assembly	nucleoplasm	0	12504854
+R-HSA-9940474	1	MBD3L2 binds MBD3 NuRD core complex	Reaction	NuRD complex assembly	nucleoplasm	0	12504854
+R-HSA-9944092	1	NuRD deacetylates nucleosomes	Reaction	NuRD complex assembly	nucleoplasm	0	23791785
+R-HSA-9944091	1	NuRD hydrolyzes ATP to affect nucleosome organization	Reaction	NuRD complex assembly	nucleoplasm	0	15643425
+R-HSA-9938437	1	PWWP2A, PWWP2B bind HDAC1,2:MTA1,MTA2,MTA3:RPPB4,RPPB7	Reaction	NuRD complex assembly	nucleoplasm	0	30228260
+R-HSA-5159250	2	ATF7IP binds SETDB1	Reaction	PKMTs methylate histone lysines	nucleoplasm	0	14536086
+R-HSA-5244692	5	Core MLL complex, SMYD3, PRDM9 methylate dimethyl-lysine-5 of histone H3 (H3K4)	Reaction	PKMTs methylate histone lysines	nucleoplasm	0	12670868
+R-HSA-5649799	2	DOT1L (KMT4) methylates dimethyl-lysine-80 of histone H3 (H3K79)	Reaction	PKMTs methylate histone lysines	nucleoplasm	0	12123582
+R-HSA-5649801	2	DOT1L (KMT4) methylates lysine-80 of histone H3 (H3K79)	Reaction	PKMTs methylate histone lysines	nucleoplasm	0	12123582
+R-HSA-5649764	2	DOT1L (KMT4) methylates methyl-lysine-80 of histone H3 (H3K79)	Reaction	PKMTs methylate histone lysines	nucleoplasm	0	12123582
+R-HSA-5634750	2	EHMT1:EHMT2 (KMT1D:KMT1C) methylates lysine-10 of histone H3 (H3K9)	Reaction	PKMTs methylate histone lysines	nucleoplasm	0	12130538
+R-HSA-5634729	2	EHMT1:EHMT2 (KMT1D:KMT1C) methylates methyl-lysine-10 of histone H3 (H3K9)	Reaction	PKMTs methylate histone lysines	nucleoplasm	0	12130538
+R-HSA-5634802	3	MECOM (KMT8E), PRDM16 (KMT8F) methylate lysine-10 of replicative histone H3 (H3K9)	Reaction	PKMTs methylate histone lysines	cytosol	0	22939622
+R-HSA-5638332	2	PRC2 (EZH2) Core:AEBP2 methylates lysine-28 of histone H3 (H3K27)	Reaction	PKMTs methylate histone lysines	nucleoplasm	0	
+R-HSA-5638141	2	SETD2 (KMT3A) methylates dimethyl-lysine-37 of histone H3 (H3K36)	Reaction	PKMTs methylate histone lysines	nucleoplasm	0	16118227
+R-HSA-5159245	3	SETD3, SETD7 (KMT7), WHSC1L1 (KMT3F), Core MLL complex methylate lysine-5 of histone H3 (H3K4)	Reaction	PKMTs methylate histone lysines	nucleoplasm	0	12453418
+R-HSA-8865237	2	SETD6 methylates RELA in the NFkB complex	Reaction	PKMTs methylate histone lysines	nucleoplasm	0	21131967
+R-HSA-5423038	2	SETD8 (KMT5A) methylates lysine-21 of histone H4 (H4K20)	Reaction	PKMTs methylate histone lysines	nucleoplasm	0	15964846
+R-HSA-4827382	3	SUV39H1 (KMT1A), SUV39H2 (KTM1B), SETDB1 (KMT1E), SETDB2 (KMT1F) methylate dimethyl-lysine-10 of histone H3 (H3K9)	Reaction	PKMTs methylate histone lysines	nucleoplasm	0	10949293
+R-HSA-5651654	2	SUV420H1 (KMT5B), SUV420H2 (KMT5C), (possibly SMYD3 (KMT3E)) methylate methyl-lysine-21 of histone H4 (H4K20)	Reaction	PKMTs methylate histone lysines	nucleoplasm	0	15145825
+R-HSA-5651657	2	SUV420H1, SUV420H2, (possibly SMYD3 (KMT3E)) methylate dimethyl-lysine-21 of histone H4 (H4K20)	Reaction	PKMTs methylate histone lysines	nucleoplasm	0	15145825
+R-HSA-5638333	2	WHSC1 (KMT3G) methylates lysine-28 of histone H3 (H3K27)	Reaction	PKMTs methylate histone lysines	nucleoplasm	0	18172012
+R-HSA-4827383	3	WHSC1 (KMT3G), NSD1 (KMT3B), SMYD2 (KMT3C) methylate lysine-37 of histone H3 (H3K36)	Reaction	PKMTs methylate histone lysines	nucleoplasm	0	16805913
+R-HSA-5638157	3	WHSC1 (KMT3G), NSD1 (KMT3B), SMYD2 (KMT3C), ASH1L methylate methyl-lysine-37 of histone H3 (H3K36)	Reaction	PKMTs methylate histone lysines	nucleoplasm	0	16805913
+R-HSA-5649802	2	WHSC1L1 (KMT3F) methylates dimethyl-lysine-28 of histone H3 (H3K27)	Reaction	PKMTs methylate histone lysines	nucleoplasm	0	16682010
+R-HSA-5649800	2	WHSC1L1 (KMT3F) methylates methyl-lysine-28 of histone H3 (H3K27)	Reaction	PKMTs methylate histone lysines	nucleoplasm	0	16682010
+R-HSA-5637686	3	WHSC1L1 (KMT3F), Core MLL complex, SMYD3 (KMT3E) methylate methyl-lysine-5 of histone H3 (H3K4)	Reaction	PKMTs methylate histone lysines	nucleoplasm	0	12670868
+R-HSA-5205822	2	CARM1 methylates arginine-18 (H3R17) of histone H3	Reaction	RMTs methylate histone arginines	nucleoplasm	0	11747826
+R-HSA-5229010	2	CARM1 methylates arginine-27 of histone H3 (H3R26)	Reaction	RMTs methylate histone arginines	nucleoplasm	0	11341840
+R-HSA-5205824	2	CARM1, PRMT6 methylate arginine-3 of histone H3 (H3R2)	Reaction	RMTs methylate histone arginines	nucleoplasm	0	11341840
+R-HSA-5205799	3	CCND1:CDK4:PRMT5:pT5-WDR77 methylates arginine-9 of histone H3 (H3R8)	Reaction	RMTs methylate histone arginines	nucleoplasm	0	15485929
+R-HSA-5661117	2	CCND1:CDK4:PRMT5:pT5-WDR77 methylates methyl-arginine-9 of histone H3	Reaction	RMTs methylate histone arginines	nucleoplasm	0	15485929
+R-HSA-3215385	2	CDK4 in CCND1:CDK4:PRMT5:WDR77 phosphorylates WDR77	Reaction	RMTs methylate histone arginines	nucleoplasm	0	20951943
+R-HSA-3215426	2	COPRS binds CCND1:CDK4:PRMT5:pT5-WDR77	Reaction	RMTs methylate histone arginines	nucleoplasm	0	18404153
+R-HSA-5205861	3	COPRS:CCND1:CDK4:PRMT5:pT5-WDR77 methylates arginine-4 of histone H4 (H4R3)	Reaction	RMTs methylate histone arginines	nucleoplasm	0	15485929
+R-HSA-5212679	2	DNMT3A binds Me2sR4-HIST1H4	Reaction	RMTs methylate histone arginines	nucleoplasm	0	19234465
+R-HSA-5205867	2	PRMT1 methylates arginine-12 of histone H2A (H2AR11)	Reaction	RMTs methylate histone arginines	nucleoplasm	0	21774791
+R-HSA-5205798	2	PRMT1,PRMT6 methylate arginine-4 of histone H4	Reaction	RMTs methylate histone arginines	nucleoplasm	0	11448779
+R-HSA-5661126	2	PRMT1,PRMT6 methylate methyl-lysine-4 of histone H4	Reaction	RMTs methylate histone arginines	nucleoplasm	0	11448779
+R-HSA-8879123	3	PRMT3 transfers 3xCH3 from 3xAdoMet to RPS2	Reaction	RMTs methylate histone arginines	cytosol	0	9642256
+R-HSA-3215406	4	PRMT5 binds WDR77	Reaction	RMTs methylate histone arginines	nucleoplasm	0	11756452
+R-HSA-5218952	2	PRMT5:WDR77, PRMT7 methylate arginine-3 of histone H3 (H3R2)	Reaction	RMTs methylate histone arginines	nucleoplasm	0	22231400
+R-HSA-5216234	2	PRMT5:pT5-WDR77 methylates arginine-4 of histone H2A (H2AR3)	BlackBoxEvent	RMTs methylate histone arginines	nucleoplasm	0	15485929
+R-HSA-5205820	2	PRMT6 methylates arginine-4 of histone H2A (H2AR3)	Reaction	RMTs methylate histone arginines	nucleoplasm	0	18079182
+R-HSA-5229203	2	PRMT6 methylates histone H2A arginine-30 (H2AR29)	Reaction	RMTs methylate histone arginines	nucleoplasm	0	21774791
+R-HSA-5225649	3	RBBP7 binds histone H3	Reaction	RMTs methylate histone arginines	nucleoplasm	0	22231400
+R-HSA-3215448	2	SWI/SNF chromatin remodelling complex enhances MEP50:PRMT5 methyltransferase activity	Reaction	RMTs methylate histone arginines	nucleoplasm	0	15485929
+R-HSA-5225602	2	WDR5 binds Me2sR3-replicative histone H3	Reaction	RMTs methylate histone arginines	nucleoplasm	0	22231400
+R-HSA-9988507	1	PHF6 binds SWI/SNF complexes	Reaction	SWI/SNF chromatin remodelers	nucleoplasm	0	22720776

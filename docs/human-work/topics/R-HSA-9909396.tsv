@@ -1,0 +1,113 @@
+event_id	version	event	kind	parent	compartments	inferred_count	first_pmid
+R-HSA-9859709	1	AMPK phosphorylates CKIepsilon	Reaction	AMP and AMPK regulate the circadian clock	cytosol	1	
+R-HSA-9859676	1	AMPK phosphorylates CRY1 on serine-71 and serine-280	Reaction	AMP and AMPK regulate the circadian clock	nucleoplasm	1	
+R-HSA-9859659	1	FBXL3 binds p-S71,S280-CRY1	Reaction	AMP and AMPK regulate the circadian clock	nucleoplasm	1	
+R-HSA-9983883	1	p-S389-CSNK1E (p-S389-CKIepsilon) phosphorylates PER2	Reaction	AMP and AMPK regulate the circadian clock	cytosol	1	
+R-HSA-879782	6	Expression of AVP	BlackBoxEvent	BMAL1:CLOCK,NPAS2 activates circadian expression	extracellular region/nucleoplasm	1	2991279
+R-HSA-549424	7	Expression of CCRN4L (NOCTURNIN)	BlackBoxEvent	BMAL1:CLOCK,NPAS2 activates circadian expression	nucleoplasm	0	18587630
+R-HSA-879798	5	Expression of DEC1 (BHLHE40, BHLHB2)	BlackBoxEvent	BMAL1:CLOCK,NPAS2 activates circadian expression	nucleoplasm	1	14672706
+R-HSA-879770	5	Expression of DEC2 (BHLHE41, BHLHB3)	BlackBoxEvent	BMAL1:CLOCK,NPAS2 activates circadian expression	nucleoplasm	1	11162494
+R-HSA-549428	6	Expression of FACTOR VII (F7)	BlackBoxEvent	BMAL1:CLOCK,NPAS2 activates circadian expression	endoplasmic reticulum lumen/nucleoplasm	1	8618898
+R-HSA-8878679	5	Expression of KLF15	BlackBoxEvent	BMAL1:CLOCK,NPAS2 activates circadian expression	nucleoplasm	1	
+R-HSA-1368889	7	Expression of NAMPT (NamPRT, PBEF, Visfatin)	BlackBoxEvent	BMAL1:CLOCK,NPAS2 activates circadian expression	cytosol/nucleoplasm	1	11241162
+R-HSA-879724	6	Expression of PPARA	BlackBoxEvent	BMAL1:CLOCK,NPAS2 activates circadian expression	nucleoplasm	1	19710929
+R-HSA-549364	7	Expression of SERPINE1 (PAI-1)	BlackBoxEvent	BMAL1:CLOCK,NPAS2 activates circadian expression	extracellular region/nucleoplasm	0	11018023
+R-HSA-5663165	4	p-S90-BMAL1:p-T451,T461-CLOCK binds AVP gene	Reaction	BMAL1:CLOCK,NPAS2 activates circadian expression	nucleoplasm	1	12130638
+R-HSA-5663170	4	p-S90-BMAL1:p-T451,T461-CLOCK binds BHLHE40 gene	Reaction	BMAL1:CLOCK,NPAS2 activates circadian expression	nucleoplasm	0	14672706
+R-HSA-5663105	4	p-S90-BMAL1:p-T451,T461-CLOCK binds BHLHE41 (DEC2) gene	Reaction	BMAL1:CLOCK,NPAS2 activates circadian expression	nucleoplasm	1	
+R-HSA-5663138	4	p-S90-BMAL1:p-T451,T461-CLOCK binds CCRN4L (NOCTURNIN) gene	Reaction	BMAL1:CLOCK,NPAS2 activates circadian expression	nucleoplasm	0	18587630
+R-HSA-8878702	4	p-S90-BMAL1:p-T451,T461-CLOCK binds KLF15 gene	Reaction	BMAL1:CLOCK,NPAS2 activates circadian expression	nucleoplasm	1	
+R-HSA-5663122	4	p-S90-BMAL1:p-T451,T461-CLOCK binds NAMPT gene	Reaction	BMAL1:CLOCK,NPAS2 activates circadian expression	nucleoplasm	1	
+R-HSA-5663156	4	p-S90-BMAL1:p-T451,T461-CLOCK binds PPARA gene	Reaction	BMAL1:CLOCK,NPAS2 activates circadian expression	nucleoplasm	1	15500444
+R-HSA-5663124	4	p-S90-BMAL1:p-T451,T461-CLOCK binds SERPINE1 gene	Reaction	BMAL1:CLOCK,NPAS2 activates circadian expression	nucleoplasm	0	12406875
+R-HSA-5663127	4	p-S90-BMAL1:p-T451,T461-CLOCK,NPAS2 binds F7 gene	Reaction	BMAL1:CLOCK,NPAS2 activates circadian expression	nucleoplasm	1	
+R-HSA-9932510	1	BTRC:CUL1:SKP1:RBX1 (SCF-beta-TrCP1) ubiquitinylates phosphorylated PER1,2,3	BlackBoxEvent	Degradation of CRY and PER proteins	cytosol	1	15917222
+R-HSA-9932506	1	BTRC:CUL1:SKP1:RBX1 binds phosphorylated PER protein	Reaction	Degradation of CRY and PER proteins	cytosol	1	15917222
+R-HSA-9932869	1	FBXL21:CUL1:SKP1:RBX1 binds phosphorylated CRY1,2	Reaction	Degradation of CRY and PER proteins	cytosol	1	
+R-HSA-9932859	1	FBXL21:CUL1:SKP1:RBX1 ubiquitinylates phosphorylated CRY1,2	BlackBoxEvent	Degradation of CRY and PER proteins	cytosol	1	
+R-HSA-9932535	1	FBXL3:CUL1:SKP1:RBX1 binds phosphorylated CRY1,2	Reaction	Degradation of CRY and PER proteins	nucleoplasm	1	
+R-HSA-9932512	1	FBXL3:CUL1:SKP1:RBX1 ubiquitinylates phosphorylated CRY1,2	BlackBoxEvent	Degradation of CRY and PER proteins	nucleoplasm	1	23452856
+R-HSA-9934884	1	Proteolysis of K48polyUb,p-S-CRY1,2	BlackBoxEvent	Degradation of CRY and PER proteins	nucleoplasm	1	23452856
+R-HSA-9934893	1	Proteolysis of K48polyUb-K,p-S-PER1,2,3	BlackBoxEvent	Degradation of CRY and PER proteins	cytosol	0	15917222
+R-HSA-9934887	1	Proteolysis of K48polyUb-K107,p-S-CRY1,K48polyUb-K126,p-S-CRY2	BlackBoxEvent	Degradation of CRY and PER proteins	cytosol	1	
+R-HSA-1368140	8	Expression of PPARGC1A (PGC-1alpha)	BlackBoxEvent	Expression of BMAL (ARNTL), CLOCK, and NPAS2	nucleoplasm	1	10643692
+R-HSA-1368069	6	NR1D1 (REV-ERBA) binds heme, the BMAL1 (ARNTL) gene, and recruits corepressors	Reaction	Expression of BMAL (ARNTL), CLOCK, and NPAS2	nucleoplasm	0	15761026
+R-HSA-5663271	4	NR1D1 (REV-ERBA) binds heme, the CLOCK gene, and recruits corepressors	Reaction	Expression of BMAL (ARNTL), CLOCK, and NPAS2	nucleoplasm	0	21479263
+R-HSA-5663245	4	NR1D1 (REV-ERBA) binds heme, the NPAS2 gene, and recruits corepressors	Reaction	Expression of BMAL (ARNTL), CLOCK, and NPAS2	nucleoplasm	0	20817722
+R-HSA-5663246	3	RORA and EP300 bind NPAS2 gene	Reaction	Expression of BMAL (ARNTL), CLOCK, and NPAS2	nucleoplasm	1	24196956
+R-HSA-1368065	11	RORA and PPARA positively regulate and NR1D1 negatively regulates expression of NPAS2	BlackBoxEvent	Expression of BMAL (ARNTL), CLOCK, and NPAS2	cytosol/nucleoplasm	1	24196956
+R-HSA-9911580	1	RORA,B,C positively regulates expression and NR1D1 (REV-ERBA) negatively regulates expression of BMAL1 (ARNTL)	BlackBoxEvent	Expression of BMAL (ARNTL), CLOCK, and NPAS2	cytosol/nucleoplasm	1	21628546
+R-HSA-9911560	1	RORA,B,C, EP300, PPARGC1A, NRIP1 bind BMAL1 (ARNTL) gene	Reaction	Expression of BMAL (ARNTL), CLOCK, and NPAS2	nucleoplasm	1	21628546
+R-HSA-9932081	1	RORA,C and coactivators bind the CLOCK gene	Reaction	Expression of BMAL (ARNTL), CLOCK, and NPAS2	nucleoplasm	1	12377782
+R-HSA-9932070	1	RORA,C and coactivators positively regulate and NR1D1 (REV-ERBA) negatively regulates expression of CLOCK	BlackBoxEvent	Expression of BMAL (ARNTL), CLOCK, and NPAS2	cytosol/nucleoplasm	1	10198158
+R-HSA-9961796	1	CLOCK acetylates BMAL1 in p-S90-BMAL1:p-T451,T461,S440,S441-CLOCK:Nucleosome:NAMPT gene	Reaction	NAD+ and Sirtuins regulate the circadian clock	nucleoplasm	1	
+R-HSA-9961809	1	CLOCK acetylates BMAL1 in p-S90-BMAL1:p-T451,T461:S440,S441,S446-CLOCK:Nucleosome:SIRT1 gene	Reaction	NAD+ and Sirtuins regulate the circadian clock	nucleoplasm	1	
+R-HSA-9961803	1	CLOCK acetylates Histone H3 and Histone H4 in p-S90,Ac-K538-BMAL1:p-T451,T461,S440,S441,S446-CLOCK:Nucleosome:NAMPT gene	Reaction	NAD+ and Sirtuins regulate the circadian clock	nucleoplasm	1	
+R-HSA-9961808	1	CLOCK acetylates Histone H3 and Histone H4 in p-S90,Ac-K538-BMAL1:p-T451,T461,S440,S441,S446-CLOCK:Nucleosome:SIRT1 gene	Reaction	NAD+ and Sirtuins regulate the circadian clock	nucleoplasm	1	
+R-HSA-9961806	1	NAD+ translocates from the cytosol to the nucleoplasm	BlackBoxEvent	NAD+ and Sirtuins regulate the circadian clock	cytosol/nucleoplasm	1	
+R-HSA-9961800	1	NAMPT transfers 5-phosphoribose from 5-phosphoribose-1-pyrophosphate (PRPP) to nicotinamide (NAM), yielding nicotinamide mononucleotide (NMN) and pyrophosphate	Reaction	NAD+ and Sirtuins regulate the circadian clock	nucleoplasm	0	19666527
+R-HSA-9961787	1	NAMPT transfers 5-phosphoribose from 5-phosphoribosyl-1-pyrophosphate (PRPP) to nicotinamide (NAM) , yielding nicotinamide mononucleotide (NMN) and pyrophosphate (PPi)	Reaction	NAD+ and Sirtuins regulate the circadian clock	cytosol	0	19666527
+R-HSA-9961790	1	NAMPT translocates from the cytosol to the nucleoplasm	BlackBoxEvent	NAD+ and Sirtuins regulate the circadian clock	cytosol/nucleoplasm	0	24130902
+R-HSA-9961813	1	NMNAT1 transfers an adenylyl group from ATP to nicotinamide mononucleotide (NMN), yielding NAD+ and pyrophosphate (PPi)	Reaction	NAD+ and Sirtuins regulate the circadian clock	nucleoplasm	0	16118205
+R-HSA-8939959	6	NMNAT2 transfers an adenylyl group from ATP to NMN to yield NAD+	Reaction	NAD+ and Sirtuins regulate the circadian clock	Golgi membrane/cytosol	0	12359228
+R-HSA-9859871	1	NOCT dephosphorylates NADP+ in the cytosol	Reaction	NAD+ and Sirtuins regulate the circadian clock	cytosol/endoplasmic reticulum membrane	1	31147539
+R-HSA-9859959	1	NOCT dephosphorylates NADP+ in the mitochondrial matrix	Reaction	NAD+ and Sirtuins regulate the circadian clock	mitochondrial matrix	1	31147539
+R-HSA-9859943	1	NOCT dephosphorylates NADPH in the cytosol	Reaction	NAD+ and Sirtuins regulate the circadian clock	cytosol/endoplasmic reticulum membrane	1	31147539
+R-HSA-9859900	1	NOCT dephosphorylates NADPH in the mitochondrial matrix	Reaction	NAD+ and Sirtuins regulate the circadian clock	mitochondrial matrix	1	31147539
+R-HSA-9961791	1	SIRT1 binds Ac-13K-PPARGC1A:RORA:BMAL1 gene	Reaction	NAD+ and Sirtuins regulate the circadian clock	nucleoplasm	1	
+R-HSA-9859928	1	SIRT1 binds p-S90,Ac-K538-BMAL1:p-T451,T461,S440,S441,S446-CLOCK:Nucleosome with H3K9acK14ac and H4K16ac:NAMPT gene	Reaction	NAD+ and Sirtuins regulate the circadian clock	nucleoplasm	1	25309798
+R-HSA-9860203	1	SIRT1 binds p-S90,Ac-K538-BMAL1:p-T451,T461,S440,S441,S446-CLOCK:Nucleosome with H3K9acK14ac and H4K16ac:PER2 gene	Reaction	NAD+ and Sirtuins regulate the circadian clock	nucleoplasm	1	25309798
+R-HSA-9961783	1	SIRT1 binds p-S90,Ac-K538-BMAL1:p-T451,T461,S440,S441,S446-CLOCK:Nucleosome with H3K9acK14ac and H4K16ac:SIRT1 gene	Reaction	NAD+ and Sirtuins regulate the circadian clock	nucleoplasm	1	
+R-HSA-9960046	1	SIRT1 deacetylates Ac-13K-PPARGC1 in Ac-13K-PPARGC1A:SIRT1:RORA:BMAL1 gene	Reaction	NAD+ and Sirtuins regulate the circadian clock	nucleoplasm	1	
+R-HSA-9960053	1	SIRT1 deacetylates Ac-K16-Histone H4 and Ac-K9,K14-Histone H3 at the PER2 locus	Reaction	NAD+ and Sirtuins regulate the circadian clock	nucleoplasm	1	15469825
+R-HSA-9860205	1	SIRT1 deacetylates Ac-K538,p-S90-BMAL1 in SIRT1:Ac-K538,p-S90-BMAL1:CLOCK:PER2 gene	Reaction	NAD+ and Sirtuins regulate the circadian clock	nucleoplasm	1	
+R-HSA-9859970	1	SIRT1 deacetylates Ac-K538,p-S90-BMAL1 in SIRT1:p-S90,Ac-K538-BMAL1:p-T451,T461,S440,S441,S446-CLOCK:NAMPT gene	Reaction	NAD+ and Sirtuins regulate the circadian clock	nucleoplasm	1	
+R-HSA-9961820	1	SIRT1 deacetylates Ac-K538,p-S90-BMAL1 in SIRT1:p-S90,Ac-K538-BMAL1:p-T451,T461,S440,S441,S446-CLOCK:Nucleosome with H3K9ac and H4K16ac:SIRT1 gene	Reaction	NAD+ and Sirtuins regulate the circadian clock	nucleoplasm	1	
+R-HSA-9958983	1	SIRT1 deacetylates Ac-K680-PER2	Reaction	NAD+ and Sirtuins regulate the circadian clock	nucleoplasm	1	
+R-HSA-9961788	1	SIRT1 deacetylates Ac-K9,K14-Histone H3 and Ac-K16-Histone H4 in SIRT1:p-S90-BMAL1:p-T451,T461,S440,S441,S446-CLOCK:Nucleosome with H3K9acK14ac and H4K16ac:NAMPT gene	Reaction	NAD+ and Sirtuins regulate the circadian clock	nucleoplasm	1	
+R-HSA-9961807	1	SIRT1 deacetylates Ac-K9,K14-Histone H3 and Ac-K16-Histone H4 in p-S90-BMAL1:p-T451,T461,S440,S441,S446-CLOCK:Nucleosome with H3K9acK14ac and H4K16ac:SIRT1 gene	Reaction	NAD+ and Sirtuins regulate the circadian clock	nucleoplasm	1	
+R-HSA-9960066	1	SIRT6 deacetylates Ac-K-PER2	Reaction	NAD+ and Sirtuins regulate the circadian clock	nucleoplasm	1	
+R-HSA-9958954	1	p-S90,Ac-K538-BMAL1:p-T451,T461,S440,S441,S446-CLOCK positively regulates expression of SIRT1	BlackBoxEvent	NAD+ and Sirtuins regulate the circadian clock	nucleoplasm	1	
+R-HSA-9961792	1	p-S90,Ac-K538-BMAL1:p-T451,T461,S440,S441,S446-CLOCK:Nucleosome with H3K9acK14 and H4K16ac:NAMPT gene positively regulates expression of NAMPT	BlackBoxEvent	NAD+ and Sirtuins regulate the circadian clock	cytosol/nucleoplasm	1	
+R-HSA-9958961	1	p-S90-BMAL1:p-T451,T461-CLOCK binds the Sirtuin-1 (SIRT1) gene	Reaction	NAD+ and Sirtuins regulate the circadian clock	nucleoplasm	1	
+R-HSA-9925647	1	Phosphorylated BMAL1:CLOCK and coactivators positively regulate expression of Cryptochrome-2 (CRY2)	BlackBoxEvent	Phosphorylated BMAL1:CLOCK (ARNTL:CLOCK) activates expression of core clock genes	cytosol/nucleoplasm	1	
+R-HSA-9929321	1	Phosphorylated BMAL1:CLOCK and coactivators positively regulate expression of DBP	BlackBoxEvent	Phosphorylated BMAL1:CLOCK (ARNTL:CLOCK) activates expression of core clock genes	nucleoplasm	1	
+R-HSA-9909374	1	Phosphorylated BMAL1:CLOCK and coactivators positively regulate expression of Period-3 (PER3)	BlackBoxEvent	Phosphorylated BMAL1:CLOCK (ARNTL:CLOCK) activates expression of core clock genes	cytosol/nucleoplasm	1	23671070
+R-HSA-9925861	1	Phosphorylated BMAL1:CLOCK and coactivators positively regulate expression of RORC	BlackBoxEvent	Phosphorylated BMAL1:CLOCK (ARNTL:CLOCK) activates expression of core clock genes	nucleoplasm	1	
+R-HSA-9923018	1	Phosphorylated BMAL1:CLOCK positively regulates expression of NR1D1 (REV-ERBA)	BlackBoxEvent	Phosphorylated BMAL1:CLOCK (ARNTL:CLOCK) activates expression of core clock genes	nucleoplasm	1	1971514
+R-HSA-9922984	1	Phosphorylated BMAL1:CLOCK positively regulates expression of RORA	BlackBoxEvent	Phosphorylated BMAL1:CLOCK (ARNTL:CLOCK) activates expression of core clock genes	nucleoplasm	1	
+R-HSA-9922989	1	Phosphorylated BMAL1:CLOCK,NPAS2 and coactivators positively regulate expression of Cryptochrome-1 (CRY1)	BlackBoxEvent	Phosphorylated BMAL1:CLOCK (ARNTL:CLOCK) activates expression of core clock genes	cytosol/nucleoplasm	1	18317514
+R-HSA-9909561	1	Phosphorylated BMAL1:CLOCK,NPAS2 and coactivators positively regulate expression of Period-1 (PER1)	BlackBoxEvent	Phosphorylated BMAL1:CLOCK (ARNTL:CLOCK) activates expression of core clock genes	cytosol/nucleoplasm	1	10857746
+R-HSA-9922990	1	Phosphorylated BMAL1:CLOCK,NPAS2 and coactivators positively regulate expression of Period-2 (PER2)	BlackBoxEvent	Phosphorylated BMAL1:CLOCK (ARNTL:CLOCK) activates expression of core clock genes	cytosol/nucleoplasm	1	23671070
+R-HSA-9929319	1	p-90-BMAL1:p-T451,T461-CLOCK and coactivators bind the DBP gene	Reaction	Phosphorylated BMAL1:CLOCK (ARNTL:CLOCK) activates expression of core clock genes	nucleoplasm	1	
+R-HSA-9925650	1	p-S90-BMAL1:p-T451,T461-CLOCK and coactivators bind the CRY2 gene	Reaction	Phosphorylated BMAL1:CLOCK (ARNTL:CLOCK) activates expression of core clock genes	nucleoplasm	1	
+R-HSA-9923010	1	p-S90-BMAL1:p-T451,T461-CLOCK and coactivators bind the NR1D1 (REV-ERBA) gene	Reaction	Phosphorylated BMAL1:CLOCK (ARNTL:CLOCK) activates expression of core clock genes	nucleoplasm	1	
+R-HSA-9909400	1	p-S90-BMAL1:p-T451,T461-CLOCK and coactivators bind the PER3 gene	Reaction	Phosphorylated BMAL1:CLOCK (ARNTL:CLOCK) activates expression of core clock genes	nucleoplasm	1	28821614
+R-HSA-9925862	1	p-S90-BMAL1:p-T451,T461-CLOCK and coactivators bind the RORC gene	Reaction	Phosphorylated BMAL1:CLOCK (ARNTL:CLOCK) activates expression of core clock genes	nucleoplasm	1	
+R-HSA-9923006	1	p-S90-BMAL1:p-T451,T461-CLOCK binds the RORA gene	Reaction	Phosphorylated BMAL1:CLOCK (ARNTL:CLOCK) activates expression of core clock genes	nucleoplasm	1	
+R-HSA-9922994	1	p-S90-BMAL1:p-T451,T461-CLOCK,p-NPAS2 and coactivators bind the CRY1 gene	Reaction	Phosphorylated BMAL1:CLOCK (ARNTL:CLOCK) activates expression of core clock genes	nucleoplasm	1	
+R-HSA-9922982	1	p-S90-BMAL1:p-T451,T461-CLOCK,p-NPAS2 and coactivators bind the PER1 gene	Reaction	Phosphorylated BMAL1:CLOCK (ARNTL:CLOCK) activates expression of core clock genes	nucleoplasm	1	
+R-HSA-9922998	1	p-S90-BMAL1:p-T451,T461-CLOCK,p-NPAS2 and coactivators bind the PER2 gene	Reaction	Phosphorylated BMAL1:CLOCK (ARNTL:CLOCK) activates expression of core clock genes	nucleoplasm	1	
+R-HSA-9912396	1	CDK5 phosphorylates CLOCK on serine-451 and serine-461	Reaction	Phosphorylation and nuclear translocation of BMAL1 (ARNTL) and CLOCK	cytosol	1	
+R-HSA-9912401	1	CK2alpha phosphorylates BMAL1 (ARNTL) on serine-90	Reaction	Phosphorylation and nuclear translocation of BMAL1 (ARNTL) and CLOCK	cytosol	1	
+R-HSA-9912390	1	p-S90-BMAL1 binds p-T451,T461-CLOCK	Reaction	Phosphorylation and nuclear translocation of BMAL1 (ARNTL) and CLOCK	cytosol	1	
+R-HSA-9920665	1	p-S90-BMAL1:p-T451,T461-CLOCK translocates from the cytosol to the nucleus	BlackBoxEvent	Phosphorylation and nuclear translocation of BMAL1 (ARNTL) and CLOCK	cytosol/nucleoplasm	1	
+R-HSA-9920673	1	CDK5 phosphorylates PER2 on serine-396	Reaction	Phosphorylation and nuclear translocation of the CRY:PER:kinase complex	cytosol	1	
+R-HSA-9909369	1	CSNK1E,CSNK1D phosphorylate CRY and PER proteins	Reaction	Phosphorylation and nuclear translocation of the CRY:PER:kinase complex	cytosol	1	10790862
+R-HSA-9909392	1	Formation of CRY:PER:Kinase complex	BlackBoxEvent	Phosphorylation and nuclear translocation of the CRY:PER:kinase complex	cytosol	1	10790862
+R-HSA-9909565	1	p-S-CRY:p-S-PER:CSNK1D,E complex translocates from the cytosol to the nucleus	BlackBoxEvent	Phosphorylation and nuclear translocation of the CRY:PER:kinase complex	cytosol/nucleoplasm	1	
+R-HSA-9920716	1	CLOCK acetylates BMAL1 on lysine-538	Reaction	Phosphorylation of CLOCK, acetylation of BMAL1 (ARNTL) at target gene promoters	nucleoplasm	1	
+R-HSA-9920724	1	p-T451,T461-CLOCK is phosphorylated on serines-440,441,446	BlackBoxEvent	Phosphorylation of CLOCK, acetylation of BMAL1 (ARNTL) at target gene promoters	nucleoplasm	1	
+R-HSA-1801587	9	Expression of Carnitine O-palmitoyltransferase 1 CPT1A	BlackBoxEvent	RORA,B,C and NR1D1 (REV-ERBA) regulate gene expression	mitochondrial outer membrane/nucleoplasm	1	12505311
+R-HSA-1368081	9	Expression of SREBF1 (SREBP1)	BlackBoxEvent	RORA,B,C and NR1D1 (REV-ERBA) regulate gene expression	endoplasmic reticulum membrane/nucleoplasm	1	8060328
+R-HSA-5663252	3	NR1D1 (REV-ERBA) binds heme, the ELOVL3 gene, and recruits corepressors	Reaction	RORA,B,C and NR1D1 (REV-ERBA) regulate gene expression	nucleoplasm	1	
+R-HSA-5663265	4	NR1D1 (REV-ERBA) binds heme, the NR1D1 gene, and recruits corepressors	Reaction	RORA,B,C and NR1D1 (REV-ERBA) regulate gene expression	nucleoplasm	0	8622974
+R-HSA-5663258	4	NR1D1 (REV-ERBA) binds heme, the PPARGC1A gene, and recruits corepressors	Reaction	RORA,B,C and NR1D1 (REV-ERBA) regulate gene expression	nucleoplasm	0	19710360
+R-HSA-5663264	3	RORA and EP300 bind the Carnitine O-palmitoyltransferase 1 (CPT1A) gene	Reaction	RORA,B,C and NR1D1 (REV-ERBA) regulate gene expression	nucleoplasm	1	
+R-HSA-5663293	3	RORA and EP300 bind the SREBF1 (SREBP1) gene	Reaction	RORA,B,C and NR1D1 (REV-ERBA) regulate gene expression	nucleoplasm	1	
+R-HSA-9931531	1	RORA,C and coactivators bind the NR1D1 (REV-ERBA) gene	Reaction	RORA,B,C and NR1D1 (REV-ERBA) regulate gene expression	nucleoplasm	1	12377782
+R-HSA-9934780	1	RORA,C positively regulate expression and NR1D1 negatively regulates expression of NR1D1 (REV-ERBA)	BlackBoxEvent	RORA,B,C and NR1D1 (REV-ERBA) regulate gene expression	nucleoplasm	1	1971514
+R-HSA-549355	3	CRY proteins stabilize unphosphorylated BMAL1:CLOCK,NPAS2	Reaction	The CRY:PER:kinase complex represses transactivation by the BMAL:CLOCK (ARNTL:CLOCK) complex	cytosol	1	
+R-HSA-9922273	1	CSNK1D,E phosphorylates CLOCK in p-S-CRY:p-S-PER:CSNK1D,E:p-S90,Ac-538-BMAL:p-2T,3S-CLOCK:target gene	Reaction	The CRY:PER:kinase complex represses transactivation by the BMAL:CLOCK (ARNTL:CLOCK) complex	nucleoplasm	1	
+R-HSA-9922269	1	p-S-CRY:p-S-PER:CSNK1D,E binds p-S90,Ac-K538-BMAL1:p-2T,3S-CLOCK:target gene	Reaction	The CRY:PER:kinase complex represses transactivation by the BMAL:CLOCK (ARNTL:CLOCK) complex	nucleoplasm	1	
+R-HSA-9923005	1	p-S-CRY:p-S-PER:CSNK1D,E:p-S90,Ac-538-BMAL1:p-4S,2T-CLOCK dissociates from target gene	BlackBoxEvent	The CRY:PER:kinase complex represses transactivation by the BMAL:CLOCK (ARNTL:CLOCK) complex	nucleoplasm	1	

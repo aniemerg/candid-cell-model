@@ -1,0 +1,470 @@
+event_id	version	event	kind	parent	compartments	inferred_count	first_pmid
+R-HSA-179410	4	Association of Nek2A with MCC:APC/C	Reaction	APC-Cdc20 mediated degradation of Nek2A	cytosol	0	11742988
+R-HSA-179421	3	Degradation of multiubiquitinated Nek2A	BlackBoxEvent	APC-Cdc20 mediated degradation of Nek2A	cytosol	0	11742988
+R-HSA-179417	4	Multiubiquitination of Nek2A	Reaction	APC-Cdc20 mediated degradation of Nek2A	cytosol	0	11742988
+R-HSA-174120	5	Association of Cyclin B:Cdc2 with Cdc20:APC/C complex	Reaction	APC/C:Cdc20 mediated degradation of Cyclin B	cytosol	0	11285280
+R-HSA-174157	3	Degradation of multiubiquitinated Cyclin B	BlackBoxEvent	APC/C:Cdc20 mediated degradation of Cyclin B	cytosol	0	11285280
+R-HSA-174227	4	Ubiquitination of Cyclin B by phospho-APC/C:Cdc20 complex	Reaction	APC/C:Cdc20 mediated degradation of Cyclin B	cytosol	0	11285280
+R-HSA-174121	4	Association of Securin with Cdc20:APC/C complex	Reaction	APC/C:Cdc20 mediated degradation of Securin	cytosol	0	12070128
+R-HSA-174202	3	Degradation of multiubiquitinated Securin	BlackBoxEvent	APC/C:Cdc20 mediated degradation of Securin	cytosol	0	12070128
+R-HSA-174144	4	Ubiquitination of Securin by phospho-APC/C:Cdc20 complex	Reaction	APC/C:Cdc20 mediated degradation of Securin	cytosol	0	12070128
+R-HSA-174238	5	Activation of APC/C:Cdc20 by dissociation of Cdc20:phospho-APC/C from Cdc20:phospho-APC/C:Mad2:Bub3:BubR1	Reaction	APC/C:Cdc20 mediated degradation of mitotic proteins	cytosol	0	11535616
+R-HSA-9686969	3	APC/C:Cdh1 polyubiquitinates SKP2	Reaction	APC/C:Cdh1 mediated degradation of Cdc20 and other APC/C:Cdh1 targeted proteins in late mitosis/early G1	nucleoplasm	0	17187060
+R-HSA-188191	5	APC/C:Cdh1-mediated degradation of Skp2	BlackBoxEvent	APC/C:Cdh1 mediated degradation of Cdc20 and other APC/C:Cdh1 targeted proteins in late mitosis/early G1	nucleoplasm	0	15014503
+R-HSA-174088	5	Association of cell cycle proteins with the APC/C:Cdh1 complex	Reaction	APC/C:Cdh1 mediated degradation of Cdc20 and other APC/C:Cdh1 targeted proteins in late mitosis/early G1	cytosol	0	10733526
+R-HSA-174105	4	Degradation of multiubiquitinated cell cycle proteins	BlackBoxEvent	APC/C:Cdh1 mediated degradation of Cdc20 and other APC/C:Cdh1 targeted proteins in late mitosis/early G1	cytosol	0	15678131
+R-HSA-9686980	3	RB1 recruits APC/C:Cdh1 complex to SKP2	Reaction	APC/C:Cdh1 mediated degradation of Cdc20 and other APC/C:Cdh1 targeted proteins in late mitosis/early G1	nucleoplasm	0	15469821
+R-HSA-174195	5	Ubiquitination of cell cycle proteins targeted by the APC/C:Cdh1complex	Reaction	APC/C:Cdh1 mediated degradation of Cdc20 and other APC/C:Cdh1 targeted proteins in late mitosis/early G1	cytosol	0	15678131
+R-HSA-8853405	2	TPX2 binds AURKA at centrosomes	Reaction	AURKA Activation by TPX2	cytosol	0	14580337
+R-HSA-8853419	2	TPX2 promotes AURKA autophosphorylation	Reaction	AURKA Activation by TPX2	cytosol	0	14580337
+R-HSA-176298	3	Activation of claspin	Reaction	Activation of ATR in response to replication stress	nucleoplasm	0	15707391
+R-HSA-176250	3	Binding of ATR-ATRIP to the RPA-ssDNA complex	Reaction	Activation of ATR in response to replication stress	nucleoplasm	0	12791985
+R-HSA-176318	3	Loading of claspin onto DNA during replication origin firing	Reaction	Activation of ATR in response to replication stress	nucleoplasm	0	15226314
+R-HSA-69604	5	Phosphorylation of CDC25A by CHEK1	Reaction	Activation of ATR in response to replication stress	nucleoplasm	0	10827953
+R-HSA-75010	6	Phosphorylation of Cdc25C at Ser 216 by Chk1	Reaction	Activation of ATR in response to replication stress	nucleoplasm	0	9278511
+R-HSA-176116	3	Recruitment and activation of Chk1	Reaction	Activation of ATR in response to replication stress	nucleoplasm	0	10859164
+R-HSA-176101	3	Recruitment of Rad17-RFC complex to DNA	Reaction	Activation of ATR in response to replication stress	nucleoplasm	0	12578958
+R-HSA-176264	3	Recruitment of the Rad9-Hus1-Rad1 complex to DNA	Reaction	Activation of ATR in response to replication stress	nucleoplasm	0	10777662
+R-HSA-176175	3	Stalling of DNA replication fork and RPA binding	Reaction	Activation of ATR in response to replication stress	nucleoplasm	0	10051570
+R-HSA-2984220	3	CDK1:CCNB phosphorylates NEK9	Reaction	Activation of NIMA Kinases NEK9, NEK6, NEK7	cytosol	0	12101123
+R-HSA-2980720	2	NEK9 binds NEK6/NEK7 in the cytosol	Reaction	Activation of NIMA Kinases NEK9, NEK6, NEK7	cytosol	0	12101123
+R-HSA-2984258	3	NEK9 phosphorylates NEK6/NEK7	Reaction	Activation of NIMA Kinases NEK9, NEK6, NEK7	cytosol	0	12840024
+R-HSA-2984226	3	PLK1 phosphorylates NEK9	Reaction	Activation of NIMA Kinases NEK9, NEK6, NEK7	cytosol	0	16079175
+R-HSA-68918	4	CDK and DDK associate with the Mcm10:pre-replicative complex	Reaction	Activation of the pre-replicative complex	nucleoplasm	0	10373557
+R-HSA-69299	4	CDT1 binds geminin	Reaction	Activation of the pre-replicative complex	nucleoplasm	0	11125146
+R-HSA-68917	4	Cdc45 associates with the pre-replicative complex at the origin	Reaction	Activation of the pre-replicative complex	nucleoplasm	0	10518787
+R-HSA-68940	4	Cdt1 is displaced from the pre-replicative complex	Reaction	Activation of the pre-replicative complex	nucleoplasm	0	12045100
+R-HSA-68916	3	DNA Replication Factor A (RPA) associates with the pre-replicative complex at the origin	Reaction	Activation of the pre-replicative complex	nucleoplasm	0	10757793
+R-HSA-68914	5	DNA polymerase alpha:primase binds at the origin	Reaction	Activation of the pre-replicative complex	nucleoplasm	0	10757793
+R-HSA-68960	4	DNA polymerase epsilon binds at the origin	Reaction	Activation of the pre-replicative complex	nucleoplasm	0	12045100
+R-HSA-68919	4	Mcm10 associates with the pre-replicative complex, stabilizing Mcm2-7	Reaction	Activation of the pre-replicative complex	nucleoplasm	0	11095689
+R-HSA-68954	3	Mcm2-7 is phosphorylated by DDK	Reaction	Activation of the pre-replicative complex	nucleoplasm	0	10846177
+R-HSA-141431	4	MAD2 associates with the Mad1 kinetochore complex	Reaction	Amplification of signal from unattached kinetochores via a MAD2 inhibitory signal	cytosol	0	11181178
+R-HSA-141422	3	MAD2 converted to an inhibitory state via interaction with Mad1	Reaction	Amplification of signal from unattached kinetochores via a MAD2 inhibitory signal	cytosol	0	11804586
+R-HSA-141409	4	Mad1 binds kinetochore	Reaction	Amplification of signal from unattached kinetochores via a MAD2 inhibitory signal	cytosol	0	11181178
+R-HSA-141439	3	Release of activated MAD2 from kinetochores	Reaction	Amplification of signal from unattached kinetochores via a MAD2 inhibitory signal	cytosol	0	12006501
+R-HSA-174058	3	Degradation of multiubiquitinated Cdh1	BlackBoxEvent	Autodegradation of Cdh1 by Cdh1:APC/C	nucleoplasm	0	15029244
+R-HSA-174057	4	Multiubiquitination of APC/C-associated Cdh1	Reaction	Autodegradation of Cdh1 by Cdh1:APC/C	nucleoplasm	0	15029244
+R-HSA-264444	5	Autoubiquitination of phospho-COP1(Ser-387 )	Reaction	Autodegradation of the E3 ubiquitin ligase COP1	cytosol	0	16931761
+R-HSA-264435	3	Dissociation of the COP1-p53 complex	Reaction	Autodegradation of the E3 ubiquitin ligase COP1	nucleoplasm	0	16931761
+R-HSA-349444	5	Phosphorylation of COP1 at Ser-387 by ATM	Reaction	Autodegradation of the E3 ubiquitin ligase COP1	nucleoplasm	0	16931761
+R-HSA-264458	3	Proteasome mediated degradation of COP1	BlackBoxEvent	Autodegradation of the E3 ubiquitin ligase COP1	cytosol	0	16931761
+R-HSA-264418	4	Translocation of COP1 from the nucleus to the cytoplasm	Reaction	Autodegradation of the E3 ubiquitin ligase COP1	nuclear envelope	0	16931761
+R-HSA-69005	5	Cdc6 protein is phosphorylated by CDK	Reaction	CDK-mediated phosphorylation and removal of Cdc6	nucleoplasm	0	10339564
+R-HSA-69015	4	Cytoplasmic phosphorylated Cdc6 is ubiquitinated by the anaphase-promoting complex	Reaction	CDK-mediated phosphorylation and removal of Cdc6	cytosol	0	10995389
+R-HSA-69006	3	Phosphorylated Cdc6 is exported from the nucleus	Reaction	CDK-mediated phosphorylation and removal of Cdc6	cytosol/nucleoplasm	0	10339564
+R-HSA-69016	3	Ubiquitinated Cdc6 is degraded by the proteasome	BlackBoxEvent	CDK-mediated phosphorylation and removal of Cdc6	cytosol	0	11046155
+R-HSA-174171	5	Association of Cyclin A with the APC/C	Reaction	Cdc20:Phospho-APC/C mediated degradation of Cyclin A	cytosol	0	10679238
+R-HSA-174255	3	Degradation multiubiquitinated Cyclin A	BlackBoxEvent	Cdc20:Phospho-APC/C mediated degradation of Cyclin A	cytosol	0	11285280
+R-HSA-174104	4	Ubiquitination of Cyclin A by APC/C:Cdc20 complex	Reaction	Cdc20:Phospho-APC/C mediated degradation of Cyclin A	cytosol	0	11285280
+R-HSA-75016	6	Association of p-S216-CDC25C with 14-3-3 proteins	Reaction	Chk1/Chk2(Cds1) mediated inactivation of Cyclin B:Cdk1 complex	cytosol	0	10330186
+R-HSA-75809	6	Phosphorylation of Cdc25C at Ser216 by CHEK2	Reaction	Chk1/Chk2(Cds1) mediated inactivation of Cyclin B:Cdk1 complex	nucleoplasm	0	10435585
+R-HSA-75028	6	Phosphorylation of Wee1 kinase by Chk1	Reaction	Chk1/Chk2(Cds1) mediated inactivation of Cyclin B:Cdk1 complex	nucleoplasm	1	
+R-HSA-170070	5	Wee1-mediated phosphorylation of Cyclin B1:phospho-Cdc2 complexes	Reaction	Chk1/Chk2(Cds1) mediated inactivation of Cyclin B:Cdk1 complex	nucleoplasm	0	1384126
+R-HSA-9029987	2	p-S216-CDC25C translocates to the cytosol	BlackBoxEvent	Chk1/Chk2(Cds1) mediated inactivation of Cyclin B:Cdk1 complex	cytosol	0	10330186
+R-HSA-2470935	2	Cohesin binding to decondensed chromatin is facilitated by NIPBL:MAU2	Reaction	Cohesin Loading onto Chromatin	chromosome/nucleoplasm	0	16682347
+R-HSA-2468040	2	Cohesin binds PDS5 and WAPAL	Reaction	Cohesin Loading onto Chromatin	nucleoplasm	0	17112726
+R-HSA-2514854	2	CDK1 phosphorylates condensin I	Reaction	Condensation of Prometaphase Chromosomes	cytosol	1	11136719
+R-HSA-2529020	3	CK2 phosphorylates condensin I subunits	Reaction	Condensation of Prometaphase Chromosomes	cytosol	0	14607834
+R-HSA-2529015	2	Dephosphorylation of CK2-modified condensin I	Reaction	Condensation of Prometaphase Chromosomes	cytosol	0	17066080
+R-HSA-2520883	3	Phosphorylated condensin I promotes condensation of prometaphase chromosomes	BlackBoxEvent	Condensation of Prometaphase Chromosomes	cytosol	0	11136719
+R-HSA-2245218	3	CDK1 phosphorylates PHF8	Reaction	Condensation of Prophase Chromosomes	nucleoplasm	0	20622854
+R-HSA-2294600	2	CDK1 phosphorylates condensin II subunit NCAPD3	Reaction	Condensation of Prophase Chromosomes	nucleoplasm	0	21498573
+R-HSA-2288097	4	Condensin II complex binds H4K20me1-containing nucleosomes	Reaction	Condensation of Prophase Chromosomes	nucleoplasm	0	15750587
+R-HSA-2294574	3	Condensin II-mediated condensation of prophase chromosomes	BlackBoxEvent	Condensation of Prophase Chromosomes	nucleoplasm	0	18367646
+R-HSA-2429719	2	MCPH1 sequesters condensin II	Reaction	Condensation of Prophase Chromosomes	nucleoplasm	0	18718915
+R-HSA-2172678	2	PHF8 demethylates histone H4K20me1	Reaction	Condensation of Prophase Chromosomes	nucleoplasm	0	20622854
+R-HSA-2294590	3	PLK1 binds phosphorylated condensin II complex	Reaction	Condensation of Prophase Chromosomes	nucleoplasm	0	21498573
+R-HSA-2294580	2	PLK1 hyperphosphorylates Condensin II complex	Reaction	Condensation of Prophase Chromosomes	nucleoplasm	0	21498573
+R-HSA-2172666	2	RB1 binds condensin II	Reaction	Condensation of Prophase Chromosomes	nucleoplasm	0	18211953
+R-HSA-2301205	3	SETD8 monomethylates histone H4	Reaction	Condensation of Prophase Chromosomes	nucleoplasm	0	12086618
+R-HSA-174070	4	Association of Cdh1 with the APC/C	Reaction	Conversion from APC/C:Cdc20 to APC/C:Cdh1 in late anaphase	cytosol	0	10793135
+R-HSA-174124	3	Dephosphorylation of phospho-Cdh1	Reaction	Conversion from APC/C:Cdc20 to APC/C:Cdh1 in late anaphase	cytosol	0	11598127
+R-HSA-174224	5	Dissociation of Cdc20 from APC/C complex	Reaction	Conversion from APC/C:Cdc20 to APC/C:Cdh1 in late anaphase	cytosol	0	22084091
+R-HSA-170087	4	CAK phosphorylates CDK1 bound to CCNA	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	nucleoplasm	0	19061641
+R-HSA-170076	5	CAK phosphorylates CDK1 bound to CCNB1	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	nucleoplasm	0	19061641
+R-HSA-9929533	1	CCNA:CDK1 complex translocates to the cytosol	BlackBoxEvent	Cyclin A/B1/B2 associated events during G2/M transition	cytosol/nucleoplasm	0	28591578
+R-HSA-9929532	1	CCNA:CDK1 phosphorylates BORA	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	cytosol	0	27068477
+R-HSA-9929935	1	CCNA:CDK1 phosphorylates CDC25B	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	nucleoplasm	0	29154753
+R-HSA-9929717	1	CCNA:CDK1 phosphorylates FZR1	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	nucleoplasm	0	16582612
+R-HSA-9929884	1	CCNA:CDK1 phosphorylates HJURP	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	nucleoplasm	0	28017591
+R-HSA-9929904	1	CCNA:CDK1 phosphorylates MIS18BP1	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	nucleoplasm	0	28017591
+R-HSA-9929720	1	CCNA:CDK1 phosphorylates OBI1	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	nucleoplasm	0	21816347
+R-HSA-9929721	1	CCNA:CDK1 phosphorylates SGO1	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	nucleoplasm	0	21816347
+R-HSA-9929719	1	CCNA:CDK1 phosphorylates TICRR	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	nucleoplasm	0	21816347
+R-HSA-9929535	1	CCNA:CDK1 phosphorylates WEE1	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	nucleoplasm	0	20347419
+R-HSA-4088024	4	CCNA:CDK1/2 complexes and CCNB1:CDK1 complexes phosphorylate FOXM1	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	nucleoplasm	0	15024056
+R-HSA-170158	6	CDC25A dephosphorylates CCNA:CDK1	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	nucleoplasm	0	19192479
+R-HSA-9929514	1	CDK1 phosphorylates CCNA	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	nucleoplasm	0	10652300
+R-HSA-170161	4	Dephosphorylation of cytoplasmic Cyclin B1/B2:phospho-Cdc2 (Thr 14, Tyr 15) complexes by CDC25B	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	cytosol	0	10827953
+R-HSA-170153	5	Dephosphorylation of nuclear Cyclin B1:phospho-Cdc2 (Thr 14, Tyr15) complexes by Cdc25 phosphatases	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	nucleoplasm	0	1828290
+R-HSA-9928875	1	Formation of CCNA1:CDK1 complex	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	cytosol	0	16007189
+R-HSA-9928887	1	Formation of CCNA2:CDK1 complex	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	cytosol	0	19056339
+R-HSA-170057	5	Formation of Cyclin B:Cdc2 complexes	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	cytosol	0	10395539
+R-HSA-170055	3	Myt-1 mediated phosphorylation of Cyclin B:Cdc2 complexes	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	cytosol	0	
+R-HSA-170116	4	PKMYT1 phosphorylates CCNA:CDK1	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	cytosol	0	9268380
+R-HSA-8856951	3	PP2A demethylation by PPME1	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	nucleoplasm	0	18394995
+R-HSA-8856945	3	PP2A methylation by LCMT1	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	nucleoplasm	0	10600115
+R-HSA-4088141	2	PP2A-PPP2R2A dephosphorylates FOXM1	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	nucleoplasm	0	21813648
+R-HSA-170126	4	Phosphorylation of Cyclin B1 in the CRS domain	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	cytosol	0	10395539
+R-HSA-170088	4	Translocation of CCNA:p-T14-CDK1 to the nucleus	BlackBoxEvent	Cyclin A/B1/B2 associated events during G2/M transition	nuclear envelope	0	11907280
+R-HSA-170131	3	Translocation of CRS phosphorylated Cyclin B1:Cdc2 complexes	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	nuclear envelope	0	10395539
+R-HSA-170159	5	Translocation of Cdc25 to the nucleus	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	nuclear envelope	0	11313932
+R-HSA-170120	4	Translocation of Cdc25B to the cytoplasm	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	nuclear envelope	0	15456846
+R-HSA-170044	4	Translocation of Cyclin B1:phospho-Cdc2 complexes to the nucleus	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	nuclear envelope	0	10393926
+R-HSA-170072	7	Translocation of Cyclin B1:phospho-Cdc2 to the cytoplasm	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	nuclear envelope	0	9670027
+R-HSA-170149	5	Translocation of active Cdc25C to the nucleus	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	nuclear envelope	0	11063929
+R-HSA-170156	4	WEE1 phosphorylates CCNA:CDK1	Reaction	Cyclin A/B1/B2 associated events during G2/M transition	nucleoplasm	0	21900495
+R-HSA-198613	6	AKT phosphorylates p21Cip1 and p27Kip1	Reaction	Cyclin A:Cdk2-associated events at S phase entry	cytosol	0	11231573
+R-HSA-187949	4	CAK-mediated phosphorylation of Cyclin A:Cdk2	Reaction	Cyclin A:Cdk2-associated events at S phase entry	nucleoplasm	0	7629134
+R-HSA-174110	3	Cdc25A mediated dephosphorylation of Cyclin A:phospho-Cdk2	Reaction	Cyclin A:Cdk2-associated events at S phase entry	nucleoplasm	0	10454565
+R-HSA-187916	4	Cyclin A:Cdk2 mediated phosphorylation of p27/p21	Reaction	Cyclin A:Cdk2-associated events at S phase entry	nucleoplasm	0	10323868
+R-HSA-174054	3	Formation of Cyclin A:Cdk2 complexes	Reaction	Cyclin A:Cdk2-associated events at S phase entry	cytosol	0	1312467
+R-HSA-174164	6	Phosphorylation of Cyclin A:Cdk2 at Tyr 15	Reaction	Cyclin A:Cdk2-associated events at S phase entry	nucleoplasm	0	11585773
+R-HSA-187948	5	Phosphorylation of proteins involved in the G1/S transition by Cyclin A:Cdk2	Reaction	Cyclin A:Cdk2-associated events at S phase entry	nucleoplasm	0	10323868
+R-HSA-188345	7	The CDC25A gene transcription is stimulated by MYC and E2F1 and inhibited by the DREAM complex	BlackBoxEvent	Cyclin A:Cdk2-associated events at S phase entry	nucleoplasm	0	10454584
+R-HSA-174273	3	Translocation of Cyclin A:Cdk2 complexes to the nucleus	Reaction	Cyclin A:Cdk2-associated events at S phase entry	nuclear envelope	0	11907280
+R-HSA-187828	4	Translocation of p21 to the nucleus	Reaction	Cyclin A:Cdk2-associated events at S phase entry	nuclear envelope	0	9632134
+R-HSA-187506	4	Translocation of p27 to the nucleoplasm	Reaction	Cyclin A:Cdk2-associated events at S phase entry	nuclear envelope	0	9632134
+R-HSA-182594	8	Association of INK4 family proteins with CDK4/6	Reaction	Cyclin D associated events in G1	cytosol	0	7859739
+R-HSA-8942836	2	CDK4/6:CCND complexes are activated by T-loop phosphorylation of CDK4/6	Reaction	Cyclin D associated events in G1	nucleoplasm	0	16782892
+R-HSA-8941915	3	Cip/Kip CDK inhibitors bind CDK4/6:CCND complexes	Reaction	Cyclin D associated events in G1	cytosol	0	14517297
+R-HSA-1226095	5	Cyclin D:CDK4/6 mediated phosphorylation of p107 (RBL1) and dissociation of phosphorylated p107 (p-RBL1) from DP1:E2F4 complex	Reaction	Cyclin D associated events in G1	nucleoplasm	0	11884610
+R-HSA-1226094	5	Cyclin D:Cdk4/6 mediated phosphorylation of p130 (RBL2) and dissociation of phosphorylated p130 (RBL2) from DP1:E2F4/5 complex	Reaction	Cyclin D associated events in G1	nucleoplasm	0	11157749
+R-HSA-1363274	2	Dephosphorylation of p107 (RBL1) by PP2A	Reaction	Cyclin D associated events in G1	nucleoplasm	0	20663872
+R-HSA-1363276	2	Dephosphorylation of p130 (RBL2) by PP2A	Reaction	Cyclin D associated events in G1	nucleoplasm	0	20663872
+R-HSA-8941895	5	Formation of CDK4/6:CCND complexes	Reaction	Cyclin D associated events in G1	cytosol	0	10385618
+R-HSA-1363328	3	Phosphorylated p130 (RBL2) binds SCF(Skp2):Cks1 complex	Reaction	Cyclin D associated events in G1	nucleoplasm	0	12435635
+R-HSA-9018017	6	RB1 binds and inhibits E2F1/2/3:DP1/2 complexes	Reaction	Cyclin D associated events in G1	nucleoplasm	0	11719808
+R-HSA-9659820	2	RB1 translocates to the nucleus	BlackBoxEvent	Cyclin D associated events in G1	cytosol/nucleoplasm	0	8336704
+R-HSA-8942803	2	Translocation of CDK4/6:CCND complexes from the cytoplasm to the nucleus	BlackBoxEvent	Cyclin D associated events in G1	nuclear envelope	0	11231573
+R-HSA-8942607	3	Tyrosine kinases phosphorylate Cip/Kip inhibitors bound to CDK4/6:CCND complexes	Reaction	Cyclin D associated events in G1	cytosol	0	10831586
+R-HSA-1363331	3	Ubiquitination of p130 (RBL2) by SCF (Skp2)	Reaction	Cyclin D associated events in G1	nucleoplasm	0	12435635
+R-HSA-188386	5	Association of Rb with Cyclin E:Cdk2 complexes	Reaction	Cyclin E associated events during G1/S transition	nucleoplasm	0	9482921
+R-HSA-188350	3	CAK-mediated phosphorylation of Cyclin E:Cdk2	Reaction	Cyclin E associated events during G1/S transition	nucleoplasm	0	7629134
+R-HSA-69199	3	Dephosphorylation of Cyclin E:Cdk2 complexes by Cdc25A	Reaction	Cyclin E associated events during G1/S transition	nucleoplasm	0	10454565
+R-HSA-69191	4	Formation of Cyclin E:Cdk2 complexes	Reaction	Cyclin E associated events during G1/S transition	cytosol	0	7799941
+R-HSA-8932400	2	MYC:MAX binds the CDC25A gene	Reaction	Cyclin E associated events during G1/S transition	nucleoplasm	0	8700224
+R-HSA-69195	7	Phosphorylation of Cyclin E:CDK2 complexes by WEE1	Reaction	Cyclin E associated events during G1/S transition	nucleoplasm	0	11585773
+R-HSA-157906	3	Translocation of Cyclin E:Cdk2 complex to the nucleus	Reaction	Cyclin E associated events during G1/S transition	nuclear envelope	0	11907280
+R-HSA-68950	4	The polymerase component of DNA polymerase alpha:primase synthesizes a 20-nucleotide primer at the origin	Reaction	DNA replication initiation	nucleoplasm	0	6094569
+R-HSA-68913	5	The primase component of DNA polymerase:primase synthesizes a 6-10 nucleotide RNA primer at the origin	Reaction	DNA replication initiation	nucleoplasm	0	6693436
+R-HSA-5195402	4	CDK1 phosphorylates LPIN	Reaction	Depolymerization of the Nuclear Lamina	nucleoplasm	0	18694939
+R-HSA-5244669	2	CDK1 phosphorylates lamins and facilitates depolymerization of lamin filaments	Reaction	Depolymerization of the Nuclear Lamina	nucleoplasm	0	2188730
+R-HSA-4419948	2	CTDNEP1:CNEP1R1 dephosphorylates LPIN	Reaction	Depolymerization of the Nuclear Lamina	nuclear envelope/nucleoplasm	0	15889145
+R-HSA-5223304	2	DAG and Ca+2 bind to PKC and tether it to membrane	Reaction	Depolymerization of the Nuclear Lamina	nuclear envelope/nucleoplasm	0	16861033
+R-HSA-5229194	3	Depolymerization of lamin filaments after PKC-mediated phosphorylation	Depolymerisation	Depolymerization of the Nuclear Lamina	nuclear envelope/nucleoplasm	0	22986494
+R-HSA-5221130	4	LPIN catalyzes conversion of phosphatidic acid to diacylglycerol	Reaction	Depolymerization of the Nuclear Lamina	nuclear envelope/nucleoplasm	0	17158099
+R-HSA-606326	2	HJURP:CENPA complex localizes to the centromere	Reaction	Deposition of new CENPA-containing nucleosomes at the centromere	nucleoplasm	0	17199038
+R-HSA-606349	3	Mis18 complex binds the centromere	Reaction	Deposition of new CENPA-containing nucleosomes at the centromere	nucleoplasm	0	15369671
+R-HSA-606289	2	New CENPA-containing nucleosomes are deposited at the centromere	BlackBoxEvent	Deposition of new CENPA-containing nucleosomes at the centromere	nucleoplasm	0	16622420
+R-HSA-606287	2	RSF complex binds the centromere	BlackBoxEvent	Deposition of new CENPA-containing nucleosomes at the centromere	nucleoplasm	0	19398759
+R-HSA-113638	4	Association of Cyclin B/Cdk1 with replicative origin inhibits pre-RC formation	Reaction	E2F-enabled inhibition of pre-replication complex formation	nucleoplasm	1	
+R-HSA-9648017	2	EML4 binds to microtubules	Reaction	EML4 and NUDC in mitotic spindle formation	cytosol	0	16890222
+R-HSA-9648114	3	EML4 recruits NUDC to mitotic spindle	Reaction	EML4 and NUDC in mitotic spindle formation	cytosol/spindle	0	25789526
+R-HSA-9647746	2	EML4 trimerizes	Reaction	EML4 and NUDC in mitotic spindle formation	cytosol	0	25740311
+R-HSA-9648089	2	NEK6 and NEK7 phosphorylate EML4	Reaction	EML4 and NUDC in mitotic spindle formation	cytosol	0	16890222
+R-HSA-156682	8	PLK1 phosphorylates NUDC	Reaction	EML4 and NUDC in mitotic spindle formation	nucleoplasm	0	12679384
+R-HSA-2473152	2	Acetylation of SMC3 subunit of centromeric chromatin associated cohesin by ESCO1 or ESCO2	Reaction	Establishment of Sister Chromatid Cohesion	chromosome, centromeric region/nucleoplasm	0	15821733
+R-HSA-2468039	2	Acetylation of SMC3 subunit of chromosomal arm associated cohesin by ESCO1 or ESCO2	Reaction	Establishment of Sister Chromatid Cohesion	chromosome/nucleoplasm	0	15958495
+R-HSA-2473151	2	CDCA5 (Sororin) enables cohesion of sister centromeres	Reaction	Establishment of Sister Chromatid Cohesion	chromosome, centromeric region/nucleoplasm	0	21111234
+R-HSA-2468041	2	CDCA5 (Sororin) enables cohesion of sister chromosomal arms	Reaction	Establishment of Sister Chromatid Cohesion	chromosome/nucleoplasm	0	15837422
+R-HSA-8854052	2	Formation of the SCF-FBXL7 complex	Reaction	FBXL7 down-regulates AURKA during mitotic entry and in early mitosis	cytosol	0	22306998
+R-HSA-8854044	3	Proteasome degrades AURKA ubiquitinated by SCF-FBXL7	BlackBoxEvent	FBXL7 down-regulates AURKA during mitotic entry and in early mitosis	cytosol	0	22306998
+R-HSA-8854071	3	Proteasome-mediated degradation of PolyUb-FBXL7	BlackBoxEvent	FBXL7 down-regulates AURKA during mitotic entry and in early mitosis	cytosol	0	25654763
+R-HSA-8854051	5	SCF-FBXL18 ubiquitinates FBXL7	Reaction	FBXL7 down-regulates AURKA during mitotic entry and in early mitosis	cytosol	0	25654763
+R-HSA-8854041	5	SCF-FBXL7 ubiquitinates AURKA	Reaction	FBXL7 down-regulates AURKA during mitotic entry and in early mitosis	cytosol	0	22306998
+R-HSA-8853496	3	SCF:FBXL7 binds AURKA	Reaction	FBXL7 down-regulates AURKA during mitotic entry and in early mitosis	cytosol	0	22306998
+R-HSA-1362270	2	Phosphorylation of LIN52 component of MuvB by DYRK1A	Reaction	G0 and Early G1	nucleoplasm	0	21498570
+R-HSA-1227671	2	Recruitment of HDAC1 by p107 (RBL1)	Reaction	G0 and Early G1	nucleoplasm	0	9724731
+R-HSA-1227670	2	Recruitment of HDAC1 by p130 (RBL2)	Reaction	G0 and Early G1	nucleoplasm	0	9724731
+R-HSA-1363314	3	p107 (RBL1) binds CyclinE/A:CDK2	Reaction	G0 and Early G1	nucleoplasm	0	9199292
+R-HSA-1363311	2	p107 (RBL1) in complex with E2F4:DP1/2 binds to cyclin E/A:CDK2	Reaction	G0 and Early G1	nucleoplasm	0	9199292
+R-HSA-1362261	2	p130 (RBL2) associates with MuvB to form DREAM complex	Reaction	G0 and Early G1	nucleoplasm	0	17531812
+R-HSA-1363306	3	p130 (RBL2) binds Cyclin E/A:CDK2	Reaction	G0 and Early G1	nucleoplasm	0	9199292
+R-HSA-1363303	2	p130 (RBL2) in complex with E2F4/5:DP1/2 binds to cyclin E/A:CDK2	Reaction	G0 and Early G1	nucleoplasm	0	9199292
+R-HSA-8961895	4	CCNA1 gene expression is stimulated by E2F1	BlackBoxEvent	G1/S-Specific Transcription	nucleoplasm	0	7623816
+R-HSA-8961846	4	CCNE1 gene transcription is stimulated by E2F1	BlackBoxEvent	G1/S-Specific Transcription	nucleoplasm	0	7623816
+R-HSA-8961915	4	CDC45 gene expression is stimulated by E2F1	BlackBoxEvent	G1/S-Specific Transcription	nucleoplasm	0	10692433
+R-HSA-8961619	4	CDC6 gene expression is stimulated by E2F1 and repressed by the DREAM complex	BlackBoxEvent	G1/S-Specific Transcription	nucleoplasm	0	17531812
+R-HSA-8961934	4	CDK1 gene expression is stimulated by E2F1 and repressed by RBL1 and RBL2	BlackBoxEvent	G1/S-Specific Transcription	nucleoplasm	1	11959842
+R-HSA-8961952	4	CDT1 gene expression is stimulated by E2F1	BlackBoxEvent	G1/S-Specific Transcription	nucleoplasm	0	14990995
+R-HSA-8961874	4	DHFR gene expression is stimulated by E2F1	BlackBoxEvent	G1/S-Specific Transcription	nucleoplasm	0	10597240
+R-HSA-8961888	2	E2F1 binds the CCNA1 gene promoter	Reaction	G1/S-Specific Transcription	nucleoplasm	0	7623816
+R-HSA-8961840	2	E2F1 binds the CCNE1 gene promoter	Reaction	G1/S-Specific Transcription	nucleoplasm	0	7623816
+R-HSA-8961961	2	E2F1 binds the CDC25A gene promoter	Reaction	G1/S-Specific Transcription	nucleoplasm	0	10454584
+R-HSA-8961907	2	E2F1 binds the CDC45 gene promoter	Reaction	G1/S-Specific Transcription	nucleoplasm	0	10692433
+R-HSA-8961620	2	E2F1 binds the CDC6 gene promoter	Reaction	G1/S-Specific Transcription	nucleoplasm	0	9520412
+R-HSA-8961920	2	E2F1 binds the CDK1 gene promoter	Reaction	G1/S-Specific Transcription	nucleoplasm	0	15510213
+R-HSA-8961946	2	E2F1 binds the CDT1 gene promoter	Reaction	G1/S-Specific Transcription	nucleoplasm	0	14990995
+R-HSA-8961863	2	E2F1 binds the DHFR gene promoter	Reaction	G1/S-Specific Transcription	nucleoplasm	0	10597240
+R-HSA-8961688	2	E2F1 binds the FBXO5 gene promoter	Reaction	G1/S-Specific Transcription	nucleoplasm	0	11988738
+R-HSA-8961671	2	E2F1 binds the ORC1 gene promoter	Reaction	G1/S-Specific Transcription	nucleoplasm	0	8943353
+R-HSA-8961651	2	E2F1 binds the PCNA gene promoter	Reaction	G1/S-Specific Transcription	nucleoplasm	0	12782299
+R-HSA-8961636	2	E2F1 binds the POLA1 gene promoter	Reaction	G1/S-Specific Transcription	nucleoplasm	0	15014447
+R-HSA-8961972	2	E2F1 binds the RRM2 gene promoter	Reaction	G1/S-Specific Transcription	nucleoplasm	1	15014447
+R-HSA-8961991	2	E2F1 binds the TK1 gene promoter	Reaction	G1/S-Specific Transcription	nucleoplasm	1	15014447
+R-HSA-8961699	4	FBXO5 gene expression is stimulated by E2F1	BlackBoxEvent	G1/S-Specific Transcription	nucleoplasm	0	11988738
+R-HSA-8961678	4	ORC1 gene expression is stimulated by E2F1	BlackBoxEvent	G1/S-Specific Transcription	nucleoplasm	0	10228158
+R-HSA-8961665	4	PCNA gene expression is stimulated by E2F1 and repressed by the DREAM complex	BlackBoxEvent	G1/S-Specific Transcription	nucleoplasm	0	12782299
+R-HSA-8961632	4	POLA1 gene transcription is stimulated by E2F1	BlackBoxEvent	G1/S-Specific Transcription	nucleoplasm	0	15014447
+R-HSA-8961982	5	RRM2 gene expression is stimulated by E2F1 and inhibited by E2F6	BlackBoxEvent	G1/S-Specific Transcription	nucleoplasm	0	15014447
+R-HSA-8962039	5	TK1 gene expression is stimulated by E2F1	BlackBoxEvent	G1/S-Specific Transcription	nucleoplasm	1	15014447
+R-HSA-8962050	4	TYMS gene expression	BlackBoxEvent	G1/S-Specific Transcription	nucleoplasm	0	7623816
+R-HSA-187937	3	Association of Cyclin A:phospho-Cdk2(Thr 160) with E2F1/E2F3	Reaction	G2 Phase	nucleoplasm	0	7958856
+R-HSA-187959	3	Phosphorylation of E2F1/E2F3 by Cyclin A:phosph-Cdk2(Thr 160)	Reaction	G2 Phase	nucleoplasm	0	7958856
+R-HSA-8852337	2	GTSE1 binds TP53	Reaction	G2/M Checkpoints	nucleoplasm	0	12750368
+R-HSA-8852354	3	GTSE1 facilitates proteasome-mediated degradation of TP53	BlackBoxEvent	G2/M Checkpoints	cytosol	0	12750368
+R-HSA-8852351	2	GTSE1 promotes translocation of TP53 to the cytosol	Reaction	G2/M Checkpoints	cytosol/nucleoplasm	0	14707141
+R-HSA-6799332	3	ATR phosphorylates TP53	Reaction	G2/M DNA damage checkpoint	nucleoplasm	0	10435622
+R-HSA-6799246	5	CHEK1 phosphorylates TP53	Reaction	G2/M DNA damage checkpoint	nucleoplasm	0	10673501
+R-HSA-5683735	3	CHEK2 is recruited to DNA DSBs	Reaction	G2/M DNA damage checkpoint	nucleoplasm	0	12364621
+R-HSA-69891	2	Phosphorylation and activation of CHEK2 by ATM	Reaction	G2/M DNA damage checkpoint	nucleoplasm	0	10973490
+R-HSA-5683792	2	p-T68-CHEK2 autophosphorylates	Reaction	G2/M DNA damage checkpoint	nucleoplasm	0	11390408
+R-HSA-5683774	3	p-T68-CHEK2 dimerizes	Reaction	G2/M DNA damage checkpoint	nucleoplasm	0	19782031
+R-HSA-2314569	4	GOLGA2 phosphorylated by CDK1 is unable to promote fusion of ER to Golgi transport vesicles with cis-Golgi	BlackBoxEvent	Golgi Cisternae Pericentriolar Stack Reorganization	ER to Golgi transport vesicle membrane/Golgi membrane	0	10679020
+R-HSA-2314566	5	GORASP1 phosphorylated by PLK1 and GORASP2 phosphorylated by MAPK3-3/MAPK1 are unable to promote Golgi cisternae stacking	BlackBoxEvent	Golgi Cisternae Pericentriolar Stack Reorganization	Golgi membrane	0	12839990
+R-HSA-2422927	2	MAPK3-3 or MAPK1 phosphorylate GORASP2	Reaction	Golgi Cisternae Pericentriolar Stack Reorganization	Golgi membrane/cytosol	0	11408587
+R-HSA-2214351	3	PLK1 phosphorylates GORASP1	Reaction	Golgi Cisternae Pericentriolar Stack Reorganization	Golgi membrane/cytosol	0	11447294
+R-HSA-2172183	3	Phosphorylation of GORASP1, GOLGA2 and RAB1A by CDK1:CCNB	Reaction	Golgi Cisternae Pericentriolar Stack Reorganization	Golgi membrane/cytosol	1	10679020
+R-HSA-2172194	4	Recruitment of PLK1 to phosphorylated GORASP1 (GRASP65)	Reaction	Golgi Cisternae Pericentriolar Stack Reorganization	Golgi membrane/cytosol	1	15678101
+R-HSA-141423	3	Binding of the MCC complex to the APC/C complex	Reaction	Inactivation of APC/C via direct inhibition of the APC/C complex	cytosol	0	11535616
+R-HSA-141437	4	Formation of the MCC complex	Reaction	Inactivation of APC/C via direct inhibition of the APC/C complex	cytosol	0	11535616
+R-HSA-9007926	2	ATRX binds DAXX	Reaction	Inhibition of DNA recombination at telomere	nucleoplasm	0	12953102
+R-HSA-9670101	3	ATRX:DAXX binds to subtelomeric chromosomal regions	Reaction	Inhibition of DNA recombination at telomere	nucleoplasm	0	26055325
+R-HSA-9670114	4	Histone H3.3 deposition at telomere	Reaction	Inhibition of DNA recombination at telomere	nucleoplasm	0	20211137
+R-HSA-9670149	2	TERRA transcription	BlackBoxEvent	Inhibition of DNA recombination at telomere	nucleoplasm	0	25593184
+R-HSA-113504	4	Detection of damage during initiation of DNA synthesis in S-phase	Reaction	Inhibition of replication initiation of damaged DNA by RB1/E2F1	nucleoplasm	0	14766746
+R-HSA-113503	7	PP2A mediated localization of RB1 protein in chromatin	Reaction	Inhibition of replication initiation of damaged DNA by RB1/E2F1	nucleoplasm	0	11003670
+R-HSA-113643	3	Replication initiation regulation by Rb1/E2F1	Reaction	Inhibition of replication initiation of damaged DNA by RB1/E2F1	nucleoplasm	1	
+R-HSA-141429	5	Inactivation of APC/C via CDC20 sequestration	Reaction	Inhibition of the proteolytic activity of APC/C required for the onset of anaphase by mitotic spindle checkpoint components	cytosol	0	9637688
+R-HSA-9667965	2	ANKLE2 binds PP2A	Reaction	Initiation of Nuclear Envelope (NE) Reformation	cytosol/endoplasmic reticulum membrane	0	22770216
+R-HSA-2995389	4	ANKLE2 binds VRK1,(VRK2)	Reaction	Initiation of Nuclear Envelope (NE) Reformation	cytosol/endoplasmic reticulum membrane	0	22770216
+R-HSA-9667952	2	ANKLE2 is deacetylated by SIRT2	Reaction	Initiation of Nuclear Envelope (NE) Reformation	cytosol/endoplasmic reticulum membrane	0	22770216
+R-HSA-2995376	4	BANF1 binds chromatin, EMD/TMPO/LEMD3/LEMD2 and lamins	Reaction	Initiation of Nuclear Envelope (NE) Reformation	chromosome/cytosol/nuclear envelope	0	18628300
+R-HSA-9624800	2	CDK1 phosphorylates LBR	Reaction	Initiation of Nuclear Envelope (NE) Reformation	cytosol/nuclear envelope	0	21795390
+R-HSA-9624798	2	LBR binds KPNB1	Reaction	Initiation of Nuclear Envelope (NE) Reformation	cytosol/nuclear envelope	0	20576617
+R-HSA-2995388	6	PP2A dephosphorylates BANF1	Reaction	Initiation of Nuclear Envelope (NE) Reformation	cytosol/endoplasmic reticulum membrane	0	20711181
+R-HSA-8853444	3	AURKA phosphorylates PHLDA1	Reaction	Interaction between PHLDA1 and AURKA	cytosol	0	21807936
+R-HSA-8853429	3	PHLDA1 binds AURKA	Reaction	Interaction between PHLDA1 and AURKA	cytosol	0	21807936
+R-HSA-380303	2	Dissociation of Phospho-Nlp from the centrosome	Reaction	Loss of Nlp from mitotic centrosomes	cytosol	0	12852856
+R-HSA-380272	4	Plk1-mediated phosphorylation of Nlp	Reaction	Loss of Nlp from mitotic centrosomes	cytosol	0	12852856
+R-HSA-380294	2	Loss of C-Nap-1 from centrosomes	Reaction	Loss of proteins required for interphase microtubule organization from the centrosome	cytosol	0	11076968
+R-HSA-2430533	2	CDK1 phosphorylates MASTL	Reaction	MASTL Facilitates Mitotic Progression	nucleoplasm	1	16600872
+R-HSA-2168079	2	MASTL (GWL) phosphorylates ARPP19	Reaction	MASTL Facilitates Mitotic Progression	nucleoplasm	0	21164013
+R-HSA-2430535	2	MASTL phosphorylates ENSA	Reaction	MASTL Facilitates Mitotic Progression	nucleoplasm	0	21164013
+R-HSA-2430552	2	p-S62-ARPP19/p-S67-ENSA binds PP2A-PPP2R2D	Reaction	MASTL Facilitates Mitotic Progression	nucleoplasm	1	21164013
+R-HSA-9853878	1	FIGNL1 binds DMC1, RAD51	Reaction	Meiotic recombination	nucleoplasm	0	29608566
+R-HSA-912458	5	Formation of meiotic heteroduplex	BlackBoxEvent	Meiotic recombination	nucleoplasm	1	10438626
+R-HSA-912496	3	Formation of meiotic holliday junction	BlackBoxEvent	Meiotic recombination	nucleoplasm	1	10029069
+R-HSA-912503	6	Formation of meiotic single-stranded DNA invasion complex	BlackBoxEvent	Meiotic recombination	nucleoplasm	1	10562567
+R-HSA-9023941	3	MRN:CtIP endonucleolytically cleaves single-strand DNA 3' to SPO11	BlackBoxEvent	Meiotic recombination	nucleoplasm	2	17965729
+R-HSA-9023943	3	MRN:CtIP exonucleolytically hydrolyzes DNA 3' to SPO11 and SPO11:double-strand break dissociates to SPO11:oligonucleotide and resected 5' end	BlackBoxEvent	Meiotic recombination	nucleoplasm	2	17965729
+R-HSA-912363	3	PRDM9 binds recombination hotspot motifs in DNA	Reaction	Meiotic recombination	nucleoplasm	1	20044539
+R-HSA-1214188	3	PRDM9 trimethylates histone H3	Reaction	Meiotic recombination	nucleoplasm	2	16292313
+R-HSA-912429	2	Resolution of meiotic holliday junction	BlackBoxEvent	Meiotic recombination	nucleoplasm	1	10928988
+R-HSA-912368	2	SPO11 hydrolyzes DNA forming double-strand breaks	Reaction	Meiotic recombination	nucleoplasm	1	
+R-HSA-912450	2	ATR Kinase is recruited to unsynapsed regions	Reaction	Meiotic synapsis	nucleoplasm	1	19146767
+R-HSA-912470	2	ATR phosphorylates Histone H2A.X at unsynapsed regions	Reaction	Meiotic synapsis	nucleoplasm	1	11673449
+R-HSA-912467	2	BRCA1 is recruited to unsynapsed regions	Reaction	Meiotic synapsis	nucleoplasm	1	19146767
+R-HSA-912389	2	Formation of axial/lateral elements of Synaptonemal Complex	BlackBoxEvent	Meiotic synapsis	nucleoplasm	1	15125634
+R-HSA-912505	3	Synapsis	BlackBoxEvent	Meiotic synapsis	nucleoplasm	1	15235794
+R-HSA-912408	2	Telomeres cluster at the nuclear membrane	BlackBoxEvent	Meiotic synapsis	nuclear envelope/nucleoplasm	1	8794855
+R-HSA-163010	4	Down Regulation of Emi1 through Phosphorylation of Emi1	Reaction	Mitotic Metaphase/Anaphase Transition	nucleoplasm	0	15148369
+R-HSA-375302	2	Kinetochore capture of astral microtubules	Reaction	Mitotic Prometaphase	cytosol	0	16622419
+R-HSA-380278	5	CCNB1:p-T160-CDK1 phosphorylates NUMA1	Reaction	Mitotic Prophase	nucleoplasm	0	23921553
+R-HSA-156723	4	Regulation of KIF20A (MKL2) by phosphorylation	Reaction	Mitotic Telophase/Cytokinesis	nucleoplasm	0	12939256
+R-HSA-156673	4	Regulation of KIF23 (MKLP1) by phosphorylation	Reaction	Mitotic Telophase/Cytokinesis	nucleoplasm	0	15199097
+R-HSA-2993898	2	VRK1/VRK2 phosphorylate BANF1	Reaction	Nuclear Envelope Breakdown	chromosome/nuclear envelope/nucleoplasm	0	10908652
+R-HSA-2990882	3	CDK1 phosphorylates NUP98	Reaction	Nuclear Pore Complex (NPC) Disassembly	cytosol/nuclear envelope	0	17698605
+R-HSA-2990880	4	NEK6/NEK7 phosphorylates NUP98	Reaction	Nuclear Pore Complex (NPC) Disassembly	cytosol/nuclear envelope/nucleoplasm	0	12589057
+R-HSA-68944	4	Orc1 is phosphorylated by cyclin A/CDK2	Reaction	Orc1 removal from chromatin	nucleoplasm	0	11931757
+R-HSA-68946	4	Phosphorylated Orc1 is ubiquitinated while still associated with chromatin	Reaction	Orc1 removal from chromatin	nucleoplasm	0	11931757
+R-HSA-68947	4	Ubiquitinated Orc1 enters the cytosol	Reaction	Orc1 removal from chromatin	cytosol/nucleoplasm	0	11739726
+R-HSA-68948	4	Ubiquitinated Orc1 is degraded by the proteasome	BlackBoxEvent	Orc1 removal from chromatin	cytosol	0	11739726
+R-HSA-181450	4	Incorporation Of Extended And Processed Telomere End Into Associated Protein Structure	Reaction	Packaging Of Telomere Ends	nucleoplasm	0	16166375
+R-HSA-176700	6	Incorporation Of Extended And Processed Telomere End Into Higher Order T-Loop And Associated Protein Structure	BlackBoxEvent	Packaging Of Telomere Ends	nucleoplasm	0	
+R-HSA-174122	3	Phosphorylation of the Emi1 DSGxxS degron by Cyclin B:Cdc2	Reaction	Phosphorylation of Emi1	nucleoplasm	0	12791267
+R-HSA-174174	3	Phosphorylation of the Emi1 DSGxxS degron by Plk1	Reaction	Phosphorylation of Emi1	nucleoplasm	0	15469984
+R-HSA-188390	5	Cyclin E:CDK2-mediated phosphorylation of RB1	Reaction	Phosphorylation of proteins involved in G1/S transition by active Cyclin E:Cdk2 complexes	nucleoplasm	0	10207050
+R-HSA-174132	3	Free APC/C phosphorylated by Cyclin B:Cdc2	Reaction	Phosphorylation of the APC/C	nucleoplasm	0	11859075
+R-HSA-174119	3	Free APC/C phosphorylated by Plk1	Reaction	Phosphorylation of the APC/C	nucleoplasm	0	11859075
+R-HSA-156678	7	Activation of Cdc25C	Reaction	Polo-like kinase mediated events	nucleoplasm	0	11897663
+R-HSA-4088307	2	FOXM1 binds CCNB1 promoter	Reaction	Polo-like kinase mediated events	nucleoplasm	0	22391450
+R-HSA-4088309	2	FOXM1 binds CCNB2 promoter	Reaction	Polo-like kinase mediated events	nucleoplasm	0	23109430
+R-HSA-4088162	2	FOXM1 binds CDC25A promoter	Reaction	Polo-like kinase mediated events	nucleoplasm	0	23240008
+R-HSA-4088439	2	FOXM1 binds CENPF promoter	Reaction	Polo-like kinase mediated events	nucleoplasm	0	15654331
+R-HSA-4088306	2	FOXM1 binds PLK1 promoter	Reaction	Polo-like kinase mediated events	nucleoplasm	0	22391450
+R-HSA-4088298	4	FOXM1 stimulates CCNB1 transcription	BlackBoxEvent	Polo-like kinase mediated events	nucleoplasm	0	15654331
+R-HSA-4088299	5	FOXM1 stimulates CCNB2 transcription	BlackBoxEvent	Polo-like kinase mediated events	nucleoplasm	0	23109430
+R-HSA-4088152	4	FOXM1 stimulates CDC25A transcription	BlackBoxEvent	Polo-like kinase mediated events	nucleoplasm	0	23240008
+R-HSA-4088441	4	FOXM1 stimulates CENPF transcription	BlackBoxEvent	Polo-like kinase mediated events	cytosol/nucleoplasm	0	15654331
+R-HSA-4088305	4	FOXM1 stimulates PLK1 transcription	BlackBoxEvent	Polo-like kinase mediated events	cytosol/nucleoplasm	0	19160488
+R-HSA-162657	6	Inactivation of Myt1 kinase	Reaction	Polo-like kinase mediated events	nucleoplasm	0	12738781
+R-HSA-156699	6	Inactivation of Wee1 kinase	Reaction	Polo-like kinase mediated events	nucleoplasm	0	15037762
+R-HSA-4088130	4	PLK1 binds FOXM1	Reaction	Polo-like kinase mediated events	nucleoplasm	0	19160488
+R-HSA-4088134	2	PLK1 phosphorylates FOXM1	Reaction	Polo-like kinase mediated events	nucleoplasm	0	19160488
+R-HSA-69074	4	Formation of Processive Complex	Reaction	Polymerase switching	nucleoplasm	0	10751307
+R-HSA-69063	3	Loading of PCNA - Sliding Clamp Formation	Reaction	Polymerase switching	nucleoplasm	0	2165567
+R-HSA-69053	3	RFC binding displaces Pol Alpha	Reaction	Polymerase switching	nucleoplasm	0	10656791
+R-HSA-69068	3	RFC dissociates after sliding clamp formation	Reaction	Polymerase switching	nucleoplasm	0	9822671
+R-HSA-174448	7	Formation of Processive Complex on the C-strand of the telomere	Reaction	Polymerase switching on the C-strand of the telomere	nucleoplasm	0	1974050
+R-HSA-9668904	2	Formation of the CTF18 complex	Reaction	Polymerase switching on the C-strand of the telomere	nucleoplasm	0	12766176
+R-HSA-9668902	2	Formation of the CTF18-RFC(7s) complex	Reaction	Polymerase switching on the C-strand of the telomere	nucleoplasm	0	12766176
+R-HSA-174439	7	Loading of PCNA - Sliding Clamp Formation on the C-strand of the telomere	Reaction	Polymerase switching on the C-strand of the telomere	nucleoplasm	0	24038470
+R-HSA-174452	7	RFC binding displaces Pol Alpha on the C-strand of the telomere	Reaction	Polymerase switching on the C-strand of the telomere	nucleoplasm	0	10329413
+R-HSA-174447	6	RFC dissociates after sliding clamp formation on the C-strand of the telomere	Reaction	Polymerase switching on the C-strand of the telomere	nucleoplasm	0	9822671
+R-HSA-9615901	4	AHCTF1 (ELYS) binds chromatin and Nup107-Nup160 complex	Reaction	Postmitotic nuclear pore complex (NPC) reformation	cytosol	0	17098863
+R-HSA-9634219	2	NUP93 recruits the Nup62 complex	Reaction	Postmitotic nuclear pore complex (NPC) reformation	cytosol/nuclear envelope	1	
+R-HSA-9634169	2	POM121 and NDC1 bind the Nup93 complex	Reaction	Postmitotic nuclear pore complex (NPC) reformation	cytosol/nuclear envelope	0	20974814
+R-HSA-9618378	2	POM121 binds the Nup107-Nup160 complex	Reaction	Postmitotic nuclear pore complex (NPC) reformation	cytosol/nuclear envelope	0	18316408
+R-HSA-9624893	2	RAN stimulates fusion of nuclear envelope (NE) membranes	Reaction	Postmitotic nuclear pore complex (NPC) reformation	cytosol/nuclear envelope	0	11231159
+R-HSA-9615945	2	RAN:GTP binds TNPO1/KPNB1 (transportin/importin beta) associated with the Nup107-160 complex and releases Nup107-160	Reaction	Postmitotic nuclear pore complex (NPC) reformation	cytosol	2	
+R-HSA-9624876	2	RAN:GTP recruits nuclear envelope (NE) membranes	Reaction	Postmitotic nuclear pore complex (NPC) reformation	cytosol	0	11231159
+R-HSA-9624845	3	RCC1 stimulates GDP to GTP exchange on RAN	Reaction	Postmitotic nuclear pore complex (NPC) reformation	chromosome/cytosol	0	10911995
+R-HSA-9615937	3	TPNO/KPNB1 (transportin/importin beta) sequester the Nup107-160 complex	Reaction	Postmitotic nuclear pore complex (NPC) reformation	cytosol	2	
+R-HSA-3000449	2	UBC9 (UBE2I) SUMOylates RANGAP1 with SUMO, which targets RANGAP1 to RANBP2	Reaction	Postmitotic nuclear pore complex (NPC) reformation	nuclear envelope/nucleoplasm	0	18691969
+R-HSA-174444	6	Formation of C-strand Okazaki fragments	Reaction	Processive synthesis on the C-strand of the telomere	nucleoplasm	0	24038470
+R-HSA-174438	6	Formation of the Flap Intermediate on the C-strand	Reaction	Processive synthesis on the C-strand of the telomere	nucleoplasm	0	27849570
+R-HSA-174456	8	Joining of adjacent Okazaki fragments of the C-strand	Reaction	Processive synthesis on the C-strand of the telomere	nucleoplasm	0	22460582
+R-HSA-69116	4	Formation of Okazaki fragments	Reaction	Processive synthesis on the lagging strand	nucleoplasm	0	1328683
+R-HSA-69127	3	Formation of the Flap Intermediate	Reaction	Processive synthesis on the lagging strand	nucleoplasm	0	11473323
+R-HSA-69173	4	Joining of adjacent Okazaki fragments	Reaction	Processive synthesis on the lagging strand	nucleoplasm	0	9081985
+R-HSA-380316	4	Association of NuMA with microtubules	Reaction	Recruitment of NuMA to mitotic centrosomes	cytosol	0	11956313
+R-HSA-380508	3	Translocation of NuMA to the centrosomes	Reaction	Recruitment of NuMA to mitotic centrosomes	cytosol	0	23921553
+R-HSA-380455	2	Recruitment of CDK11p58 to the centrosomes	Reaction	Recruitment of mitotic centrosome proteins and complexes	cytosol	0	16462731
+R-HSA-380311	4	Recruitment of Plk1 to centrosomes	Reaction	Recruitment of mitotic centrosome proteins and complexes	cytosol	0	7790358
+R-HSA-380283	2	Recruitment of additional gamma tubulin/ gamma TuRC to the centrosome	Reaction	Recruitment of mitotic centrosome proteins and complexes	cytosol	0	12221128
+R-HSA-188371	4	Association of Cyclin A:Cdk2 with Cdh1	Reaction	Regulation of APC/C activators between G1/S and early anaphase	nucleoplasm	0	11340163
+R-HSA-174235	4	Association of Emi1 with Cdc20	Reaction	Regulation of APC/C activators between G1/S and early anaphase	nucleoplasm	0	11988738
+R-HSA-174097	5	Association of Emi1 with Cdh1	Reaction	Regulation of APC/C activators between G1/S and early anaphase	nucleoplasm	0	11988738
+R-HSA-174139	4	Dissociation of phospho-Cdh1 from the APC/C complex	Reaction	Regulation of APC/C activators between G1/S and early anaphase	nucleoplasm	0	10548110
+R-HSA-174079	4	Phosphorylation of Cdh1 by Cyclin A:Cdk2	Reaction	Regulation of APC/C activators between G1/S and early anaphase	nucleoplasm	0	10548110
+R-HSA-174251	4	Phosphorylation of Cdh1 by Cyclin B1:Cdc2	Reaction	Regulation of APC/C activators between G1/S and early anaphase	nucleoplasm	0	11598127
+R-HSA-2574845	2	AJUBA binds centrosome-associated AURKA	Reaction	Regulation of PLK1 Activity at G2/M Transition	cytosol	0	13678582
+R-HSA-2574840	3	AJUBA facilitates AURKA autophosphorylation	Reaction	Regulation of PLK1 Activity at G2/M Transition	cytosol	0	13678582
+R-HSA-3000310	3	AURKA phosphorylates PLK1	Reaction	Regulation of PLK1 Activity at G2/M Transition	cytosol	0	12207013
+R-HSA-3000319	6	BORA binds PLK1 and AURKA	Reaction	Regulation of PLK1 Activity at G2/M Transition	cytosol	0	16890155
+R-HSA-4086410	4	CCNB:CDK1 phosphorylates BORA	Reaction	Regulation of PLK1 Activity at G2/M Transition	cytosol	0	16890155
+R-HSA-3002798	4	Cytosolic PLK1 translocates to the nucleus	Reaction	Regulation of PLK1 Activity at G2/M Transition	cytosol/nucleoplasm	0	12364337
+R-HSA-3002811	6	Myosin phosphatase dephosphorylates PLK1	Reaction	Regulation of PLK1 Activity at G2/M Transition	nucleoplasm	0	18477460
+R-HSA-3000327	3	PLK1 phosphorylates BORA	Reaction	Regulation of PLK1 Activity at G2/M Transition	cytosol	0	18378770
+R-HSA-2562526	3	PLK1 phosphorylates OPTN	Reaction	Regulation of PLK1 Activity at G2/M Transition	Golgi membrane/cytosol	0	22365832
+R-HSA-3000339	3	Phosphorylated BORA binds SCF-beta-TrCp1/2	Reaction	Regulation of PLK1 Activity at G2/M Transition	cytosol	0	18378770
+R-HSA-2562594	2	Phosphorylated OPTN translocates to the nucleus	Reaction	Regulation of PLK1 Activity at G2/M Transition	cytosol/nucleoplasm	0	22365832
+R-HSA-3000335	3	SCF-beta-TrCp1/2 ubiquitinates phosphorylated BORA	Reaction	Regulation of PLK1 Activity at G2/M Transition	cytosol	0	18378770
+R-HSA-69140	3	RPA binds to the Flap	Reaction	Removal of the Flap Intermediate	nucleoplasm	0	11473323
+R-HSA-69142	3	Recruitment of Dna2 endonuclease	Reaction	Removal of the Flap Intermediate	nucleoplasm	0	11473323
+R-HSA-69144	3	Removal of RNA primer and dissociation of RPA and Dna2	Reaction	Removal of the Flap Intermediate	nucleoplasm	0	11473323
+R-HSA-69152	3	Removal of remaining Flap	Reaction	Removal of the Flap Intermediate	nucleoplasm	0	7876218
+R-HSA-174445	7	RPA binds to the Flap on the C-strand	Reaction	Removal of the Flap Intermediate from the C-strand	nucleoplasm	0	18593712
+R-HSA-174451	7	Recruitment of DNA2 endonuclease to the C strand	Reaction	Removal of the Flap Intermediate from the C-strand	nucleoplasm	0	18593712
+R-HSA-174441	6	Removal of RNA primer and dissociation of RPA and Dna2 from the C-strand	Reaction	Removal of the Flap Intermediate from the C-strand	nucleoplasm	0	18593712
+R-HSA-174446	6	Removal of remaining Flap from the C-strand	Reaction	Removal of the Flap Intermediate from the C-strand	nucleoplasm	0	20551483
+R-HSA-2468287	2	CDK1 phosphorylates CDCA5 (Sororin) at centromeres	Reaction	Resolution of Sister Chromatid Cohesion	chromosome, centromeric region/cytosol	0	21878504
+R-HSA-2468293	2	CDK1 phosphorylates CDCA5 (Sororin) at chromosomal arms	Reaction	Resolution of Sister Chromatid Cohesion	chromosome/cytosol	0	21878504
+R-HSA-2545253	2	Deacetylation of cohesin	Reaction	Resolution of Sister Chromatid Cohesion	cytosol	0	22885700
+R-HSA-9851946	2	FIRRM binds PLK1	Reaction	Resolution of Sister Chromatid Cohesion	cytosol	0	34260926
+R-HSA-9853372	2	FIRRM binds PPP1CC	Reaction	Resolution of Sister Chromatid Cohesion	cytosol	0	34260926
+R-HSA-2484822	2	Kinetochore assembly	BlackBoxEvent	Resolution of Sister Chromatid Cohesion	chromosome, centromeric region/cytosol	0	18097444
+R-HSA-9853369	2	PLK1 phosphorylates FIRMM at S744	Reaction	Resolution of Sister Chromatid Cohesion	cytosol	0	34260926
+R-HSA-9851972	2	PLK1 phosphorylates FIRRM at S43	Reaction	Resolution of Sister Chromatid Cohesion	cytosol	0	34260926
+R-HSA-1638821	2	PP2A-B56 dephosphorylates centromeric cohesin	Reaction	Resolution of Sister Chromatid Cohesion	chromosome/cytosol	0	14730319
+R-HSA-9853385	2	PPP1CC dephosphorylates PLK1	Reaction	Resolution of Sister Chromatid Cohesion	cytosol	0	34260926
+R-HSA-1638803	4	Phosphorylation of cohesin by PLK1 at centromeres	Reaction	Resolution of Sister Chromatid Cohesion	chromosome, centromeric region/cytosol	0	11509732
+R-HSA-2466068	4	Phosphorylation of cohesin by PLK1 at chromosomal arms	Reaction	Resolution of Sister Chromatid Cohesion	chromosome/cytosol	0	11509732
+R-HSA-2467794	2	Resolution of sister chromatids	Reaction	Resolution of Sister Chromatid Cohesion	chromosome/cytosol	0	11509732
+R-HSA-8848414	3	Activated PTK6 binds CDKN1B	Reaction	SCF(Skp2)-mediated degradation of p27/p21	cytosol	0	18719096
+R-HSA-187545	2	Association of Cks1 with SCF(Skp2) complex	Reaction	SCF(Skp2)-mediated degradation of p27/p21	nucleoplasm	0	11231585
+R-HSA-187552	3	Binding of phospho-p27/p21:Cdk2:Cyclin E/A to the SCF(Skp2):Cks1 complex	Reaction	SCF(Skp2)-mediated degradation of p27/p21	nucleoplasm	0	10375532
+R-HSA-187520	3	Cyclin E/A:Cdk2-mediated phosphorylation of p27/p21	Reaction	SCF(Skp2)-mediated degradation of p27/p21	nucleoplasm	0	10323868
+R-HSA-187574	3	Degradation of ubiquitinated p27/p21 by the 26S proteasome	BlackBoxEvent	SCF(Skp2)-mediated degradation of p27/p21	nucleoplasm	0	10375532
+R-HSA-8848436	3	PTK6 phosphorylates CDKN1B	Reaction	SCF(Skp2)-mediated degradation of p27/p21	cytosol	0	25733683
+R-HSA-187575	3	Ubiquitination of phospho-p27/p21	Reaction	SCF(Skp2)-mediated degradation of p27/p21	nucleoplasm	0	11231585
+R-HSA-174209	4	Phosphorylated Emi1 binds the beta-TrCP in the SCF complex	Reaction	SCF-beta-TrCP mediated degradation of Emi1	cytosol	0	10023660
+R-HSA-174203	3	SCF-mediated degradation of Emi1	BlackBoxEvent	SCF-beta-TrCP mediated degradation of Emi1	cytosol	0	15469984
+R-HSA-174159	4	Ubiquitination of Emi1 by SCF-beta-TrCP	Reaction	SCF-beta-TrCP mediated degradation of Emi1	cytosol	0	15469984
+R-HSA-9668395	3	CHMP7 binds CC2D1B	Reaction	Sealing of the nuclear envelope (NE) by ESCRT-III	nuclear envelope	0	30513301
+R-HSA-9668398	3	CHMP7 binds CHMP4B, which recruits other subunits of the ESCRT-III complex	Reaction	Sealing of the nuclear envelope (NE) by ESCRT-III	cytosol/nuclear envelope	0	26040712
+R-HSA-9668335	3	CHMP7 binds LEMD2	Reaction	Sealing of the nuclear envelope (NE) by ESCRT-III	cytosol/nuclear envelope	0	28242692
+R-HSA-9668405	3	SPAST (spastin) binds the IST1 subunit of ESCRT-III at the sites of microtubule attachment to chromatin	Reaction	Sealing of the nuclear envelope (NE) by ESCRT-III	cytosol/nuclear envelope	0	26040712
+R-HSA-9668419	2	SPAST (spastin) mediates the severing of microtubules at chromosome attachment sites	Reaction	Sealing of the nuclear envelope (NE) by ESCRT-III	cytosol/nuclear envelope	0	26040712
+R-HSA-9668389	3	VPS4 binds ESCRT-III assemblies at nuclear envelope (NE) fenestrations	Reaction	Sealing of the nuclear envelope (NE) by ESCRT-III	cytosol/nuclear envelope	0	26040712
+R-HSA-9668415	2	VPS4 mediates disassembly of ESCRTIII subunits to promote sealing of holes in the nuclear envelope	Reaction	Sealing of the nuclear envelope (NE) by ESCRT-III	cytosol/nuclear envelope	0	26040712
+R-HSA-2467775	2	Autocleavage of ESPL1 (Separase)	Reaction	Separation of Sister Chromatids	cytosol	0	12194817
+R-HSA-2545203	2	Deacetylation of cleaved cohesin	Reaction	Separation of Sister Chromatids	cytosol	0	22885700
+R-HSA-2467809	3	ESPL1 (Separase) cleaves centromeric cohesin	Reaction	Separation of Sister Chromatids	chromosome, centromeric region/cytosol	0	11509732
+R-HSA-2467798	2	PTTG1 (Securin) sequesters ESPL1 (Separase)	Reaction	Separation of Sister Chromatids	cytosol	0	10411507
+R-HSA-2467811	3	Separation of sister chromatids	Reaction	Separation of Sister Chromatids	cytosol	0	11081627
+R-HSA-6804955	3	ATM phosphorylates MDM2	Reaction	Stabilization of p53	nucleoplasm	0	19816404
+R-HSA-5693609	5	ATM phosphorylates TP53 at S15	Reaction	Stabilization of p53	nucleoplasm	0	9733514
+R-HSA-69685	4	CHEK2 phosphorylates TP53	Reaction	Stabilization of p53	nucleoplasm	0	10570149
+R-HSA-5633460	7	MDM2 binds TP53	Reaction	Stabilization of p53	nucleoplasm	0	14507994
+R-HSA-6804741	5	MDM2 forms homo- or heterodimers	Reaction	Stabilization of p53	nucleoplasm	0	10608892
+R-HSA-6804879	6	MDM2 ubiquitinates TP53	Reaction	Stabilization of p53	nucleoplasm	0	10347217
+R-HSA-6804724	3	MDM2 ubiquitinates phosphorylated MDM4	Reaction	Stabilization of p53	nucleoplasm	0	14507994
+R-HSA-349455	4	Phosphorylation of MDM4 by ATM	Reaction	Stabilization of p53	nucleoplasm	0	15788536
+R-HSA-349426	3	Phosphorylation of MDM4 by CHEK2	Reaction	Stabilization of p53	nucleoplasm	0	16163388
+R-HSA-6793685	3	Ubiquitinated TP53 translocates to the cytosol	Reaction	Stabilization of p53	cytosol/nucleoplasm	0	10980695
+R-HSA-69019	4	Mcm4,6,7 trimer forms and associates with the replication fork	Reaction	Switching of origins to a post-replicative state	nucleoplasm	0	10884341
+R-HSA-176702	5	Disassociation of Processive Complex and Completed Telomere End	Reaction	Telomere C-strand (Lagging Strand) Synthesis	nucleoplasm	0	15007108
+R-HSA-9668831	2	CST complex formation	Reaction	Telomere C-strand synthesis initiation	nucleoplasm	0	19854130
+R-HSA-9668597	3	DNA polymerase:primase binds G-strand of the telomere	Reaction	Telomere C-strand synthesis initiation	nucleoplasm	0	29774655
+R-HSA-174427	6	The polymerase component of DNA polymerase alpha:primase synthesizes a 20-nucleotide primer on the G strand of the telomere	Reaction	Telomere C-strand synthesis initiation	nucleoplasm	0	16314528
+R-HSA-174425	9	The primase component of DNA polymerase:primase synthesizes a 6-10 nucleotide RNA primer on the G strand of the telomere	Reaction	Telomere C-strand synthesis initiation	nucleoplasm	0	16314528
+R-HSA-163099	4	Alignment Of The RNA Template On The Telomeric Chromosome End	Reaction	Telomere Extension By Telomerase	nucleoplasm	0	15189140
+R-HSA-164616	7	Biogenesis and assembly of the telomerase RNP	Reaction	Telomere Extension By Telomerase	nucleoplasm	0	12699629
+R-HSA-9686521	3	CDK2:CCNA phosphorylates TERF2	Reaction	Telomere Extension By Telomerase	nucleoplasm	0	31723267
+R-HSA-9671145	2	DKC1 binds SHQ1	Reaction	Telomere Extension By Telomerase	nucleoplasm	0	19383767
+R-HSA-163120	5	Disassociation of Telomerase RNP and the Chromosome End	Reaction	Telomere Extension By Telomerase	nucleoplasm	0	16522649
+R-HSA-163090	5	Elongation Of The Telomeric Chromosome End	BlackBoxEvent	Telomere Extension By Telomerase	nucleoplasm	0	15189140
+R-HSA-164617	5	Elongation of Extended Telomeric Chromosome End	BlackBoxEvent	Telomere Extension By Telomerase	nucleoplasm	0	15189140
+R-HSA-9686524	2	PP6-PPP6R3 dephosphorylates TERF2	Reaction	Telomere Extension By Telomerase	nucleoplasm	0	31723267
+R-HSA-163096	6	Recruitment of Telomerase RNP to the Telomeric Chromosome End	Reaction	Telomere Extension By Telomerase	nucleoplasm	0	15060173
+R-HSA-164620	4	Translocation Of Telomerase RNP And Alignment Of RNA Template (TERC) To Extended Single Stranded Telomeric Chromosome-End	Reaction	Telomere Extension By Telomerase	nucleoplasm	0	15189140
+R-HSA-8852362	2	GTSE1 binds CDKN1A	Reaction	The role of GTSE1 in G2/M progression after G2 checkpoint	cytosol	0	15664193
+R-HSA-8852298	3	GTSE1 binds MAPRE1 (EB1) at microtubule plus ends	Reaction	The role of GTSE1 in G2/M progression after G2 checkpoint	cytosol	0	23236459
+R-HSA-8852324	3	GTSE1 binds PLK1	Reaction	The role of GTSE1 in G2/M progression after G2 checkpoint	cytosol	0	20577264
+R-HSA-8852280	2	GTSE1 binds microtubule lattice in interphase cells	Reaction	The role of GTSE1 in G2/M progression after G2 checkpoint	cytosol	0	23236459
+R-HSA-8852331	3	GTSE1 translocates to the nucleus	Reaction	The role of GTSE1 in G2/M progression after G2 checkpoint	cytosol/nucleoplasm	0	20577264
+R-HSA-8852306	4	Mitotic phosphorylation-induced dissociation of GTSE1 from microtubule plus ends	Reaction	The role of GTSE1 in G2/M progression after G2 checkpoint	cytosol	0	23236459
+R-HSA-8852317	3	PLK1 phosphorylates GTSE1	Reaction	The role of GTSE1 in G2/M progression after G2 checkpoint	cytosol	0	20577264
+R-HSA-8964471	2	DREAM complex binds the CDC25A gene promoter	Reaction	Transcription of E2F targets under negative control by DREAM complex	nucleoplasm	0	17531812
+R-HSA-8964498	2	DREAM complex binds the CDC6 gene promoter	Reaction	Transcription of E2F targets under negative control by DREAM complex	nucleoplasm	0	17531812
+R-HSA-8964482	2	DREAM complex binds the E2F1 gene promoter	Reaction	Transcription of E2F targets under negative control by DREAM complex	nucleoplasm	0	17531812
+R-HSA-8964465	2	DREAM complex binds the PCNA gene promoter	Reaction	Transcription of E2F targets under negative control by DREAM complex	nucleoplasm	0	17531812
+R-HSA-8964492	2	DREAM complex binds the RBL1 gene promoter	Reaction	Transcription of E2F targets under negative control by DREAM complex	nucleoplasm	0	17531812
+R-HSA-8964475	2	DREAM complex binds the TOP2A gene promoter	Reaction	Transcription of E2F targets under negative control by DREAM complex	nucleoplasm	0	17531812
+R-HSA-8964513	4	E2F1 gene transcription is inhibited by the DREAM complex, RBL1 and RBL2	BlackBoxEvent	Transcription of E2F targets under negative control by DREAM complex	nucleoplasm	1	11959842
+R-HSA-8964525	4	RBL1 gene expression is repressed by the DREAM complex	BlackBoxEvent	Transcription of E2F targets under negative control by DREAM complex	nucleoplasm	0	17531812
+R-HSA-8964531	4	TOP2A gene gene expression is repressed by the DREAM complex	BlackBoxEvent	Transcription of E2F targets under negative control by DREAM complex	nucleoplasm	0	17531812
+R-HSA-8964588	4	CCNA2 gene expression is inhibited by RBL1 and RBL2	BlackBoxEvent	Transcription of E2F targets under negative control by p107 (RBL1) and p130 (RBL2) in complex with HDAC1	nucleoplasm	1	11959842
+R-HSA-8978926	4	MYBL2 gene expression is inhibited by RBL1 and RBL2	BlackBoxEvent	Transcription of E2F targets under negative control by p107 (RBL1) and p130 (RBL2) in complex with HDAC1	nucleoplasm	1	11959842
+R-HSA-8964580	2	The complex of HDAC1, RBL1 and E2F4 or HDAC1, RBL2, E2F4 or E2F5 binds CCNA2 gene promoter	Reaction	Transcription of E2F targets under negative control by p107 (RBL1) and p130 (RBL2) in complex with HDAC1	nucleoplasm	1	11959842
+R-HSA-8964567	2	The complex of HDAC1, RBL1 and E2F4 or HDAC1, RBL2, E2F4 or E2F5 binds CDK1 gene promoter	Reaction	Transcription of E2F targets under negative control by p107 (RBL1) and p130 (RBL2) in complex with HDAC1	nucleoplasm	1	11959842
+R-HSA-8964550	2	The complex of HDAC1, RBL1 and E2F4 or HDAC1, RBL2, E2F4 or E2F5 binds E2F1 gene promoter	Reaction	Transcription of E2F targets under negative control by p107 (RBL1) and p130 (RBL2) in complex with HDAC1	nucleoplasm	1	11959842
+R-HSA-8964561	2	The complex of HDAC1, RBL1 and E2F4 or HDAC1, RBL2, E2F4 or E2F5 binds MYBL2 gene promoter	Reaction	Transcription of E2F targets under negative control by p107 (RBL1) and p130 (RBL2) in complex with HDAC1	nucleoplasm	1	11959842
+R-HSA-6803403	3	PCBP4 binds the CDKN1A mRNA	Reaction	Transcriptional activation of cell cycle inhibitor p21	cytosol	0	20817677
+R-HSA-6803411	6	PCBP4 modulates CDKN1A translation	BlackBoxEvent	Transcriptional activation of cell cycle inhibitor p21	cytosol/nucleoplasm	0	20817677
+R-HSA-6803719	3	TP53 binds ZNF385A	Reaction	Transcriptional activation of cell cycle inhibitor p21	nucleoplasm	0	17719541
+R-HSA-6803801	2	TP53 in complex with ZNF385A binds the CDKN1A promoter	Reaction	Transcriptional activation of cell cycle inhibitor p21	nucleoplasm	0	14580351
+R-HSA-6803388	4	TP53 stimulates CDKN1A (p21) transcription	BlackBoxEvent	Transcriptional activation of cell cycle inhibitor p21	cytosol/nucleoplasm	0	17719541
+R-HSA-9943678	1	CHEK1 phosphorylates CHEK2-phosphorylated CDC25A	BlackBoxEvent	Ubiquitin-Mediated Degradation of Phosphorylated Cdc25A	nucleoplasm	0	12676583
+R-HSA-9943662	1	CHEK1 phosphorylates NEK11	Reaction	Ubiquitin-Mediated Degradation of Phosphorylated Cdc25A	nucleoplasm	0	19734889
+R-HSA-9943736	1	Casein kinase I phosphorylates CDC25A	Reaction	Ubiquitin-Mediated Degradation of Phosphorylated Cdc25A	nucleoplasm	0	20348946
+R-HSA-9943675	1	GSK3B phosphorylates CDC25A	Reaction	Ubiquitin-Mediated Degradation of Phosphorylated Cdc25A	nucleoplasm	0	18167338
+R-HSA-9943676	1	NEK11 phosphorylates CDC25A	Reaction	Ubiquitin-Mediated Degradation of Phosphorylated Cdc25A	nucleoplasm	0	19734889
+R-HSA-9943687	1	PLK3 phosphorylates CDC25A	Reaction	Ubiquitin-Mediated Degradation of Phosphorylated Cdc25A	nucleoplasm	0	18167338
+R-HSA-69608	7	Phosphorylation of CDC25A by CHEK2	Reaction	Ubiquitin-Mediated Degradation of Phosphorylated Cdc25A	nucleoplasm	0	11298456
+R-HSA-9942578	1	Phosphorylation of CDC25A by p38 MAPK	Reaction	Ubiquitin-Mediated Degradation of Phosphorylated Cdc25A	nucleoplasm	0	12963847
+R-HSA-69600	5	Proteolytic degradation of ubiquitinated-Cdc25A	BlackBoxEvent	Ubiquitin-Mediated Degradation of Phosphorylated Cdc25A	cytosol	0	10827953
+R-HSA-69598	7	Ubiquitination of phosphorylated CDC25A	Reaction	Ubiquitin-Mediated Degradation of Phosphorylated Cdc25A	nucleoplasm	0	10827953
+R-HSA-75820	4	Phosphorylation of Cyclin D1 at T286 by glycogen synthase kinase-3 beta	Reaction	Ubiquitin-dependent degradation of Cyclin D	nucleoplasm	1	16732330
+R-HSA-75825	3	Proteasome mediated degradation of Cyclin D1	BlackBoxEvent	Ubiquitin-dependent degradation of Cyclin D	cytosol	0	15735756
+R-HSA-75823	4	Relocalization of nuclearly localized Cyclin D1 to the cytoplasm	Reaction	Ubiquitin-dependent degradation of Cyclin D	nuclear envelope	0	9372967
+R-HSA-75822	5	Relocalization of nuclearly localized phospho-(T286):cyclin D1:Cdk4 to cytoplasm	Reaction	Ubiquitin-dependent degradation of Cyclin D	nuclear envelope	0	9372967
+R-HSA-75824	6	Ubiquitination of Cyclin D1	Reaction	Ubiquitin-dependent degradation of Cyclin D	cytosol	0	9136925
+R-HSA-176956	4	Formation of GINS complex	Reaction	Unwinding of DNA	nucleoplasm	0	17417653
+R-HSA-169468	4	MCM2-7 mediated fork unwinding	Reaction	Unwinding of DNA	nucleoplasm	1	
+R-HSA-169461	4	MCM8 mediated fork unwinding	Reaction	Unwinding of DNA	nucleoplasm	1	
+R-HSA-176942	4	Multiple proteins are localized at replication fork	Reaction	Unwinding of DNA	nucleoplasm	1	

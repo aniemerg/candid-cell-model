@@ -1,0 +1,328 @@
+event_id	version	event	kind	parent	compartments	inferred_count	first_pmid
+R-HSA-1604690	2	Activation of MMP9 intermediate form by MMPs	Reaction	Activation of Matrix Metalloproteinases	extracellular region	0	1371271
+R-HSA-1602466	2	Activation of MT-MMPs by FURIN	Reaction	Activation of Matrix Metalloproteinases	Golgi lumen	0	11830519
+R-HSA-1602458	2	Activation of proMMP10	BlackBoxEvent	Activation of Matrix Metalloproteinases	extracellular region	0	
+R-HSA-1602484	2	Activation of proMMP11 by FURIN	Reaction	Activation of Matrix Metalloproteinases	Golgi lumen	0	7746327
+R-HSA-1592362	2	Activation of proMMP7 by MMP3	Reaction	Activation of Matrix Metalloproteinases	extracellular region	0	7896811
+R-HSA-1592398	3	Activation of proMMP8	BlackBoxEvent	Activation of Matrix Metalloproteinases	extracellular region	0	2159879
+R-HSA-1604722	5	Activation of proMMP9 by proteases	Reaction	Activation of Matrix Metalloproteinases	extracellular region	0	2557753
+R-HSA-1602473	2	Autocatalytic activation of MMP1	Reaction	Activation of Matrix Metalloproteinases	extracellular region	0	2176865
+R-HSA-1604731	2	Autocatalytic activation of MMP3	Reaction	Activation of Matrix Metalloproteinases	extracellular region	0	1783204
+R-HSA-1604763	3	Autocatalytic activation of MMP7	Reaction	Activation of Matrix Metalloproteinases	extracellular region	0	1390635
+R-HSA-1604368	2	Autocatalytic activation of bound proMMP2	Reaction	Activation of Matrix Metalloproteinases	extracellular region/plasma membrane	0	2269296
+R-HSA-1604732	4	Autocatalytic activation of proMMP13	Reaction	Activation of Matrix Metalloproteinases	extracellular region	0	8576151
+R-HSA-1592278	4	Autocatalytic activation of proMMP2	Reaction	Activation of Matrix Metalloproteinases	extracellular region	0	8314771
+R-HSA-1592297	2	Full activation of MMP1	Reaction	Activation of Matrix Metalloproteinases	extracellular region	0	1480033
+R-HSA-1592316	2	Initial activation of proMMP1	Reaction	Activation of Matrix Metalloproteinases	extracellular region	0	2176865
+R-HSA-1604741	2	Initial activation of proMMP13 by MMP14 (MT1-MMP)	Reaction	Activation of Matrix Metalloproteinases	extracellular region/plasma membrane	0	8663255
+R-HSA-1604752	2	Initial activation of proMMP13 by MMP3	Reaction	Activation of Matrix Metalloproteinases	extracellular region	0	8576151
+R-HSA-1602488	2	Initial activation of proMMP13 by plasmin and trypsin	Reaction	Activation of Matrix Metalloproteinases	extracellular region	0	8663255
+R-HSA-1604359	2	Initial activation of proMMP2 by MMP1, 7	Reaction	Activation of Matrix Metalloproteinases	extracellular region	0	7981201
+R-HSA-1604360	4	Initial activation of proMMP2 by MMP14	Reaction	Activation of Matrix Metalloproteinases	extracellular region/plasma membrane	0	8314771
+R-HSA-1592371	2	Initial activation of proMMP3	Reaction	Activation of Matrix Metalloproteinases	extracellular region	0	3058116
+R-HSA-1604712	2	Initial activation of proMMP7 by trypsin	Reaction	Activation of Matrix Metalloproteinases	extracellular region	0	1390635
+R-HSA-1592436	2	Initial activation of proMMP9 by MMPs	Reaction	Activation of Matrix Metalloproteinases	extracellular region	0	1311314
+R-HSA-1592349	2	MMP14 (MT1-MMP) binds TIMP2	Reaction	Activation of Matrix Metalloproteinases	extracellular region/plasma membrane	0	7890645
+R-HSA-1604350	2	MMP14:TIMP2 binds proMMP2	Reaction	Activation of Matrix Metalloproteinases	extracellular region/plasma membrane	0	9422744
+R-HSA-1605825	2	MT-MMPs are sorted to the plasma membrane	BlackBoxEvent	Activation of Matrix Metalloproteinases	Golgi lumen/plasma membrane	0	11830519
+R-HSA-1602454	2	proMMP9 binds TIMP1	Reaction	Activation of Matrix Metalloproteinases	extracellular region	0	2551898
+R-HSA-2214330	2	Cleavage of collagen VII NC2 region by BMP1	Reaction	Anchoring fibril formation	extracellular region	0	11986329
+R-HSA-2396234	2	Collagen type VII binds laminin-322 and collagen IV	Reaction	Anchoring fibril formation	extracellular region	0	16272566
+R-HSA-2214324	2	Collagen type VII dimerization	Reaction	Anchoring fibril formation	extracellular region	0	3082888
+R-HSA-2213195	2	Formation of anchoring fibrils	Polymerisation	Anchoring fibril formation	extracellular region	0	11986329
+R-HSA-2213210	3	Collagen IX is cross-linked to the surface of collagen type II fibrils	Reaction	Assembly of collagen fibrils and other multimeric structures	extracellular region	0	14602708
+R-HSA-2299620	2	Collagen XI cross-links with collagen II	Reaction	Assembly of collagen fibrils and other multimeric structures	extracellular region	0	14602708
+R-HSA-2213201	2	Formation of collagen fibres	Polymerisation	Assembly of collagen fibrils and other multimeric structures	extracellular region	0	15837520
+R-HSA-1474266	3	Formation of collagen fibrils	Polymerisation	Assembly of collagen fibrils and other multimeric structures	extracellular region	0	10596943
+R-HSA-2213207	2	Formation of collagen networks	Reaction	Assembly of collagen fibrils and other multimeric structures	extracellular region	0	19693541
+R-HSA-2213192	2	Hemidesmosome formation	Reaction	Assembly of collagen fibrils and other multimeric structures	cytosol/extracellular region/plasma membrane	0	12482924
+R-HSA-2213200	2	Release of endostatin-like peptides	Reaction	Assembly of collagen fibrils and other multimeric structures	extracellular region	0	10966814
+R-HSA-2213208	2	Type X collagen associates with collagen type II fibrils	Reaction	Assembly of collagen fibrils and other multimeric structures	extracellular region	0	2307289
+R-HSA-2213205	3	Type XII and XIV collagens associate with type I and type II fibrils	BlackBoxEvent	Assembly of collagen fibrils and other multimeric structures	extracellular region	0	1400327
+R-HSA-8948228	2	COLGALT1,COLGALT2 bind Lysyl hydroxylated collagen propeptides	Reaction	Collagen biosynthesis and modifying enzymes	endoplasmic reticulum lumen	0	19075007
+R-HSA-8948231	2	COLGALT1,COLGALT2:Galactosyl-hydroxylysyl collagen propeptides dissociates	BlackBoxEvent	Collagen biosynthesis and modifying enzymes	endoplasmic reticulum lumen	0	19075007
+R-HSA-1980233	3	Collagen prolyl 3-hydroxylase converts 4-Hyp collagen to 3,4-Hyp collagen	Reaction	Collagen biosynthesis and modifying enzymes	endoplasmic reticulum lumen	0	15044469
+R-HSA-1614460	3	Dimerization of procollagen type VI	Reaction	Collagen biosynthesis and modifying enzymes	endoplasmic reticulum lumen	0	12473679
+R-HSA-1981128	3	Galactosylation of collagen propeptide hydroxylysines by PLOD3	Reaction	Collagen biosynthesis and modifying enzymes	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	10934207
+R-HSA-1981120	4	Galactosylation of collagen propeptide hydroxylysines by procollagen galactosyltransferases 1, 2	Reaction	Collagen biosynthesis and modifying enzymes	endoplasmic reticulum lumen	0	19075007
+R-HSA-1981157	3	Glucosylation of collagen propeptide hydroxylysines	Reaction	Collagen biosynthesis and modifying enzymes	endoplasmic reticulum membrane	0	10934207
+R-HSA-8948232	2	Lysyl hydroxylated collagen propeptides dissociate from Lysyl hydroxylases	BlackBoxEvent	Collagen biosynthesis and modifying enzymes	endoplasmic reticulum lumen	0	6809411
+R-HSA-8948230	2	P3HB binds 4-Hyp-collagen propeptides	Reaction	Collagen biosynthesis and modifying enzymes	endoplasmic reticulum lumen	0	15044469
+R-HSA-2002460	4	P4HB binds Collagen chains	Reaction	Collagen biosynthesis and modifying enzymes	endoplasmic reticulum lumen	0	3173483
+R-HSA-8948234	2	P4HB:4-Hyp collagen propeptides dissociates	BlackBoxEvent	Collagen biosynthesis and modifying enzymes	endoplasmic reticulum lumen	0	1323838
+R-HSA-8948219	2	PLOD3 binds Lysyl hydroxylated collagen propeptides	Reaction	Collagen biosynthesis and modifying enzymes	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	10934207
+R-HSA-8948222	2	PLOD3:Fe2+ dimer:Galactosyl-hydroxylysyl collagen propeptides dissociates	BlackBoxEvent	Collagen biosynthesis and modifying enzymes	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	10934207
+R-HSA-8948224	2	PLOD3:Fe2+ dimer:Glucosyl-galactosyl-hydroxylysyl collagen propeptides dissociates	BlackBoxEvent	Collagen biosynthesis and modifying enzymes	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	10934207
+R-HSA-1981104	4	Procollagen lysyl hydroxylases convert collagen lysines to 5-hydroxylysines	Reaction	Collagen biosynthesis and modifying enzymes	endoplasmic reticulum membrane	0	1577494
+R-HSA-2022073	3	Procollagen triple helix formation	Reaction	Collagen biosynthesis and modifying enzymes	endoplasmic reticulum lumen	0	710450
+R-HSA-8948226	2	Prolyl 3-hydroxylases:Fe2+:3,4-Hyp collagen propeptides dissociates	BlackBoxEvent	Collagen biosynthesis and modifying enzymes	endoplasmic reticulum lumen	0	15044469
+R-HSA-1650808	5	Prolyl 4-hydroxylase converts collagen prolines to 4-hydroxyprolines	Reaction	Collagen biosynthesis and modifying enzymes	endoplasmic reticulum lumen	0	1323838
+R-HSA-2002440	4	Removal of fibrillar collagen C-propeptides	Reaction	Collagen biosynthesis and modifying enzymes	extracellular region	0	10479448
+R-HSA-2002428	2	Removal of fibrillar collagen N-propeptides	Reaction	Collagen biosynthesis and modifying enzymes	extracellular region	0	12646579
+R-HSA-2089971	2	Secretion of collagens	BlackBoxEvent	Collagen biosynthesis and modifying enzymes	endoplasmic reticulum lumen/extracellular region	0	21878990
+R-HSA-2152276	2	Secretion of transmembrane collagens	BlackBoxEvent	Collagen biosynthesis and modifying enzymes	endoplasmic reticulum lumen/plasma membrane	0	19693541
+R-HSA-1614461	2	Tetramerization of procollagen VI	Reaction	Collagen biosynthesis and modifying enzymes	endoplasmic reticulum lumen	0	3938630
+R-HSA-8944214	3	Association of procollagen type I	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-8944263	2	Association of procollagen type II	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-8944240	2	Association of procollagen type III	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-8944265	2	Association of procollagen type IV	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-8944229	2	Association of procollagen type IX	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-8944223	2	Association of procollagen type V	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-8944247	2	Association of procollagen type VI	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-8944255	2	Association of procollagen type VII	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-8944218	2	Association of procollagen type VIII	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-8944262	2	Association of procollagen type X	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-8944266	2	Association of procollagen type XI	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-8944232	2	Association of procollagen type XII	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-8944261	2	Association of procollagen type XIII	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-8944236	2	Association of procollagen type XIV	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-8944233	2	Association of procollagen type XIX	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-8944216	2	Association of procollagen type XV	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-8944219	2	Association of procollagen type XVI	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-8944225	2	Association of procollagen type XVII	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-2002401	3	Association of procollagen type XVIII	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-8944230	2	Association of procollagen type XVIII	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-8944215	2	Association of procollagen type XX	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-8944246	2	Association of procollagen type XXI	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-8944227	2	Association of procollagen type XXII	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-8944220	2	Association of procollagen type XXIII	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-8944257	2	Association of procollagen type XXIV	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-8944250	2	Association of procollagen type XXV	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-8944254	2	Association of procollagen type XXVI	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-8944242	2	Association of procollagen type XXVII	Reaction	Collagen chain trimerization	endoplasmic reticulum lumen	0	171650
+R-HSA-1454822	2	Collagen type I degradation by MMP1,2,8,13, PRSS2	Reaction	Collagen degradation	extracellular region	0	15257288
+R-HSA-1458433	2	Collagen type I degradation by MMP14	Reaction	Collagen degradation	plasma membrane	1	
+R-HSA-2473596	2	Collagen type I degradation by MMP15	Reaction	Collagen degradation	plasma membrane	0	16825197
+R-HSA-1474197	2	Collagen type II degradation by MMP1,3,8,13,PRSS2	Reaction	Collagen degradation	extracellular region	0	2005102
+R-HSA-1474196	2	Collagen type II degradation by MMP14	Reaction	Collagen degradation	plasma membrane	1	
+R-HSA-2473594	2	Collagen type II degradation by MMP15	BlackBoxEvent	Collagen degradation	plasma membrane	0	16825197
+R-HSA-1474213	2	Collagen type III degradation by MMP1,8,9,13	Reaction	Collagen degradation	extracellular region	0	15257288
+R-HSA-2485111	2	Collagen type III degradation by MMP10	Reaction	Collagen degradation	extracellular region	1	
+R-HSA-1474210	2	Collagen type III degradation by MMP14	Reaction	Collagen degradation	extracellular region/plasma membrane	0	8999957
+R-HSA-2473584	2	Collagen type III degradation by MMP15	BlackBoxEvent	Collagen degradation	extracellular region/plasma membrane	0	16825197
+R-HSA-1564142	2	Collagen type IV degradation by MMP2,3,4,9,10,12	Reaction	Collagen degradation	extracellular region	0	17088321
+R-HSA-1564184	3	Collagen type IX degradation by MMP3,13	Reaction	Collagen degradation	extracellular region	1	
+R-HSA-1564164	2	Collagen type V degradation by MMP2,9,10	Reaction	Collagen degradation	extracellular region	0	22382088
+R-HSA-1564112	2	Collagen type VI degradation by MMP2,9,11	Reaction	Collagen degradation	extracellular region	0	18622425
+R-HSA-1564120	2	Collagen type VII degradation by MMP1,2,3	Reaction	Collagen degradation	extracellular region	0	1704217
+R-HSA-2482180	2	Collagen type VIII degradation by ELANE	Reaction	Collagen degradation	extracellular region	1	
+R-HSA-1564169	2	Collagen type VIII degradation by MMP1	Reaction	Collagen degradation	extracellular region	0	6694361
+R-HSA-1564143	2	Collagen type X degradation by MMP1,2	Reaction	Collagen degradation	extracellular region	1	
+R-HSA-2484882	3	Collagen type X degradation by MMP3, 13	Reaction	Collagen degradation	extracellular region	1	
+R-HSA-1564179	2	Collagen type XI degradation by MMP1,2,3,9	Reaction	Collagen degradation	extracellular region	1	
+R-HSA-2168046	2	Collagen type XII degradation by MMP12	Reaction	Collagen degradation	extracellular region	0	21593211
+R-HSA-2167942	2	Collagen type XIII ectodomain shedding	BlackBoxEvent	Collagen degradation	plasma membrane	0	11013208
+R-HSA-1564117	2	Collagen type XIV degradation by MMP9,13	Reaction	Collagen degradation	extracellular region	1	
+R-HSA-2172433	2	Collagen type XIX degradation	BlackBoxEvent	Collagen degradation	extracellular region	0	12579531
+R-HSA-2168038	2	Collagen type XV restin release	BlackBoxEvent	Collagen degradation	extracellular region	0	10049780
+R-HSA-2168982	2	Collagen type XVI degradation by MMP9	Reaction	Collagen degradation	extracellular region	1	
+R-HSA-2168960	3	Collagen type XVII ectodomain shedding	Reaction	Collagen degradation	plasma membrane	1	
+R-HSA-2168923	2	Collagen type XVIII endostatin release	Reaction	Collagen degradation	extracellular region	0	11119712
+R-HSA-2172405	3	Collagen type XXIII ectodomain shedding	Reaction	Collagen degradation	plasma membrane	1	
+R-HSA-2471842	2	Collagen type XXV ectomain shedding	Reaction	Collagen degradation	plasma membrane	0	11927537
+R-HSA-2471621	3	Endostatin degradation by cathepsins	BlackBoxEvent	Collagen degradation	extracellular region	0	11119712
+R-HSA-1454757	4	Gelatin degradation by MMP1, 2, 3, 7, 8, 9, 12, 13	BlackBoxEvent	Collagen degradation	extracellular region	0	10551873
+R-HSA-2537499	5	Gelatin degradation by MMP19	BlackBoxEvent	Collagen degradation	extracellular region	1	
+R-HSA-5696408	5	PXLP-K278-PHYKPL tetramer hydrolyses 5PHL	Reaction	Collagen degradation	mitochondrial matrix	0	22241472
+R-HSA-2559639	2	Collagen type IV sulfilimine cross-linking by peroxidasin	Reaction	Crosslinking of collagen fibrils	extracellular region	0	19729652
+R-HSA-2002466	2	Formation of allysine by LOX	Reaction	Crosslinking of collagen fibrils	extracellular region	0	5246001
+R-HSA-2395257	2	Formation of dehydro-hydroxylysino-norleucine cross-links	Reaction	Crosslinking of collagen fibrils	extracellular region	0	5723342
+R-HSA-2243931	2	Formation of dehydro-lysinonorleucine cross-links	Reaction	Crosslinking of collagen fibrils	extracellular region	0	1348714
+R-HSA-2243926	2	Formation of histidino-hydroxylysinonorleucine cross-links	Reaction	Crosslinking of collagen fibrils	extracellular region	0	9470928
+R-HSA-2395340	2	Formation of hydroxyallysine by LOX	Reaction	Crosslinking of collagen fibrils	extracellular region	0	41816
+R-HSA-2395302	2	Formation of hydroxylysino-5-ketonorleucine cross-links	Reaction	Crosslinking of collagen fibrils	extracellular region	0	1348714
+R-HSA-2395223	2	Formation of hydroxylysyl-pyridinoline cross-links	Reaction	Crosslinking of collagen fibrils	extracellular region	0	1484505
+R-HSA-2395324	2	Formation of hydroxylysyl-pyrrole cross-links	Reaction	Crosslinking of collagen fibrils	extracellular region	0	12211432
+R-HSA-2395314	2	Formation of lysino-5-ketonorleucine cross-links	Reaction	Crosslinking of collagen fibrils	extracellular region	0	1237296
+R-HSA-2395322	2	Formation of lysyl-pyridinoline cross-links	Reaction	Crosslinking of collagen fibrils	extracellular region	0	6129847
+R-HSA-2250301	2	Formation of lysyl-pyrrole cross-links	Reaction	Crosslinking of collagen fibrils	extracellular region	0	12211432
+R-HSA-2022141	2	Prolysyl oxidase activation	Reaction	Crosslinking of collagen fibrils	extracellular region	0	11313359
+R-HSA-1592310	2	Aggrecan degradation by ADAMTSs	Reaction	Degradation of the extracellular matrix	extracellular region	1	
+R-HSA-3791295	2	Aggrecan degradation by MMP1,2,3,7,9,12,13	Reaction	Degradation of the extracellular matrix	extracellular region	1	
+R-HSA-375135	2	Basigin binds Matrix metalloproteinase-1	Reaction	Degradation of the extracellular matrix	extracellular region/plasma membrane	0	10706100
+R-HSA-3788075	2	Brevican degradation by ADAMTS4, ADAMTS5	Reaction	Degradation of the extracellular matrix	extracellular region	0	10986281
+R-HSA-3791149	2	Brevican degradation by MMP1, 2, 3, 7,8,10,13,19	Reaction	Degradation of the extracellular matrix	extracellular region	0	10986281
+R-HSA-8848658	3	CAPN:4xCa2+:CAPNS cleave cytoskeletal proteins	Reaction	Degradation of the extracellular matrix	cytosol	0	12843408
+R-HSA-3828025	2	DCN (decorin) degradation by MMP14	Reaction	Degradation of the extracellular matrix	extracellular region/plasma membrane	0	19571574
+R-HSA-2534248	2	DCN (decorin) degradation by MMP2, MMP3, MMP7	Reaction	Degradation of the extracellular matrix	extracellular region	0	9148753
+R-HSA-4224014	2	E-cadherin degradation by ADAM10, ADAM15	Reaction	Degradation of the extracellular matrix	plasma membrane	0	15958533
+R-HSA-1454843	3	E-cadherin degradation by MMP3, MMP7 and plasmin	Reaction	Degradation of the extracellular matrix	extracellular region/plasma membrane	1	
+R-HSA-3827958	2	E-cadherin degradation by MMP9, KLK7	Reaction	Degradation of the extracellular matrix	plasma membrane	0	17332331
+R-HSA-2534206	2	E-cadherin degradation by PS1:NCSTN (Gamma-secretase)	Reaction	Degradation of the extracellular matrix	plasma membrane	1	
+R-HSA-2534260	2	E-cadherin degradation by caspase-3 and calpain-1	Reaction	Degradation of the extracellular matrix	plasma membrane	1	
+R-HSA-2514790	2	Elastin degradation by MMP14	BlackBoxEvent	Degradation of the extracellular matrix	extracellular region/plasma membrane	0	19010778
+R-HSA-1566962	2	Elastin degradation by elastin-degrading extracellular proteinases	Reaction	Degradation of the extracellular matrix	extracellular region	0	1649600
+R-HSA-2485148	2	Fibrillin 1, 2,(3) degradation by MMP2, 9, 12 and 13	Reaction	Degradation of the extracellular matrix	extracellular region	0	10229672
+R-HSA-2514823	2	Fibrillin-1 degradation by ELANE	Reaction	Degradation of the extracellular matrix	extracellular region	1	
+R-HSA-2514831	2	Fibrillin-1 degradation by MMP14	Reaction	Degradation of the extracellular matrix	extracellular region/plasma membrane	0	10229672
+R-HSA-2514772	2	Fibrillin-1 degradation by MMP3, CTSK, CTSL2	Reaction	Degradation of the extracellular matrix	extracellular region	0	10229672
+R-HSA-3788061	2	Fibronectin degradation by ADAM8	Reaction	Degradation of the extracellular matrix	plasma membrane	0	19714641
+R-HSA-3785684	2	Fibronectin degradation by CTSG	Reaction	Degradation of the extracellular matrix	plasma membrane	0	7075587
+R-HSA-1566981	2	Fibronectin degradation by MMP1, 3, 7, 12, 13, 19, CTSS	Reaction	Degradation of the extracellular matrix	extracellular region	0	10809722
+R-HSA-2533944	2	Fibronectin degradation by MMP10	Reaction	Degradation of the extracellular matrix	extracellular region	1	
+R-HSA-2533950	5	Fibronectin degradation by MMP14	Reaction	Degradation of the extracellular matrix	extracellular region/plasma membrane	0	21985969
+R-HSA-2534160	2	HSPG2 (perlecan) degradation by MMP13, CTSS	Reaction	Degradation of the extracellular matrix	extracellular region	1	
+R-HSA-2534240	2	HSPG2 (perlecan) degradation by MMP14, MMP15	Reaction	Degradation of the extracellular matrix	extracellular region/plasma membrane	0	9461298
+R-HSA-1592314	2	HSPG2 (perlecan) degradation by MMP3, plasmin, (MMP12)	Reaction	Degradation of the extracellular matrix	extracellular region	0	8626565
+R-HSA-3814820	2	HSPG2 (perlecan) is cleaved by BMP1, TLL1, TLL2, Cathepsin L1	Reaction	Degradation of the extracellular matrix	extracellular region	0	15591058
+R-HSA-8855825	3	HTRA1 hydrolyzes ACAN (Aggrecan)	Reaction	Degradation of the extracellular matrix	extracellular region	0	14973287
+R-HSA-3791155	2	Laminin-322 degradation by MMP14	Reaction	Degradation of the extracellular matrix	extracellular region/plasma membrane	0	12727852
+R-HSA-1566979	2	Laminin-332 degradation by laminin-322 degrading extracellular proteinases	Reaction	Degradation of the extracellular matrix	extracellular region	1	
+R-HSA-2533874	2	Laminin-511 degradation by MMP14	Reaction	Degradation of the extracellular matrix	extracellular region/plasma membrane	1	
+R-HSA-1454781	2	MMP1,3,13 (2, 7-12, 19) binding by Alpha-2 macroglubulin	Reaction	Degradation of the extracellular matrix	extracellular region	0	1698775
+R-HSA-8942302	2	MMP13 cleaves OPTC	Reaction	Degradation of the extracellular matrix	extracellular region	0	23845380
+R-HSA-8940554	2	MMP2 cleaves OPTC	Reaction	Degradation of the extracellular matrix	extracellular region	0	23845380
+R-HSA-1454791	2	MMP2, MMP7, MMP9 bind CD44	Reaction	Degradation of the extracellular matrix	extracellular region/plasma membrane	0	11872628
+R-HSA-8943959	2	MMP2, MMP9 cleave SCUBE3	Reaction	Degradation of the extracellular matrix	plasma membrane	0	21441952
+R-HSA-8940561	2	MMP7 cleaves OPTC	Reaction	Degradation of the extracellular matrix	extracellular region	0	23845380
+R-HSA-1592270	2	NID1 degradation by MMP1, 9, 12, ELANE	Reaction	Degradation of the extracellular matrix	extracellular region	1	
+R-HSA-2533965	2	NID1 degradation by MMP14, MMP15	Reaction	Degradation of the extracellular matrix	extracellular region/plasma membrane	1	
+R-HSA-3791319	3	NID1 degradation by MMP19	Reaction	Degradation of the extracellular matrix	extracellular region	0	10809722
+R-HSA-2533970	2	NID1 degradation by MMP3, 7	Reaction	Degradation of the extracellular matrix	extracellular region	1	
+R-HSA-4086205	2	OPN (osteopontin) degradation by MMP3, MMP7	Reaction	Degradation of the extracellular matrix	extracellular region	0	11375993
+R-HSA-8943987	2	SCUBE1, SCUBE3 oligomerize	Polymerisation	Degradation of the extracellular matrix	plasma membrane	0	15234972
+R-HSA-2467716	2	AGRN binds Alpha-dystroglycan	Reaction	ECM proteoglycans	extracellular region	1	
+R-HSA-2467665	2	AGRN binds Beta amyloid fibril via GAG chains	Reaction	ECM proteoglycans	extracellular region	0	10339611
+R-HSA-2467633	2	AGRN binds LRP4:MUSK	Reaction	ECM proteoglycans	extracellular region/plasma membrane	1	
+R-HSA-2396124	2	AGRN binds Laminins with gamma-1 subunit	Reaction	ECM proteoglycans	extracellular region	1	
+R-HSA-2467659	2	AGRN binds NCAM1, PTPRS	Reaction	ECM proteoglycans	extracellular region/plasma membrane	1	
+R-HSA-2318623	2	Aggrecan binds Hyaluronan and HAPLN1	Reaction	ECM proteoglycans	extracellular region	0	6193777
+R-HSA-2466106	2	BGN binds Collagen types I, VI, (IX)	Reaction	ECM proteoglycans	extracellular region	0	11259413
+R-HSA-2466238	2	BGN binds Collagen types II, III	Reaction	ECM proteoglycans	extracellular region	1	
+R-HSA-2424252	2	COMP binds collagen, fibronectin, aggrecan and matrilins	Reaction	ECM proteoglycans	extracellular region	0	11084047
+R-HSA-2327909	2	DCN binds collagen I, II, III, VI fibrils	Reaction	ECM proteoglycans	extracellular region	0	1544908
+R-HSA-4086200	2	Dentin matrix protein 1 binds integrin alphaVbeta3	Reaction	ECM proteoglycans	extracellular region/plasma membrane	0	21642437
+R-HSA-4086132	2	Dentin phosphoprotein binds integrin alphaVbeta1	Reaction	ECM proteoglycans	extracellular region/plasma membrane	0	22134916
+R-HSA-2396395	2	HSPG2 (perlecan) binds alpha-dystroglycan	Reaction	ECM proteoglycans	extracellular region/plasma membrane	0	10022829
+R-HSA-4086204	2	IBSP binds collagen type I	Reaction	ECM proteoglycans	extracellular region	1	
+R-HSA-2327886	2	SLRPs bind TGF Beta	Reaction	ECM proteoglycans	extracellular region	1	
+R-HSA-2424243	2	SPARC binds Collagen type I fibril, hydroxylapatite and Ca2+	Reaction	ECM proteoglycans	extracellular region	0	2364322
+R-HSA-2681667	2	TNC binds Integrin alphaVbeta3, alphaVbeta6, alpha2beta1, alpha7beta1, alpha8beta1, alpha9beta1, alphaXbeta1	Reaction	ECM proteoglycans	extracellular region/plasma membrane	0	14715956
+R-HSA-2681681	2	Tenascins C, R, (X, N) bind fibronectin matrix	Reaction	ECM proteoglycans	extracellular region	0	7499434
+R-HSA-2424246	2	Tenascins C, R, (X, N) bind lecticans	Reaction	ECM proteoglycans	extracellular region	0	15296743
+R-HSA-2396079	2	VTN binds Plasminogen activator inhibitor- 1	Reaction	ECM proteoglycans	extracellular region	0	1376317
+R-HSA-2465883	2	VTN binds collagens I, IV and VI	Reaction	ECM proteoglycans	extracellular region	1	
+R-HSA-2396370	2	VTN binds collagens II, III and V	Reaction	ECM proteoglycans	extracellular region	0	2430969
+R-HSA-2426471	2	VTN binds integrins alphaVbeta1, alphaVbeta3, alpha3beta5, alphaIIBbeta3	Reaction	ECM proteoglycans	extracellular region/plasma membrane	0	2412224
+R-HSA-2129375	2	Elastin cross-linking by lysyl oxidase	Polymerisation	Elastic fibre formation	extracellular region	0	16906757
+R-HSA-2129357	2	Fibrillin C-terminal processing	Reaction	Elastic fibre formation	plasma membrane	0	10198291
+R-HSA-2129362	2	Fibrillin microfibril assembly	Polymerisation	Elastic fibre formation	extracellular region	0	10936461
+R-HSA-2328037	3	Fibrillin-1 binds integrins	Reaction	Elastic fibre formation	plasma membrane	0	8617364
+R-HSA-2129385	2	MFAP2, MFAP5 bind microfibrils	Reaction	Elastic fibre formation	extracellular region	0	11481325
+R-HSA-2129353	3	Tropoelastin associates with microfibrils	BlackBoxEvent	Elastic fibre formation	extracellular region	0	16906757
+R-HSA-2161293	2	Tropoelastin forms aggregate globules	BlackBoxEvent	Elastic fibre formation	extracellular region	0	16906757
+R-HSA-2327746	2	FN1 aggregation	BlackBoxEvent	Fibronectin matrix formation	plasma membrane	0	20690820
+R-HSA-2327733	3	FN1 binds Collagen types I-V, VII	Reaction	Fibronectin matrix formation	extracellular region	0	3872795
+R-HSA-2545196	2	FN1 dimerizes	Reaction	Fibronectin matrix formation	extracellular region	0	2045422
+R-HSA-202723	4	Integrin alpha5beta1 binds FN1 dimer	Reaction	Fibronectin matrix formation	extracellular region/plasma membrane	0	15721307
+R-HSA-9913329	1	Autoproteolysis of DAG1 to alpha and beta chains	Reaction	Formation of the dystrophin-glycoprotein complex (DGC)	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	10683445
+R-HSA-9913337	1	DAG1(30-653) and DAG1(654-895) translocate to the Golgi	BlackBoxEvent	Formation of the dystrophin-glycoprotein complex (DGC)	Golgi lumen/Golgi membrane/endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	15175026
+R-HSA-9913332	1	DAG1(30-653), DAG1(654-895) and SSPN bind SGC	Reaction	Formation of the dystrophin-glycoprotein complex (DGC)	Golgi lumen/Golgi membrane	0	10189375
+R-HSA-9914537	1	DGC complex binds AGRN and HSPG2	Reaction	Formation of the dystrophin-glycoprotein complex (DGC)	extracellular region/plasma membrane	0	10022829
+R-HSA-9913333	1	DGC complex binds laminins	Reaction	Formation of the dystrophin-glycoprotein complex (DGC)	extracellular region/plasma membrane	0	10022829
+R-HSA-9913335	1	DGC:laminin complex binds F-actin	Reaction	Formation of the dystrophin-glycoprotein complex (DGC)	cytosol/plasma membrane	1	1541634
+R-HSA-9913339	1	Recruitment of dystrophin, dystrobrevin and syntrophin proteins to the DGC	Reaction	Formation of the dystrophin-glycoprotein complex (DGC)	cytosol/plasma membrane	0	10545507
+R-HSA-9913336	1	SGC:DAG1:SSPN complex translocates to plasma membrane	BlackBoxEvent	Formation of the dystrophin-glycoprotein complex (DGC)	Golgi membrane/plasma membrane	0	10441321
+R-HSA-9913334	1	SGCB binds SGCD	Reaction	Formation of the dystrophin-glycoprotein complex (DGC)	endoplasmic reticulum membrane	0	10651799
+R-HSA-9913330	1	SGCG,SGCZ and SGCA, SGCE bind SGCB:SGCD	Reaction	Formation of the dystrophin-glycoprotein complex (DGC)	endoplasmic reticulum membrane	0	12189167
+R-HSA-9913338	1	Sarcoglycan complex (SGC) translocates to the Golgi membrane	BlackBoxEvent	Formation of the dystrophin-glycoprotein complex (DGC)	Golgi membrane/endoplasmic reticulum membrane	0	26709803
+R-HSA-2467436	2	AGRN binds Integrins alphaVbeta1 (Other beta1-containing integrins)	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	1	
+R-HSA-114560	3	Adhesion of integrin αIIbβ3 to fibrin network	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	10605720
+R-HSA-4084912	3	Arresten binds integrin alpha1beta1	Reaction	Integrin cell surface interactions	plasma membrane	0	10811134
+R-HSA-204434	2	BSG (basigin) binds Integrin alpha3beta1, alpha6beta1	Reaction	Integrin cell surface interactions	plasma membrane	0	9360995
+R-HSA-2426259	2	COMP binds Integrin alpha5beta1, Integrin alphaVbeta3, CD47	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	15345499
+R-HSA-4085087	2	Canstatin binds integrins alphaVbeta3, alphaVbeta5	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	15899827
+R-HSA-216045	2	Collagen type I binds integrin alpha11beta1	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	11518510
+R-HSA-114563	2	Collagen type I binds integrin alpha1beta1, alpha2beta1, alpha10beta1	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	1	
+R-HSA-216043	2	Collagen type II binds integrin alpha10beta1	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	15713743
+R-HSA-4084910	2	Collagen type II binds integrin alpha2beta1, alpha1beta1, alpha11beta1	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	1	
+R-HSA-4539779	2	Collagen type IV binds integrin alpha10beta1	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	1	
+R-HSA-216040	2	Collagen type IV networks bind integrins alpha1beta1, alpha2beta1	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	1	
+R-HSA-4086223	2	Collagen type IX binds integrin alpha11beta1	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	15383545
+R-HSA-4086216	2	Collagen type VII binds integrin alpha2beta1	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	10366422
+R-HSA-2470555	2	Collagen type X binds Integrin alpha2beta1	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	1	
+R-HSA-2484965	2	Collagen type XIII binds Integrin alpha1beta1	Reaction	Integrin cell surface interactions	plasma membrane	0	10713152
+R-HSA-2473511	2	Collagen type XXIII binds Integrin alpha2beta1	Reaction	Integrin cell surface interactions	plasma membrane	1	
+R-HSA-2327695	2	Collagen types III, IV, V, VI, VIII, IX, XVI bind integrins alpha1beta1 and alpha2beta1	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	11572855
+R-HSA-4084903	2	Collagen types VI, IX bind integrin alpha10beta1	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	11572855
+R-HSA-4088281	2	Endorepellin binds KDR (VEGFR2)	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	23374253
+R-HSA-4088220	2	Endorepellin binds alpha2beta1 integrin	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	15240572
+R-HSA-4088264	2	Endostatin binds integrin alphaVbeta3, alphaVbeta5, alpha3beta1, alpha5beta1	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	11158588
+R-HSA-199050	4	ICAM1-5 bind Integrin alphaLbeta2 (LFA-1)	Reaction	Integrin cell surface interactions	plasma membrane	0	11857637
+R-HSA-202718	2	Integrin alphaLbeta2 (LFA-1) binds F11R (JAM-A)	Reaction	Integrin cell surface interactions	plasma membrane	0	11812992
+R-HSA-202727	2	Integrin alphaMbeta2 (MAC1) binds JAM3	Reaction	Integrin cell surface interactions	plasma membrane	0	17379836
+R-HSA-202704	2	Integrin alphaXbeta2 binds JAM3	Reaction	Integrin cell surface interactions	plasma membrane	0	12208882
+R-HSA-216050	2	Integrins alpha4beta1, alpha8beta1, alphaVbeta1, alphaVbeta3, alphaVbeta6 bind Fibronectin matrix	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	1588291
+R-HSA-216064	2	Interaction of integrin alpha8beta1 with Tenascin-C	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	7541634
+R-HSA-216068	2	Interaction of integrin alpha9beta1 with Tenascin-C	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	9565552
+R-HSA-265428	2	Interaction of integrin alpha9beta1 with VCAM1	Reaction	Integrin cell surface interactions	plasma membrane	0	10209034
+R-HSA-216069	2	Interaction of integrin alphaDbeta2 with fibrin	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	10438935
+R-HSA-265422	2	Interaction of integrin alphaEbeta7 with Cadherin-1	Reaction	Integrin cell surface interactions	plasma membrane	0	15330449
+R-HSA-349603	2	Interaction of integrin alphaIIb beta 3 with THBS1 (Thrombospondin-1)	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	2010551
+R-HSA-349593	2	Interaction of integrin alphaIIbbeta3 with Fibronectin	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	16933105
+R-HSA-216072	2	Interaction of integrin alphaIIbbeta3 with von Willebrand factor	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	11713259
+R-HSA-265423	2	Interaction of integrin alphaVbeta3 with Fibrillin	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	12807887
+R-HSA-265427	2	Interaction of integrin alphaVbeta3 with IPSP (Bone sialoprotein 2)	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	10640428
+R-HSA-210304	2	Interaction of integrin alphaVbeta3 with PECAM1	Reaction	Integrin cell surface interactions	plasma membrane	0	7542249
+R-HSA-265426	2	Interaction of integrin alphaVbeta3 with Tenascin	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	8798654
+R-HSA-265425	2	Interaction of integrin alphaVbeta3 with von Willbrand Factor	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	7505120
+R-HSA-216082	2	Interaction of integrin alphaXbeta2 with fibrin	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	10543983
+R-HSA-4085133	2	LUM (lumican) binds integrin alpha2beta1	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	20705068
+R-HSA-199032	3	MADCAM1-1 binds Integrin alpha4beta7	Reaction	Integrin cell surface interactions	plasma membrane	0	11807247
+R-HSA-2752115	2	SPP1 (osteopontin) binds CD44	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	8560266
+R-HSA-2752118	2	SPP1 (osteopontin) binds Integrin alpha4beta1	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	1	
+R-HSA-265424	2	SPP1 (osteopontin) binds integrin alpha5beta1, alpha9beta1	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	10593924
+R-HSA-216061	2	SPP1 (osteopontin) binds integrin alpha8beta1	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	1	
+R-HSA-2752125	2	SPP1 (osteopontin) binds integrins alphaVbeta1, alphaVbeta3, alphaVbeta5	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	1	
+R-HSA-265429	2	THBS1 (Thrombospondin-1) binds Integrin alpha3beta1, alpha4beta1	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	10982388
+R-HSA-4088218	2	Tetrastatin binds integrin alphaVbeta3	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	22539938
+R-HSA-4085083	2	Tumstatin binds integrin alphaVbeta 3, alpha3beta1	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	12682293
+R-HSA-216076	2	VTN (vitronectin) binds Integrin alphaVbeta3, alphaVbeta5, alphaVbeta8	Reaction	Integrin cell surface interactions	extracellular region/plasma membrane	0	17968485
+R-HSA-8941234	2	SH3PXD2A binds ADAM12,ADAM15,ADAM19	Reaction	Invadopodia formation	plasma membrane	0	12615925
+R-HSA-4084501	2	Collagen type VII binds collagen type IV	Reaction	Laminin interactions	extracellular region	1	
+R-HSA-2426676	2	Formation of laminin networks	Polymerisation	Laminin interactions	extracellular region	1	
+R-HSA-349626	2	Integrin alpha2beta1 binds laminin-332	Reaction	Laminin interactions	extracellular region/plasma membrane	0	9645947
+R-HSA-3907292	2	Integrin alpha6beta1 binds laminin-322, 512, 521, 211, 221, 411	Reaction	Laminin interactions	extracellular region/plasma membrane	0	16413178
+R-HSA-216051	2	Integrin alpha6beta1, alpha7beta1, alpha1beta1, alpha2beta1 bind laminin-111	Reaction	Laminin interactions	extracellular region/plasma membrane	1	
+R-HSA-216058	2	Integrin alpha7beta1 binds Laminin-211, 221, 411, 512, 521	Reaction	Laminin interactions	extracellular region/plasma membrane	0	11054877
+R-HSA-216048	2	Integrins alpha3beta1, alpha6beta4 bind laminin-332, 511, 521, (211, 221)	Reaction	Laminin interactions	extracellular region/plasma membrane	0	11964076
+R-HSA-2328145	2	Laminin-111 binds collagen type IV	Reaction	Laminin interactions	extracellular region	1	
+R-HSA-4084507	2	Laminin-111 binds endostatin dimer	Reaction	Laminin interactions	extracellular region	0	12237301
+R-HSA-3787997	3	Laminin-332 binds collagen type VII	Reaction	Laminin interactions	extracellular region	0	9245798
+R-HSA-4084505	2	Laminins bind HSPG2	Reaction	Laminin interactions	extracellular region	0	22493504
+R-HSA-2327803	2	Laminins bind Nidogens 1, 2	Reaction	Laminin interactions	extracellular region	1	
+R-HSA-2396083	2	Laminins bind galactosyl sulfatide and related sulfated glycolipids	Reaction	Laminin interactions	extracellular region/plasma membrane	1	
+R-HSA-2426530	2	Laminins:Nidogens binds HSPG2	Reaction	Laminin interactions	extracellular region	1	
+R-HSA-2426450	2	Laminins:Nidogens binds collagen type IV networks	Reaction	Laminin interactions	extracellular region	0	3997977
+R-HSA-2161282	3	Elastic fibres bind associated proteins	Reaction	Molecules associated with elastic fibres	extracellular region	0	10424889
+R-HSA-2328048	2	Emilin is found in elastic fibres	Reaction	Molecules associated with elastic fibres	extracellular region	1	14701737
+R-HSA-2328033	2	Fibrillin-1 binds latent TGF-beta	Reaction	Molecules associated with elastic fibres	extracellular region	0	10646116
+R-HSA-2396399	2	Fibrillins bind BMPs	Reaction	Molecules associated with elastic fibres	extracellular region	0	18339631
+R-HSA-1592387	2	Fibulin binds elastic fibres	Reaction	Molecules associated with elastic fibres	extracellular region	0	10544250
+R-HSA-2537665	2	Fibulin-1 and -2 bind fibronectin	Reaction	Molecules associated with elastic fibres	extracellular region	0	1400330
+R-HSA-2395328	3	LTBP1, LTBP3 bind TGF-Beta	Reaction	Molecules associated with elastic fibres	extracellular region	0	10930463
+R-HSA-2395364	2	LTBP4 binds TGF-Beta-1	Reaction	Molecules associated with elastic fibres	extracellular region	0	12429738
+R-HSA-2395320	3	Latent TGF-beta-1 binds integrins	Reaction	Molecules associated with elastic fibres	plasma membrane	0	10025398
+R-HSA-2396029	2	Latent TGF-beta-3 binds integrins	Reaction	Molecules associated with elastic fibres	plasma membrane	0	12358597
+R-HSA-2327738	2	DDR1 binds collagen type I, II, III, IV, V, XI fibrils	Reaction	Non-integrin membrane-ECM interactions	extracellular region/plasma membrane	0	9659899
+R-HSA-2465890	2	DDR2 binds collagen type I, II, III, V, X fibrils	Reaction	Non-integrin membrane-ECM interactions	extracellular region/plasma membrane	0	16806867
+R-HSA-2396113	2	Dystroglycan binds AGRN and HSPG2	Reaction	Non-integrin membrane-ECM interactions	extracellular region/plasma membrane	1	
+R-HSA-2328129	2	Dystroglycan binds Laminins and Dystrophin	Reaction	Non-integrin membrane-ECM interactions	cytosol/extracellular region/plasma membrane	1	
+R-HSA-2426263	3	Dystroglycan binds NRXN1	Reaction	Non-integrin membrane-ECM interactions	plasma membrane	1	
+R-HSA-2396337	2	HSPG2 binds FGF2(10-155), Fibronectn matrix, Transthyretin tetramer, PDGFA homodimer, PDGFB homodimer	Reaction	Non-integrin membrane-ECM interactions	extracellular region	0	11847221
+R-HSA-2426355	2	NTN4 binds laminins with gamma-1, gamma-3	Reaction	Non-integrin membrane-ECM interactions	extracellular region/plasma membrane	1	
+R-HSA-2731081	2	Syndecan-1 binds Integrin alphaVBeta5	Reaction	Syndecan interactions	plasma membrane	1	
+R-HSA-2731123	2	Syndecan-1 binds Integrin alphaVbeta3	Reaction	Syndecan interactions	plasma membrane	1	
+R-HSA-2731074	2	Syndecan-1 binds Integrins alpha2beta1, (alpha6beta4)	Reaction	Syndecan interactions	plasma membrane	0	15479743
+R-HSA-2681675	2	Syndecan-1 binds THBS1	Reaction	Syndecan interactions	extracellular region/plasma membrane	1	
+R-HSA-2731075	2	Syndecan-1 binds collagen types I, III, V	Reaction	Syndecan interactions	extracellular region/plasma membrane	1	
+R-HSA-2731141	2	Syndecan-1 binds fibronectin	Reaction	Syndecan interactions	extracellular region/plasma membrane	0	2963012
+R-HSA-2750181	2	Syndecan-2 binds CASK	Reaction	Syndecan interactions	cytosol/plasma membrane	1	
+R-HSA-2750177	2	Syndecan-2 binds TRAPPC4	Reaction	Syndecan interactions	plasma membrane	1	
+R-HSA-2731149	2	Syndecan-4 binds ACTN1	Reaction	Syndecan interactions	cytosol/plasma membrane	1	
+R-HSA-2731147	2	Syndecan-4 binds PI(4,5)P2	Reaction	Syndecan interactions	plasma membrane	1	
+R-HSA-2750187	2	Syndecan-4:PI(4,5)P2 binds PKC alpha:DAG	Reaction	Syndecan interactions	plasma membrane	0	9115237
+R-HSA-2731122	2	Syndecans 1, 2 & 4 bind VTN	Reaction	Syndecan interactions	extracellular region/plasma membrane	0	14681059
+R-HSA-2684507	2	Syndecans 1, 2, 4, (3) bind FGF2	Reaction	Syndecan interactions	extracellular region/plasma membrane	0	8609172
+R-HSA-2731078	2	Syndecans 2, (4) bind TGFB1	Reaction	Syndecan interactions	extracellular region/plasma membrane	0	12975610
+R-HSA-2681694	2	TNC binds Syndecan-3	Reaction	Syndecan interactions	extracellular region/plasma membrane	1	

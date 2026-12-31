@@ -1,0 +1,908 @@
+event_id	version	event	kind	parent	compartments	inferred_count	first_pmid
+R-HSA-72647	4	Cap-bound mRNA is activated by helicases	BlackBoxEvent	Activation of the mRNA upon binding of the cap-binding complex and eIFs, and subsequent binding to 43S	cytosol	0	6853548
+R-HSA-72631	3	Formation of the cap-binding eIF4F complex	Reaction	Activation of the mRNA upon binding of the cap-binding complex and eIFs, and subsequent binding to 43S	cytosol	0	8449919
+R-HSA-72622	3	Release of eIF4E from the inactive eIF4E:4E-BP complex	Reaction	Activation of the mRNA upon binding of the cap-binding complex and eIFs, and subsequent binding to 43S	cytosol	0	7935836
+R-HSA-72635	3	eIF4F binds to mRNP	Reaction	Activation of the mRNA upon binding of the cap-binding complex and eIFs, and subsequent binding to 43S	cytosol	0	291969
+R-HSA-9010113	2	ADAM10:Zn2+ binds TSPANs	Reaction	Amyloid fiber formation	endoplasmic reticulum lumen	0	26668317
+R-HSA-9010034	2	ADAM10:Zn2+:TSPANs cleaves APP(18-770)	Reaction	Amyloid fiber formation	extracellular region/plasma membrane	0	10097139
+R-HSA-9010074	2	ADAM10:Zn2+:TSPANs translocates from ER lumen to plasma membrane	BlackBoxEvent	Amyloid fiber formation	endoplasmic reticulum lumen/plasma membrane	0	26668317
+R-HSA-9010091	2	APP translocates from plasma membrane to endosome lumen	BlackBoxEvent	Amyloid fiber formation	endosome lumen/plasma membrane	0	25523424
+R-HSA-6783332	4	APP(672-713),APP(672-711) translocate from endosome lumen to extracellular region	BlackBoxEvent	Amyloid fiber formation	endosome lumen/extracellular region	0	25523424
+R-HSA-5692934	3	BACE1 binds GGA1,2,3	Reaction	Amyloid fiber formation	endosome membrane/plasma membrane	0	14567678
+R-HSA-5692495	4	BACE1 cleaves APP(18-770) to APP(18-671) and APP(672-770)	Reaction	Amyloid fiber formation	endosome lumen/endosome membrane	0	25523424
+R-HSA-5693071	3	BACE1 translocates from ER lumen to Golgi apparatus	BlackBoxEvent	Amyloid fiber formation	endoplasmic reticulum lumen/plasma membrane	0	24893886
+R-HSA-5693086	3	BACE1(46-501) translocates from Golgi lumen to plasma membrane	BlackBoxEvent	Amyloid fiber formation	Golgi-associated vesicle lumen/plasma membrane	0	11278841
+R-HSA-5692941	3	BACE1:GGA1,2,3 translocates from plasma membrane to endosome	Reaction	Amyloid fiber formation	endosome membrane/plasma membrane	0	14567678
+R-HSA-8932599	2	CALB1 binds 4xCa2+	Reaction	Amyloid fiber formation	cytosol	0	12454989
+R-HSA-5693081	3	FURIN cleaves 7K-BACE1 to 7K-BACE1(46-501)	BlackBoxEvent	Amyloid fiber formation	Golgi membrane/Golgi-associated vesicle lumen	0	10956649
+R-HSA-976817	4	Formation of serum amyloid P decamer	Reaction	Amyloid fiber formation	extracellular region	0	8114934
+R-HSA-9010096	2	Gamma-secretase cleaves APP(672-770) to APP(672-711) and APP(672-713)	Reaction	Amyloid fiber formation	endosome lumen/endosome membrane	0	19828817
+R-HSA-5693001	3	NAT8,8B acetylate BACE1	Reaction	Amyloid fiber formation	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	17425515
+R-HSA-5667111	3	PARK2 K63-Ubiquitinates SNCAIP	BlackBoxEvent	Amyloid fiber formation	cytosol	0	11590439
+R-HSA-5658574	2	PARK2 binds SNCAIP	Reaction	Amyloid fiber formation	cytosol	0	11590439
+R-HSA-5658092	2	SIAH1, SIAH2 bind SNCAIP	Reaction	Amyloid fiber formation	cytosol	0	14506261
+R-HSA-5667107	4	SIAH1, SIAH2 ubiquitinate SNCAIP	BlackBoxEvent	Amyloid fiber formation	cytosol	0	14506261
+R-HSA-5658496	2	SIAH1:UBE2L6:Ubiquitin binds SNCA	Reaction	Amyloid fiber formation	cytosol	0	18065497
+R-HSA-5660753	2	SIAH1:UBE2L6:Ubiquitin ubiquitinates SNCA	Reaction	Amyloid fiber formation	cytosol	0	18070888
+R-HSA-5658104	2	SNCAIP binds alpha-synuclein	Reaction	Amyloid fiber formation	cytosol	0	10319874
+R-HSA-8871494	2	SORL1 binds APP(18-770)	Reaction	Amyloid fiber formation	endosome lumen/endosome membrane	0	16174740
+R-HSA-8871506	2	SORL1 transports APP(18-770) from endosome lumen to Golgi lumen	Reaction	Amyloid fiber formation	Golgi membrane/endosome membrane	0	16174740
+R-HSA-977224	3	Serum amyloid P binds DNA and chromatin	Reaction	Amyloid fiber formation	extracellular region	0	3675579
+R-HSA-976723	3	Serum amyloid P-component forms homopentamers	Reaction	Amyloid fiber formation	extracellular region	0	8114934
+R-HSA-5661157	2	USP9X binds Ub-SNCA	Reaction	Amyloid fiber formation	cytosol	0	22065755
+R-HSA-5660752	4	USP9X deubiquitinates Ub-SNCA	Reaction	Amyloid fiber formation	cytosol	0	22065755
+R-HSA-5661161	2	USP9X:SNCA dissociates	Reaction	Amyloid fiber formation	cytosol	0	22065755
+R-HSA-5660757	2	Ub-SNCA dissociates from the conjugating enzyme	BlackBoxEvent	Amyloid fiber formation	cytosol	0	18070888
+R-HSA-5693092	3	Unknown deacetylase deacetylates 7K-BACE1(46-501)	BlackBoxEvent	Amyloid fiber formation	Golgi-associated vesicle lumen	0	24893886
+R-HSA-8855954	3	B4GALNT2 transfers GalNAc from UDP-GalNAc to Sial-Gal-GlcNAc-Gal to form the Sd(a) antigen on UMOD	Reaction	Asparagine N-linked glycosylation	Golgi lumen/Golgi membrane	0	12678917
+R-HSA-8855711	3	PALM-C36-ASGR1:PALM-C54,58-ASGR2 binds desialated glycoproteins	Reaction	Asparagine N-linked glycosylation	extracellular region	0	12089159
+R-HSA-446209	2	Transfer of N-glycan to the protein	Reaction	Asparagine N-linked glycosylation	endoplasmic reticulum membrane	0	11470266
+R-HSA-390470	3	Association of CCT/TriC with other substrates during biosynthesis (unknown chaperone)	Reaction	Association of TriC/CCT with target proteins during biosynthesis	cytosol	1	12502735
+R-HSA-391266	2	Association of CCT/TriC with sphingosine kinase 1	Reaction	Association of TriC/CCT with target proteins during biosynthesis	cytosol	0	18775504
+R-HSA-162836	5	uPAR precursor + acyl-GPI -> uPAR-acyl-GPI + uPAR propeptide	Reaction	Attachment of GPI anchor to uPAR	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	11483512
+R-HSA-162729	4	uPAR-acyl-GPI + H2O -> uPAR + long-chain fatty acid	Reaction	Attachment of GPI anchor to uPAR	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	
+R-HSA-446187	2	ALG11 transfers the fourth and fifth Man to the N-glycan precursor	Reaction	Biosynthesis of the N-glycan precursor (dolichol lipid-linked oligosaccharide, LLO) and transfer to a nascent protein	endoplasmic reticulum membrane	1	11278778
+R-HSA-446198	4	ALG12 transfers Man to N-glycan precursor (GlcNAc)2 (Man)7 (PP-Dol)1	Reaction	Biosynthesis of the N-glycan precursor (dolichol lipid-linked oligosaccharide, LLO) and transfer to a nascent protein	endoplasmic reticulum lumen	0	11983712
+R-HSA-446207	2	ALG13:ALG14 transfers GlcNAc from UDP-GlcNAc to GlcNAcDOLP	Reaction	Biosynthesis of the N-glycan precursor (dolichol lipid-linked oligosaccharide, LLO) and transfer to a nascent protein	endoplasmic reticulum membrane	0	16100110
+R-HSA-446188	4	ALG3 transfers Man to N-glycan precursor (GlcNAc)2 (Man)5 (PP-Dol)1	Reaction	Biosynthesis of the N-glycan precursor (dolichol lipid-linked oligosaccharide, LLO) and transfer to a nascent protein	endoplasmic reticulum lumen	0	12200473
+R-HSA-446215	4	ALG9 transfers Man to N-glycan precursor (GlcNAc)2 (Man)6 (PP-Dol)1	Reaction	Biosynthesis of the N-glycan precursor (dolichol lipid-linked oligosaccharide, LLO) and transfer to a nascent protein	endoplasmic reticulum lumen	0	12030331
+R-HSA-446216	4	ALG9 transfers Man to N-glycan precursor (GlcNAc)2 (Man)8 (PP-Dol)1	Reaction	Biosynthesis of the N-glycan precursor (dolichol lipid-linked oligosaccharide, LLO) and transfer to a nascent protein	endoplasmic reticulum lumen	0	12030331
+R-HSA-446191	2	Addition of N-acetyl-D-glucosamine to Dolichyl phosphate	Reaction	Biosynthesis of the N-glycan precursor (dolichol lipid-linked oligosaccharide, LLO) and transfer to a nascent protein	cytosol/endoplasmic reticulum membrane	0	12872255
+R-HSA-446189	2	Addition of a second glucose to the N-glycan precursor by ALG8	Reaction	Biosynthesis of the N-glycan precursor (dolichol lipid-linked oligosaccharide, LLO) and transfer to a nascent protein	endoplasmic reticulum lumen	0	15235028
+R-HSA-446208	2	Addition of a second mannose to the N-glycan precursor by ALG2	Reaction	Biosynthesis of the N-glycan precursor (dolichol lipid-linked oligosaccharide, LLO) and transfer to a nascent protein	endoplasmic reticulum membrane	0	12684507
+R-HSA-446194	2	Addition of a third glucose to the N-glycan precursor by an ALG10 homologue	Reaction	Biosynthesis of the N-glycan precursor (dolichol lipid-linked oligosaccharide, LLO) and transfer to a nascent protein	endoplasmic reticulum lumen	1	15710750
+R-HSA-449718	2	Addition of a third mannose to the N-glycan precursor by ALG2	Reaction	Biosynthesis of the N-glycan precursor (dolichol lipid-linked oligosaccharide, LLO) and transfer to a nascent protein	endoplasmic reticulum membrane	1	12684507
+R-HSA-446202	3	Addition of the first glucose to the N-glycan precursor by ALG6	Reaction	Biosynthesis of the N-glycan precursor (dolichol lipid-linked oligosaccharide, LLO) and transfer to a nascent protein	endoplasmic reticulum lumen	0	10359825
+R-HSA-446218	2	Addition of the first mannose to the N-glycan precursor by ALG1	Reaction	Biosynthesis of the N-glycan precursor (dolichol lipid-linked oligosaccharide, LLO) and transfer to a nascent protein	endoplasmic reticulum membrane	0	10704531
+R-HSA-446212	2	Flipping of the N-glycan precursor to inside the ER	Reaction	Biosynthesis of the N-glycan precursor (dolichol lipid-linked oligosaccharide, LLO) and transfer to a nascent protein	endoplasmic reticulum membrane	1	11807558
+R-HSA-6807875	3	ARFGAP, cargo, v-SNAREs and p24 proteins bind nascent COPI complex	Reaction	COPI-mediated anterograde transport	endoplasmic reticulum-Golgi intermediate compartment membrane	0	10052452
+R-HSA-6807877	2	ARFGAPs stimulate ARF GTPase activity	Reaction	COPI-mediated anterograde transport	endoplasmic reticulum-Golgi intermediate compartment membrane	0	19631211
+R-HSA-6807872	2	Active ARF recruits coatomer	Reaction	COPI-mediated anterograde transport	endoplasmic reticulum-Golgi intermediate compartment membrane	0	10318838
+R-HSA-6809010	2	COPI vesicle uncoating	BlackBoxEvent	COPI-mediated anterograde transport	Golgi membrane	0	19164740
+R-HSA-6809003	2	ERGIC-to-Golgi vesicles bind dynein:dynactin	Reaction	COPI-mediated anterograde transport	transport vesicle	0	11461920
+R-HSA-6807866	2	GBF1 recruits ARF:GDP to the ERGIC	Reaction	COPI-mediated anterograde transport	endoplasmic reticulum-Golgi intermediate compartment membrane	0	11726511
+R-HSA-6807868	2	GBF1 stimulates ARF nucleotide exchange	Reaction	COPI-mediated anterograde transport	endoplasmic reticulum-Golgi intermediate compartment membrane	0	12047556
+R-HSA-6809015	2	NSF ATPase activity dissociates cis-SNARE at cis-Golgi	BlackBoxEvent	COPI-mediated anterograde transport	Golgi membrane	0	10445031
+R-HSA-6807864	2	RAB1:GTP recruits GBF1 to the ERGIC	Reaction	COPI-mediated anterograde transport	endoplasmic reticulum-Golgi intermediate compartment membrane	0	12047556
+R-HSA-6809006	2	Vesicle is tethered through binding GOLGA2:GORASP1, GOLGB1 and the COG complex	Reaction	COPI-mediated anterograde transport	Golgi membrane	0	10679020
+R-HSA-6809014	2	cis-Golgi cis-SNARE binds NSF and SNAPs	Reaction	COPI-mediated anterograde transport	Golgi membrane	0	16912714
+R-HSA-6809011	2	cis-Golgi t-SNAREs bind YKT6 on tethered vesicle	Reaction	COPI-mediated anterograde transport	Golgi membrane	0	12388752
+R-HSA-5694446	3	BET1:GOSR2:STX5 bind v-SNARES on tethered vesicle	Reaction	COPII-mediated vesicle transport	endoplasmic reticulum-Golgi intermediate compartment membrane	0	10747087
+R-HSA-5694439	2	COPII coat binds TRAPPCII and RAB1:GDP	Reaction	COPII-mediated vesicle transport	COPII-coated ER to Golgi transport vesicle	0	17287728
+R-HSA-5694441	4	CSNK1D phosphorylates SEC23	Reaction	COPII-mediated vesicle transport	endoplasmic reticulum-Golgi intermediate compartment membrane	0	21532587
+R-HSA-5694522	2	Inner coat assembly and cargo binding	Reaction	COPII-mediated vesicle transport	endoplasmic reticulum membrane	0	10825291
+R-HSA-5694527	2	Loss of SAR1B GTPase	Reaction	COPII-mediated vesicle transport	cytosol/endoplasmic reticulum membrane	0	10825291
+R-HSA-5694425	3	NSF ATPase activity dissociates cis-SNARE	Reaction	COPII-mediated vesicle transport	endoplasmic reticulum-Golgi intermediate compartment membrane	0	10445031
+R-HSA-5694423	3	NSF and SNAPs bind cis-SNARE complex	Reaction	COPII-mediated vesicle transport	endoplasmic reticulum-Golgi intermediate compartment membrane	0	16912714
+R-HSA-5694409	2	Nucleotide exchange on RAB1	Reaction	COPII-mediated vesicle transport	COPII-coated ER to Golgi transport vesicle	0	19656848
+R-HSA-5694421	2	PP6 dephosphorylates SEC24	Reaction	COPII-mediated vesicle transport	cytosol	0	21532587
+R-HSA-5694418	2	RAB1:GTP binds USO1 and GORASP1:GOLGA2	Reaction	COPII-mediated vesicle transport	Golgi membrane	0	10679020
+R-HSA-203977	3	SAR1 Activation And Membrane Binding	Reaction	COPII-mediated vesicle transport	cytosol/endoplasmic reticulum membrane	0	10825291
+R-HSA-5694417	2	SEC16 complex binds SAR1B:GTP:SEC23:SEC24	Reaction	COPII-mediated vesicle transport	endoplasmic reticulum membrane	0	12235121
+R-HSA-204008	4	SEC31:SEC13 and v-SNARE recruitment	Reaction	COPII-mediated vesicle transport	cytosol/endoplasmic reticulum membrane	0	10788476
+R-HSA-6814831	2	TBC1D20 binds RAB1:GTP	Reaction	COPII-mediated vesicle transport	endoplasmic reticulum-Golgi intermediate compartment membrane	0	17562788
+R-HSA-6814833	2	TBC1D20 stimulates GTPase activity of RAB1, resulting in hydrolysis of GTP	Reaction	COPII-mediated vesicle transport	endoplasmic reticulum-Golgi intermediate compartment membrane	0	17684057
+R-HSA-203973	3	Vesicle budding	Reaction	COPII-mediated vesicle transport	COPII-coated ER to Golgi transport vesicle/endoplasmic reticulum membrane	0	10825291
+R-HSA-901047	2	Binding of ERp57	Reaction	Calnexin/calreticulin cycle	endoplasmic reticulum lumen	0	16940051
+R-HSA-535717	2	Binding of calnexin/calreticulin to the unfolded protein	Reaction	Calnexin/calreticulin cycle	endoplasmic reticulum lumen	0	17507649
+R-HSA-912291	2	Incorrectly folded glycoproteins translocate to the ERQC	Reaction	Calnexin/calreticulin cycle	endoplasmic reticulum lumen/endoplasmic reticulum quality control compartment	0	17510649
+R-HSA-548890	2	Removal of the third glucose by glucosidase II and release from the chaperone	Reaction	Calnexin/calreticulin cycle	endoplasmic reticulum lumen	0	10929008
+R-HSA-8866105	3	CCPs deglutamylate tubulin	Reaction	Carboxyterminal post-translational modifications of tubulin	cytosol	1	17244817
+R-HSA-8955869	5	Polyglutamylase complex (TTLL1) polyglutamylates alpha subunits of tubulin	Reaction	Carboxyterminal post-translational modifications of tubulin	cytosol	1	15890843
+R-HSA-8955712	3	SVBP:VASH1,VASH2 hydrolyzes the terminal L-Tyr residue from alphaY-beta tubulin dimer	Reaction	Carboxyterminal post-translational modifications of tubulin	cytosol	1	25468068
+R-HSA-8955706	4	TTL ligates L-Tyr to the carboxy terminus of detyr-alpha tubulin:beta tubulin	Reaction	Carboxyterminal post-translational modifications of tubulin	cytosol	1	1520276
+R-HSA-8867370	4	TTLL3, TTLL8, TTLL10 polyglycylate tubulin	Reaction	Carboxyterminal post-translational modifications of tubulin	cytosol	0	18331838
+R-HSA-8865774	4	TTLLs polyglutamylate tubulin	Reaction	Carboxyterminal post-translational modifications of tubulin	cytosol	0	15890843
+R-HSA-5694445	2	CNIH1 binds TFGA and AREG precursors	Reaction	Cargo concentration in the ER	endoplasmic reticulum membrane	0	17607000
+R-HSA-5694442	2	CNIH2,3 bind GRIA1	Reaction	Cargo concentration in the ER	endoplasmic reticulum membrane	0	19265014
+R-HSA-5694431	2	Hexameric LMAN1:MCFD2 bind glycosylated Factor V and VIII precursors	Reaction	Cargo concentration in the ER	endoplasmic reticulum membrane	0	17010120
+R-HSA-5694428	3	LMAN family proteins bind glycosylated cargo	Reaction	Cargo concentration in the ER	endoplasmic reticulum membrane	0	10559958
+R-HSA-5694436	3	MIA2 and MIA3 dissociate from procollagen VII vesicle	Reaction	Cargo concentration in the ER	endoplasmic reticulum membrane	0	19269366
+R-HSA-5694435	3	MIA2 and MIA3 load procollagen VII into COPII vesicles	Reaction	Cargo concentration in the ER	endoplasmic reticulum membrane	0	21525241
+R-HSA-5694433	3	MIA2 binds PREB	Reaction	Cargo concentration in the ER	endoplasmic reticulum membrane	0	25202031
+R-HSA-5694427	2	MIA3 binds procollagen VII	Reaction	Cargo concentration in the ER	endoplasmic reticulum membrane	0	19269366
+R-HSA-5694415	2	SEC24A,B:SEC23A bind SEC22B	Reaction	Cargo concentration in the ER	endoplasmic reticulum membrane	0	17499046
+R-HSA-5694413	2	SEC4C,D bind GOSR2 and STX5	Reaction	Cargo concentration in the ER	endoplasmic reticulum membrane	0	18843296
+R-HSA-5694410	2	TMED2:TMED10 tetramer binds GPI anchored proteins	Reaction	Cargo concentration in the ER	endoplasmic reticulum membrane	0	12237308
+R-HSA-6814124	2	ATP binds G-protein beta associated TRiC/CCT	Reaction	Cooperation of PDCL (PhLP1) and TRiC/CCT in G-protein beta folding	cytosol	0	9153422
+R-HSA-6814120	2	ATP hydrolysis promotes folding of G-protein beta by TRiC/CCT	Reaction	Cooperation of PDCL (PhLP1) and TRiC/CCT in G-protein beta folding	cytosol	0	15889144
+R-HSA-6814409	2	CK2 phosphorylates PDCL	Reaction	Cooperation of PDCL (PhLP1) and TRiC/CCT in G-protein beta folding	cytosol	0	15889144
+R-HSA-8850560	2	G-protein alpha releases G-protein heterotrimer from PDCL	Reaction	Cooperation of PDCL (PhLP1) and TRiC/CCT in G-protein beta folding	cytosol/plasma membrane	0	15889144
+R-HSA-6814121	2	PDCL binds G-protein beta and TRiC/CCT	Reaction	Cooperation of PDCL (PhLP1) and TRiC/CCT in G-protein beta folding	cytosol	0	15889144
+R-HSA-8850534	2	PDCL promotes G-protein beta 5 folding	Reaction	Cooperation of PDCL (PhLP1) and TRiC/CCT in G-protein beta folding	cytosol	0	19376773
+R-HSA-6814418	2	PDCL promotes formation of G-beta:G-gamma heterodimers	Reaction	Cooperation of PDCL (PhLP1) and TRiC/CCT in G-protein beta folding	cytosol/plasma membrane	0	15889144
+R-HSA-8850527	2	PDCL releases folded G-beta from TRiC/CCT	Reaction	Cooperation of PDCL (PhLP1) and TRiC/CCT in G-protein beta folding	cytosol	0	15889144
+R-HSA-8850529	2	RGS proteins bind GNB5 and CCT/TRiC	Reaction	Cooperation of PDCL (PhLP1) and TRiC/CCT in G-protein beta folding	cytosol	0	19376773
+R-HSA-8850539	2	Release of GNB5:RGS dimers from CCT/TRiC	Reaction	Cooperation of PDCL (PhLP1) and TRiC/CCT in G-protein beta folding	cytosol/plasma membrane	0	19376773
+R-HSA-6814119	2	TRiC/CCT binds unfolded G-protein beta subunit	Reaction	Cooperation of PDCL (PhLP1) and TRiC/CCT in G-protein beta folding	cytosol	0	16702223
+R-HSA-71732	8	PPA1 hydrolyzes pyrophosphate to orthophosphate	Reaction	Cytosolic tRNA aminoacylation	cytosol	0	4130389
+R-HSA-379864	2	alanine + tRNA(Ala) + ATP => Ala-tRNA(Ala) + AMP + pyrophosphate	Reaction	Cytosolic tRNA aminoacylation	cytosol	0	16906134
+R-HSA-379993	2	arginine + tRNA(Arg) + ATP => Arg-tRNA(Arg) + AMP + pyrophosphate	Reaction	Cytosolic tRNA aminoacylation	cytosol	0	16055448
+R-HSA-379996	2	asparagine + tRNA(Asn) + ATP => Asn-tRNA(Asn) + AMP + pyrophosphate	Reaction	Cytosolic tRNA aminoacylation	cytosol	0	9421509
+R-HSA-379867	2	aspartate + tRNA(Asp) + ATP => Asp-tRNA(Asp) + AMP + pyrophosphate	Reaction	Cytosolic tRNA aminoacylation	cytosol	0	8449960
+R-HSA-379887	2	cysteine + tRNA(Cys) + ATP => Cys-tRNA(Cys) + AMP + pyrophosphate	Reaction	Cytosolic tRNA aminoacylation	cytosol	0	11347887
+R-HSA-379861	2	glutamate + tRNA(Glu) + ATP => Glu-tRNA(Glu) + AMP + pyrophosphate	Reaction	Cytosolic tRNA aminoacylation	cytosol	0	8188258
+R-HSA-379982	2	glutamine + tRNA(Gln) + ATP => Gln-tRNA(Gln) + AMP + pyrophosphate	Reaction	Cytosolic tRNA aminoacylation	cytosol	0	8078941
+R-HSA-380048	2	glycine + tRNA(Gly) + ATP => Gly-tRNA(Gly) + AMP + pyrophosphate	Reaction	Cytosolic tRNA aminoacylation	cytosol	0	12690580
+R-HSA-379844	2	histidine + tRNA(His) + ATP => His-tRNA(His) + AMP + pyrophosphate	Reaction	Cytosolic tRNA aminoacylation	cytosol	0	11829477
+R-HSA-379893	2	isoleucine + tRNA(Ile) + ATP => Ile-tRNA(Ile) + AMP + pyrophosphate	Reaction	Cytosolic tRNA aminoacylation	cytosol	0	8052601
+R-HSA-379974	2	leucine + tRNA(Leu) + ATP => Leu-tRNA(Leu) + AMP + pyrophosphate	Reaction	Cytosolic tRNA aminoacylation	cytosol	0	16055448
+R-HSA-380008	2	lysine + tRNA(Lys) + ATP => Lys-tRNA(Lys) + AMP + pyrophosphate	Reaction	Cytosolic tRNA aminoacylation	cytosol	0	9278442
+R-HSA-379994	2	methionine + tRNA(Met) + ATP => Met-tRNA(Met) + AMP + pyrophosphate	Reaction	Cytosolic tRNA aminoacylation	cytosol	0	11714285
+R-HSA-379848	2	phenylalanine + tRNA(Phe) + ATP => Phe-tRNA(Phe) + AMP + pyrophosphate	Reaction	Cytosolic tRNA aminoacylation	cytosol	0	11858721
+R-HSA-379865	2	proline + tRNA(Pro) + ATP => Pro-tRNA(Pro) + AMP + pyrophosphate	Reaction	Cytosolic tRNA aminoacylation	cytosol	0	8188258
+R-HSA-380002	2	threonine + tRNA(Thr) + ATP => Thr-tRNA(Thr) + AMP + pyrophosphate	Reaction	Cytosolic tRNA aminoacylation	cytosol	0	7118399
+R-HSA-379977	2	tryptophan + tRNA(Trp) + ATP => Trp-tRNA(Trp) + AMP + pyrophosphate	Reaction	Cytosolic tRNA aminoacylation	cytosol	0	1373391
+R-HSA-379980	2	tyrosine + tRNA(Tyr) + ATP =>Tyr-tRNA(Tyr) + AMP + pyrophosphate	Reaction	Cytosolic tRNA aminoacylation	cytosol	0	14671330
+R-HSA-380042	2	valine + tRNA(Val) + ATP => Val-tRNA(Val) + AMP + pyrophosphate	Reaction	Cytosolic tRNA aminoacylation	cytosol	0	8428657
+R-HSA-5617037	4	POMGNT1 transfers GlcNAc from UDP-GlcNAc to Man-O-Ser-DAG1	Reaction	DAG1 core M1 glycosylations	Golgi lumen/Golgi membrane	0	11709191
+R-HSA-5615637	4	POMT1:POMT2 transfers Man from Dol-P-Man to DAG1(30-653)	Reaction	DAG1 core M1 glycosylations	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	12369018
+R-HSA-8932427	1	MGAT5B transfers GlcNAc from UDP-GlcNAc to GlcNAc-Man-DAG1	Reaction	DAG1 core M2 glycosylations	Golgi lumen/Golgi membrane	0	12941944
+R-HSA-8931648	3	B3GALNT2 transfers GalNAc to GlcNAc-Man-DAG1	Reaction	DAG1 core M3 glycosylations	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	14724282
+R-HSA-8879117	3	POMGNT2 transfers GlcNAc to Man-DAG1	Reaction	DAG1 core M3 glycosylations	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	22958903
+R-HSA-8931653	3	POMK 6-phosphorylates mannose in GalNAc-GlcNAc-Man-DAG1	Reaction	DAG1 core M3 glycosylations	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	23929950
+R-HSA-8943041	2	HLTF binds monoUb-K164-PCNA, RAD6:RAD18, UBE2V2:Ub:UBE2N	Reaction	E3 ubiquitin ligases ubiquitinate target proteins	nucleoplasm	0	18316726
+R-HSA-8943040	3	HLTF polyubiquitinates monoubiquitinated PCNA	BlackBoxEvent	E3 ubiquitin ligases ubiquitinate target proteins	nucleoplasm	0	18316726
+R-HSA-8953917	3	PEX2:PEX10:PEX12 binds PEX5S,L (in PEX5S:PEX13:PEX14) and Ub:UBE2D1,2,3	Reaction	E3 ubiquitin ligases ubiquitinate target proteins	peroxisomal membrane	0	10562279
+R-HSA-8953946	5	PEX2:PEX10:PEX12 monoubiquitinates PEX5S,L at cysteine-11	Reaction	E3 ubiquitin ligases ubiquitinate target proteins	peroxisomal membrane	0	17726030
+R-HSA-8938770	2	RNF144A binds PRKDC and Ubiquitin:UBE2L3	Reaction	E3 ubiquitin ligases ubiquitinate target proteins	cytosol/endosome membrane	0	24979766
+R-HSA-8938773	3	RNF144A polyubiquitinates PRKDC	BlackBoxEvent	E3 ubiquitin ligases ubiquitinate target proteins	cytosol/endosome membrane	0	24979766
+R-HSA-8938829	2	RNF152 binds RRAGA:GDP and Ubiquitin:UBE2D3	Reaction	E3 ubiquitin ligases ubiquitinate target proteins	cytosol/lysosomal membrane	0	21203937
+R-HSA-8938815	3	RNF152 polyubiquitinates RRAGA	BlackBoxEvent	E3 ubiquitin ligases ubiquitinate target proteins	cytosol/lysosomal membrane	0	21203937
+R-HSA-8939323	3	RNF181 binds BCL10 and Ubiquitin:E2	Reaction	E3 ubiquitin ligases ubiquitinate target proteins	cytoplasm	0	26711259
+R-HSA-8939335	4	RNF181 polyubiquinates BCL10	BlackBoxEvent	E3 ubiquitin ligases ubiquitinate target proteins	cytoplasm	0	26711259
+R-HSA-8942099	2	RNF20:RNF40 binds PAF complex, Ubiquitin:UBE2A,B (Ubiquitin:RAD6), WAC and Histone H2B	Reaction	E3 ubiquitin ligases ubiquitinate target proteins	nucleoplasm	0	16307923
+R-HSA-8942101	4	RNF20:RNF40 monoubiquitinates Histone H2B	BlackBoxEvent	E3 ubiquitin ligases ubiquitinate target proteins	nucleoplasm	0	16307923
+R-HSA-8943007	2	SHPRH binds monoUb-K164-PCNA, RAD6:RAD18, UBE2V2:Ub:UBE2N	Reaction	E3 ubiquitin ligases ubiquitinate target proteins	nucleoplasm	0	17108083
+R-HSA-8943003	3	SHPRH polyubiquitinates monoubiquitinated PCNA	BlackBoxEvent	E3 ubiquitin ligases ubiquitinate target proteins	nucleoplasm	0	17108083
+R-HSA-6782685	4	EDEM1,3 hydrolyse (GlcNAc)2 (Man)8b to (GlcNAc)2 (Man)5	BlackBoxEvent	ER Quality Control Compartment (ERQC)	endoplasmic reticulum quality control compartment	0	16431915
+R-HSA-1017228	3	Glycoproteins with lesser folding defects get transported back to the ER and the CNX/CRT complex	Reaction	ER Quality Control Compartment (ERQC)	endoplasmic reticulum lumen/endoplasmic reticulum quality control compartment	0	19616933
+R-HSA-901024	5	MAN1B1 hydrolyses 1,2-linked mannose (a branch)	Reaction	ER Quality Control Compartment (ERQC)	endoplasmic reticulum quality control compartment	0	10409699
+R-HSA-901039	4	MAN1B1 hydrolyses 1,2-linked mannose (c branch)	Reaction	ER Quality Control Compartment (ERQC)	endoplasmic reticulum quality control compartment	0	10409699
+R-HSA-901036	5	MAN1B1 hydrolyses a second 1,2-linked mannose (a branch)	Reaction	ER Quality Control Compartment (ERQC)	endoplasmic reticulum quality control compartment	0	10409699
+R-HSA-901074	5	MAN1B1,EDEM2 hydrolyse 1,2-linked mannose (b branch)	Reaction	ER Quality Control Compartment (ERQC)	endoplasmic reticulum quality control compartment	0	10409699
+R-HSA-8867288	4	OS9:SEL1:ERAD E3 ligase:DERL2 ubiquitinates unfolded protein:(GlcNAc)2 (Man)9-5	Reaction	ER Quality Control Compartment (ERQC)	cytosol/endoplasmic reticulum membrane/endoplasmic reticulum quality control compartment	0	18264092
+R-HSA-548884	3	UGGT1,2 transfers glucose from DbGP to (un)folded protein:(GlcNAc)2 (Man)8b	Reaction	ER Quality Control Compartment (ERQC)	endoplasmic reticulum quality control compartment	0	10694380
+R-HSA-1022127	6	Ub-unfolded protein:(GlcNAc)2 (Man)9-5 translocates from ERQC to cytosol	BlackBoxEvent	ER Quality Control Compartment (ERQC)	cytosol/endoplasmic reticulum membrane/endoplasmic reticulum quality control compartment	0	18264092
+R-HSA-156910	4	Formation of eEF1B complex	Reaction	Eukaryotic Translation Elongation	cytosol	0	20964681
+R-HSA-156913	3	Regeneration of eEF1A:GTP by eEF1B activity	Reaction	Eukaryotic Translation Elongation	cytosol	0	10368288
+R-HSA-156909	3	eEF1A complexes with GTP	Reaction	Eukaryotic Translation Elongation	cytosol	1	
+R-HSA-156908	5	eEF1A:GTP:aminoacyl tRNA ternary complex formation	Reaction	Eukaryotic Translation Elongation	cytosol	0	
+R-HSA-141673	4	GTP Hydrolysis by eRF3 bound to the eRF1:mRNA:polypeptide:80S Ribosome complex	Reaction	Eukaryotic Translation Termination	cytosol	1	10358005
+R-HSA-141691	4	GTP bound eRF3:eRF1 complex binds the peptidyl tRNA:mRNA:80S Ribosome complex	Reaction	Eukaryotic Translation Termination	cytosol	1	7990965
+R-HSA-6800138	2	N6AMT1:TRMT112 transfers CH3 group from AdoMet to ETF1 dimer	Reaction	Eukaryotic Translation Termination	cytosol	0	18539146
+R-HSA-141671	4	Polypeptide release from the eRF3-GDP:eRF1:mRNA:80S Ribosome complex	Reaction	Eukaryotic Translation Termination	cytosol	1	10358005
+R-HSA-390459	2	Exchange of ADP for ATP in CCT/TriC:actin complex	Reaction	Folding of actin by CCT/TriC	cytosol	1	
+R-HSA-390453	2	Hydrolysis of ATP and release of folded actin from CCT/TriC	Reaction	Folding of actin by CCT/TriC	cytosol	1	
+R-HSA-72673	3	Release of 40S and 60S subunits from the 80S ribosome	Reaction	Formation of a pool of free 40S subunits	cytosol	0	
+R-HSA-72676	3	eIF3 and eIF1A bind to the 40S subunit	Reaction	Formation of a pool of free 40S subunits	cytosol	0	12493757
+R-HSA-72663	3	De novo formation of eIF2:GTP	Reaction	Formation of the ternary complex, and subsequently, the 43S complex	cytosol	0	
+R-HSA-72691	3	Formation of the 43S pre-initiation complex	Reaction	Formation of the ternary complex, and subsequently, the 43S complex	cytosol	0	429297
+R-HSA-72669	6	Met-tRNAi binds to eIF2:GTP to form the ternary complex	Reaction	Formation of the ternary complex, and subsequently, the 43S complex	cytosol	0	1104615
+R-HSA-389961	2	ADP is exchanged for ATP in the (ADP:CCT/TriC):tubulin complex	Reaction	Formation of tubulin folding intermediates by CCT/TriC	cytosol	1	
+R-HSA-389954	2	Hydrolysis of ATP and release of tubulin folding intermediate from CCT/TriC	Reaction	Formation of tubulin folding intermediates by CCT/TriC	cytosol	1	
+R-HSA-6787540	4	FCSK phosphorylates beta-Fuc to Fuc1P	Reaction	GDP-fucose biosynthesis	cytosol	0	12056818
+R-HSA-6787533	4	FPGT transfers guanylyl group from GTP to Fuc1P to form GDP-Fuc	Reaction	GDP-fucose biosynthesis	cytosol	0	16086588
+R-HSA-6787677	3	FUOM isomerises alpha-Fuc to beta-Fuc	Reaction	GDP-fucose biosynthesis	cytosol	0	12753898
+R-HSA-6787623	4	GFUS dimer epimerises GDP-DHDMan to GDP-KDGal	Reaction	GDP-fucose biosynthesis	cytosol	0	23774504
+R-HSA-6787642	4	GFUS dimer reduces GDP-KDGal to GDP-Fuc	Reaction	GDP-fucose biosynthesis	cytosol	0	23774504
+R-HSA-6787632	3	GMDS dehydrates GDP-Man to GDP-DHDMan	Reaction	GDP-fucose biosynthesis	cytosol	0	23922970
+R-HSA-742345	5	SLC35C1 transports GDP-Fuc from cytosol to Golgi lumen	Reaction	GDP-fucose biosynthesis	Golgi lumen/Golgi membrane/cytosol	0	11326280
+R-HSA-72672	3	The 60S subunit joins the translation initiation complex	Reaction	GTP hydrolysis and joining of the 60S ribosomal subunit	cytosol	0	10659855
+R-HSA-72619	5	eIF2:GTP is hydrolyzed, eIFs are released	Reaction	GTP hydrolysis and joining of the 60S ribosomal subunit	cytosol	0	10659855
+R-HSA-72671	3	eIF5B:GTP is hydrolyzed and released	Reaction	GTP hydrolysis and joining of the 60S ribosomal subunit	cytosol	0	10659855
+R-HSA-6788867	2	FN3K phosphorylates ketosamines	Reaction	Gamma carboxylation, hypusinylation, hydroxylation, and arylsulfatase activation	cytosol	0	11016445
+R-HSA-6788855	2	FN3KRP phosphorylates PsiAm, RibAm	Reaction	Gamma carboxylation, hypusinylation, hydroxylation, and arylsulfatase activation	cytosol	0	14633848
+R-HSA-6788650	2	ICMT:Zn2+ transfers CH3 from AdoMet to isoprenylated proteins	Reaction	Gamma carboxylation, hypusinylation, hydroxylation, and arylsulfatase activation	cytosol/endoplasmic reticulum membrane	0	19158273
+R-HSA-9668023	2	TPST1,2 transfer SO4(2-) from PAPS to FVIII	Reaction	Gamma carboxylation, hypusinylation, hydroxylation, and arylsulfatase activation	Golgi lumen/Golgi membrane	0	1554716
+R-HSA-159819	4	GGCX gamma-carboxylates 3D-F10(32-179) (pro-factor X light chain)	Reaction	Gamma-carboxylation of protein precursors	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	10068650
+R-HSA-159803	4	GGCX gamma-carboxylates 3D-F9(29-461) (pro-factor IX)	Reaction	Gamma-carboxylation of protein precursors	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	10068650
+R-HSA-159795	4	GGCX gamma-carboxylates 3D-PROC(33-197) (pro-protein C light chain)	Reaction	Gamma-carboxylation of protein precursors	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	10068650
+R-HSA-6807214	2	GGCX gamma-carboxylates BGLAP(24-100) (pro-osteocalcin)	Reaction	Gamma-carboxylation of protein precursors	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	10068650
+R-HSA-159826	4	GGCX gamma-carboxylates F2(25-622) (pro-prothrombin)	Reaction	Gamma-carboxylation of protein precursors	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	10068650
+R-HSA-159761	4	GGCX gamma-carboxylates F7(21-466) (pro-factor VII)	Reaction	Gamma-carboxylation of protein precursors	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	10068650
+R-HSA-163810	4	GGCX gamma-carboxylates GAS6(31-691) (pro-GAS6)	Reaction	Gamma-carboxylation of protein precursors	endoplasmic reticulum lumen/endoplasmic reticulum membrane	1	8336730
+R-HSA-159752	4	GGCX gamma-carboxylates PROS1(25-676) (pro-protein S)	Reaction	Gamma-carboxylation of protein precursors	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	10068650
+R-HSA-163820	4	GGCX gamma-carboxylates PROZ(24-400) (pro-protein Z)	Reaction	Gamma-carboxylation of protein precursors	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	10068650
+R-HSA-378978	4	CGA and CGB3 bind to form Human chorionic gonadotropin (hCG)	Reaction	Glycoprotein hormones	extracellular region	0	16123088
+R-HSA-378975	4	Follitropin is a heterodimer	Reaction	Glycoprotein hormones	extracellular region	0	6774759
+R-HSA-378956	3	Luteinizing hormone is a heterodimer	Reaction	Glycoprotein hormones	extracellular region	0	1191677
+R-HSA-378952	3	Thyrotropin is a heterodimer	Reaction	Glycoprotein hormones	extracellular region	0	7215288
+R-HSA-204647	4	DHPS tetramer synthesizes Dhp-K50-EIF5A from EIF5A and spermidine	Reaction	Hypusine synthesis from eIF5A-lysine	cytosol	0	14622290
+R-HSA-204617	4	DHPS tetramer synthesizes EIF5A and spermidine from Dhp-K50-EIF5A	Reaction	Hypusine synthesis from eIF5A-lysine	cytosol	0	12788913
+R-HSA-204662	4	DOHH:Fe2+ hydroxylates Dhp-K50-EIF5A to form Hyp-K50-EIF5A	Reaction	Hypusine synthesis from eIF5A-lysine	cytosol	0	14622290
+R-HSA-9023163	3	Carboxypeptidase E cleaves Insulin(25-56) to yield Insulin(25-54)	Reaction	Insulin processing	secretory granule membrane	2	11462236
+R-HSA-9023159	4	Carboxypeptidase E hydrolyzes Insulin(57-89) to yield C-peptide (Insulin(57-87))	Reaction	Insulin processing	secretory granule membrane	1	11462236
+R-HSA-9817575	2	ERO1B oxidizes P4HB	Reaction	Insulin processing	endoplasmic reticulum lumen	0	11707400
+R-HSA-265177	4	Exocyst complex formation	BlackBoxEvent	Insulin processing	cytosol/plasma membrane/secretory granule membrane	0	11493706
+R-HSA-9023173	4	Insulin secretory granule docks at the plasma membrane	BlackBoxEvent	Insulin processing	cytosol	1	
+R-HSA-9023171	3	Insulin secretory granule translocates across the cortical actin network	BlackBoxEvent	Insulin processing	cytosol	1	
+R-HSA-265160	3	Insulin secretory granule translocates to cell cortex	BlackBoxEvent	Insulin processing	cytosol	1	16714477
+R-HSA-264997	3	P4HB mediates disulfide bond formation in Proinsulin	Reaction	Insulin processing	endoplasmic reticulum lumen	0	21308844
+R-HSA-9023196	3	PCSK1 cleaves proinsulin to yield Insulin(25-56) and Insulin(57-110)	Reaction	Insulin processing	secretory granule lumen	2	14617756
+R-HSA-9023178	3	PCSK2 cleaves Insulin(57-110) to yield Insulin(90-110) and C-peptide (Insulin(57-89))	Reaction	Insulin processing	secretory granule lumen	2	1528899
+R-HSA-264976	3	Proinsulin binds zinc and calcium forming Proinsulin:zinc:calcium	Reaction	Insulin processing	Golgi lumen	0	10521251
+R-HSA-265010	3	Proinsulin translocates from the endoplasmic reticulum to the Golgi	BlackBoxEvent	Insulin processing	COPII-coated ER to Golgi transport vesicle	0	3896518
+R-HSA-265153	3	Proinsulin:Zinc:Calcium complex translocates to immature secretory granule	BlackBoxEvent	Insulin processing	Golgi-associated vesicle	0	3896518
+R-HSA-437136	3	SLC30A8 transports Zn2+ from cytosol to secretory granule	Reaction	Insulin processing	Golgi membrane	0	16158222
+R-HSA-437085	3	ZnT5 transports zinc into secretory granules in pancreatic beta cells	Reaction	Insulin processing	cytosol/secretory granule lumen	0	11904301
+R-HSA-9820566	3	ZnT5 transports zinc into the golgi apparatus	Reaction	Insulin processing	Golgi membrane	0	11904301
+R-HSA-437139	4	ZnT8 transports zinc into the Golgi apparatus	Reaction	Insulin processing	Golgi membrane	0	15331542
+R-HSA-5688786	3	ATXN3 binds RAD23	Reaction	Josephin domain DUBs	nucleoplasm	0	10915768
+R-HSA-5688834	3	ATXN3 binds VCP	Reaction	Josephin domain DUBs	nucleoplasm	0	10915768
+R-HSA-5689085	3	ATXN3 binds polyUb-PARK2	Reaction	Josephin domain DUBs	cytosol	0	20940148
+R-HSA-5688837	3	ATXN3 deubiquitinates polyUb-PARK2	Reaction	Josephin domain DUBs	cytosol	0	18599482
+R-HSA-5688797	3	ATXN3 family cleave Ub chains	Reaction	Josephin domain DUBs	cytosol	0	17696782
+R-HSA-5689111	3	PARK2 autoubiquitinates	Reaction	Josephin domain DUBs	cytosol	0	20940148
+R-HSA-156823	4	Association of phospho-L13a with GAIT element of Ceruloplasmin mRNA	Reaction	L13a-mediated translational silencing of Ceruloplasmin expression	cytosol	0	12588972
+R-HSA-156826	3	Dissociation of L13a from the 60s ribosomal subunit	Reaction	L13a-mediated translational silencing of Ceruloplasmin expression	cytosol	0	14567916
+R-HSA-156832	4	INF-gamma induced phosphorylation of L13a	Reaction	L13a-mediated translational silencing of Ceruloplasmin expression	cytosol	0	14567916
+R-HSA-5617143	5	B4GAT1:LARGE transfers initial GlcA to matriglycan chain	Reaction	Matriglycan biosynthesis on DAG1	Golgi lumen	0	19587235
+R-HSA-9940718	1	CHST10 sulfates matriglycan chain	Reaction	Matriglycan biosynthesis on DAG1	Golgi lumen	0	32149355
+R-HSA-9940844	1	CRPPA dimer transfers cytidylyl to Rbt5P	Reaction	Matriglycan biosynthesis on DAG1	cytosol	0	22522420
+R-HSA-9940756	1	FKRP dimer transfers RboP to matriglycan chain	Reaction	Matriglycan biosynthesis on DAG1	Golgi lumen	0	11592034
+R-HSA-9940735	1	FKTN transfers RboP to GalNAc-GlcNAc-ManP-DAG1	Reaction	Matriglycan biosynthesis on DAG1	Golgi lumen/Golgi membrane	0	10545611
+R-HSA-9940714	1	Glycosylated alpha-DAG1 localizes to Golgi	BlackBoxEvent	Matriglycan biosynthesis on DAG1	Golgi membrane/endoplasmic reticulum membrane	0	15979504
+R-HSA-9638097	3	LARGE1,2 elongates matriglycan chain with GlcA	Reaction	Matriglycan biosynthesis on DAG1	Golgi lumen/Golgi membrane	0	12966029
+R-HSA-9638090	3	LARGE1,2 elongates matriglycan chain with Xyl	Reaction	Matriglycan biosynthesis on DAG1	Golgi lumen/Golgi membrane	0	12966029
+R-HSA-9948070	1	POMGNT1 catalyzes FKRP:FKTN:RXYLT1 formation	Reaction	Matriglycan biosynthesis on DAG1	Golgi membrane	0	17034757
+R-HSA-9940805	1	RXYLT1 transfers initial Xyl to matriglycan chain	Reaction	Matriglycan biosynthesis on DAG1	Golgi lumen/Golgi membrane	0	23217329
+R-HSA-9940804	1	SLC35A1,4 import CDP-ribitol	Reaction	Matriglycan biosynthesis on DAG1	Golgi membrane	0	34015330
+R-HSA-2022379	5	ACE2(18-805):Zn2+ hydrolyzes AGT(25-32) (Angiotensin-(1-8)) to AGT(25-31) (Angiotensin-(1-7))	Reaction	Metabolism of Angiotensinogen to Angiotensins	extracellular region/plasma membrane	0	11815627
+R-HSA-2022378	5	ACE2(18-805):Zn2+ hydrolyzes AGT(25-34) (Angiotensin-(1-10)) to AGT(25-33) (Angiotensin-(1-9))	Reaction	Metabolism of Angiotensinogen to Angiotensins	extracellular region/plasma membrane	0	10924499
+R-HSA-9944488	2	ACE2:Zn2+ cleaves 1-Ala-AGT(25-32) to yield Alamandine (1-Ala-AGT(25-31)	Reaction	Metabolism of Angiotensinogen to Angiotensins	plasma membrane	0	23446738
+R-HSA-2022398	5	ACE:Zn2+ hydrolyzes AGT(25-33) (Angiotensin-(1-9)) to AGT(25-31) (Angiotensin-(1-7))	Reaction	Metabolism of Angiotensinogen to Angiotensins	extracellular region/plasma membrane	0	15283675
+R-HSA-2022405	7	ACE:Zn2+ hydrolyzes AGT(25-34) (Angiotensin-(1-10)) to AGT(25-32) (Angiotensin-(1-8))	Reaction	Metabolism of Angiotensinogen to Angiotensins	extracellular region/plasma membrane	0	10536878
+R-HSA-9944473	2	AGT(25-31) is decarboxylated to yield Alamandine	BlackBoxEvent	Metabolism of Angiotensinogen to Angiotensins	extracellular region	0	23446738
+R-HSA-9944540	2	AGT(25-32) is decarboxylated to yield 1-Ala-AGT(25-32) (des(Asp1)-(Ala1)-Ang II, Angiotensin A)	BlackBoxEvent	Metabolism of Angiotensinogen to Angiotensins	extracellular region	0	17138938
+R-HSA-2022393	5	ANPEP:Zn2+ hydrolyzes AGT(26-32) (Angiotensin-(2-8)) to AGT(27-32) (Angiotensin-(3-8))	Reaction	Metabolism of Angiotensinogen to Angiotensins	extracellular region/plasma membrane	1	
+R-HSA-2022411	4	Cathepsin G hydrolyzes AGT(25-34) (Angiotensin-(1-10)) to AGT(25-32) (Angiotensin-(1-8))	Reaction	Metabolism of Angiotensinogen to Angiotensins	extracellular region/plasma membrane	0	20889553
+R-HSA-2022381	3	Cathepsin Z (Cathepsin X) hydrolyzes AGT(25-34) (Angiotensin-(1-10)) to AGT(25-32) (Angiotensin-(1-8))	Reaction	Metabolism of Angiotensinogen to Angiotensins	extracellular region/plasma membrane	0	19800993
+R-HSA-2022383	4	Chymase hydrolyzes AGT(25-34) (Angiotensin-(1-10)) to AGT(25-32) (Angiotensin-(1-8))	Reaction	Metabolism of Angiotensinogen to Angiotensins	extracellular region	0	10899625
+R-HSA-2022399	6	ENPEP:Zn2+ hydrolyzes AGT(25-32) (Angiotensin-(1-8)) to AGT(26-32) (Angiotensin-(2-8))	Reaction	Metabolism of Angiotensinogen to Angiotensins	extracellular region/plasma membrane	0	16790432
+R-HSA-2022368	6	MME:Zn2+ (Neprilysin) hydrolyses AGT(25-33) (Angiotensin-(1-9)) to AGT(25-31) (Angiotensin-(1-7)	Reaction	Metabolism of Angiotensinogen to Angiotensins	extracellular region/plasma membrane	0	14747736
+R-HSA-2022396	6	MME:Zn2+ (Neprilysin) hydrolyses AGT(25-34) (Angiotensin-(1-10)) to AGT(25-31) (Angiotensin-(1-7))	Reaction	Metabolism of Angiotensinogen to Angiotensins	extracellular region/plasma membrane	0	14747736
+R-HSA-2028294	5	Mast Cell Carboxypeptidase hydrolyzes AGT(25-34) (Angiotensin-(1-10)) to AGT(25-33) (Angiotensin-(1-9))	Reaction	Metabolism of Angiotensinogen to Angiotensins	extracellular region	0	2443571
+R-HSA-5691411	3	BRCA1-A complex deubiquitinates K63polyUb-histone H2A	Reaction	Metalloprotease DUBs	nucleoplasm	0	19202061
+R-HSA-5691439	3	BRISC complex deubiquitinates NLRP3	Reaction	Metalloprotease DUBs	cytosol	0	23246432
+R-HSA-5691381	4	MYSM1 deubiquitinates Histone H2A	Reaction	Metalloprotease DUBs	nucleoplasm	0	17707232
+R-HSA-5691431	3	PSMD14 cleaves K63-linked ubiquitin	Reaction	Metalloprotease DUBs	cytosol	0	12353037
+R-HSA-5693061	3	STAMBP binds STAM	Reaction	Metalloprotease DUBs	cytosol	0	10383417
+R-HSA-5696547	4	STAMBPL1 is a deubiquitinase	BlackBoxEvent	Metalloprotease DUBs	cytosol	0	18758443
+R-HSA-9838627	1	AFG3L2 binds mitochondrial inner membrane proteins	Reaction	Mitochondrial protein degradation	mitochondrial inner membrane	0	14623864
+R-HSA-9839149	1	AFG3L2 binds mitochondrial matrix proteins	Reaction	Mitochondrial protein degradation	mitochondrial inner membrane/mitochondrial matrix	0	17101804
+R-HSA-9839113	1	AFG3L2 degrades mitochondrial inner membrane proteins	BlackBoxEvent	Mitochondrial protein degradation	mitochondrial inner membrane	0	17101804
+R-HSA-9839105	1	AFG3L2 degrades mitochondrial matrix proteins	BlackBoxEvent	Mitochondrial protein degradation	mitochondrial inner membrane	0	14623864
+R-HSA-9839053	1	AFG3L2:SPG7 binds SMDT1 (EMRE)	Reaction	Mitochondrial protein degradation	mitochondrial inner membrane	0	14623864
+R-HSA-9839059	1	AFG3L2:SPG7 degrades SMDT1 (EMRE)	BlackBoxEvent	Mitochondrial protein degradation	mitochondrial inner membrane	0	14623864
+R-HSA-9838035	1	CLPXP binds mitochondrial matrix proteins	Reaction	Mitochondrial protein degradation	mitochondrial matrix	0	11923310
+R-HSA-9838289	1	CLPXP degrades mitochondrial matrix proteins	BlackBoxEvent	Mitochondrial protein degradation	mitochondrial matrix	0	11923310
+R-HSA-9839073	1	HTRA2 binds NDUFA13 (GRIM-19)	Reaction	Mitochondrial protein degradation	mitochondrial inner membrane/mitochondrial intermembrane space	0	17297443
+R-HSA-9839072	1	HTRA2 degrades APP (Amyloid-beta precursor protein)	BlackBoxEvent	Mitochondrial protein degradation	mitochondrial inner membrane	0	16968707
+R-HSA-9839110	1	HTRA2 degrades NDUFA13 (GRIM-19)	BlackBoxEvent	Mitochondrial protein degradation	mitochondrial inner membrane	0	33650635
+R-HSA-9837978	1	LONP1 binds mitochondrial inner membrane proteins	Reaction	Mitochondrial protein degradation	mitochondrial inner membrane/mitochondrial matrix	0	15870080
+R-HSA-9838093	1	LONP1 binds mitochondrial matrix proteins	Reaction	Mitochondrial protein degradation	mitochondrial matrix	0	12198491
+R-HSA-9838004	1	LONP1 degrades mitochondrial inner membrane proteins	BlackBoxEvent	Mitochondrial protein degradation	mitochondrial inner membrane	0	15870080
+R-HSA-9838081	1	LONP1 degrades mitochondrial matrix proteins	BlackBoxEvent	Mitochondrial protein degradation	mitochondrial matrix	0	12198491
+R-HSA-9838321	1	PRKACA phosphorylates TFAM in the mitochondrial matrix	Reaction	Mitochondrial protein degradation	mitochondrial matrix	0	23201127
+R-HSA-9839064	1	YME1L1 binds mitochondrial inner membrane proteins	Reaction	Mitochondrial protein degradation	mitochondrial inner membrane	1	22262461
+R-HSA-9839772	1	YME1L1 binds mitochondrial intermembrane space proteins	Reaction	Mitochondrial protein degradation	mitochondrial inner membrane/mitochondrial intermembrane space	1	23931759
+R-HSA-9839146	1	YME1L1 degrades mitochondrial inner membrane proteins	BlackBoxEvent	Mitochondrial protein degradation	mitochondrial inner membrane	1	22262461
+R-HSA-9839751	1	YME1L1 degrades mitochondrial intermembrane space proteins	BlackBoxEvent	Mitochondrial protein degradation	mitochondrial inner membrane	1	23931759
+R-HSA-9937724	1	55S mitochondrial ribosome:non-stop mRNA binds ICT1 (MRPL58)	Reaction	Mitochondrial ribosome-associated quality control	mitochondrial inner membrane	0	27029019
+R-HSA-9937719	1	ICT1 hydrolyzes the peptidyl-tRNA bond of the nascent polypeptide	Reaction	Mitochondrial ribosome-associated quality control	mitochondrial inner membrane	0	20186120
+R-HSA-9937403	1	MTRFR:MTRES1 binds 39S ribosomal subunit:mRNA:peptidyl-tRNA:tRNA:MALSU1:MIEF1:NDUFAB1	Reaction	Mitochondrial ribosome-associated quality control	mitochondrial inner membrane	0	33243891
+R-HSA-9937374	1	MTRFR:MTRES1:39S ribosomal subunit:mRNA:peptidyl-tRNA:MALSU1:MIEF1:NDUFAB1 dissociates	BlackBoxEvent	Mitochondrial ribosome-associated quality control	mitochondrial inner membrane	0	33243891
+R-HSA-9937412	1	Stalled 55S mitochondrial ribosome is dissociated to yield 28S subunit and 39S subunit:mRNA:peptidyl-tRNA:tRNA	BlackBoxEvent	Mitochondrial ribosome-associated quality control	mitochondrial inner membrane	0	28892042
+R-HSA-380177	2	alanine + tRNA(Ala) + ATP => Ala-tRNA(Ala) + AMP + pyrophosphate	Reaction	Mitochondrial tRNA aminoacylation	mitochondrial matrix	2	
+R-HSA-380224	2	arginine + tRNA(Arg) + ATP => Arg-tRNA(Arg) + AMP + pyrophosphate	Reaction	Mitochondrial tRNA aminoacylation	mitochondrial matrix	0	17847012
+R-HSA-380227	2	asparagine + tRNA(Asn) + ATP => Asn-tRNA(Asn) + AMP + pyrophosphate	Reaction	Mitochondrial tRNA aminoacylation	mitochondrial matrix	2	
+R-HSA-380229	2	aspartate + tRNA(Asp) + ATP => Asp-tRNA(Asp) + AMP + pyrophosphate	Reaction	Mitochondrial tRNA aminoacylation	mitochondrial matrix	0	15779907
+R-HSA-380158	2	cysteine + tRNA(Cys) + ATP => Cys-tRNA(Cys) + AMP + pyrophosphate	Reaction	Mitochondrial tRNA aminoacylation	mitochondrial matrix	2	
+R-HSA-380216	2	glutamate + tRNA(Glu) + ATP => Glu-tRNA(Glu) + AMP + pyrophosphate	Reaction	Mitochondrial tRNA aminoacylation	mitochondrial matrix	2	
+R-HSA-380241	2	glutamine + tRNA(Glu) + ATP => Glu-tRNA(Glu) + AMP + pyrophosphate	Reaction	Mitochondrial tRNA aminoacylation	mitochondrial matrix	0	8078941
+R-HSA-380240	2	glycine + tRNA(Gly) + ATP => Gly-tRNA(Gly) + AMP + pyrophosphate	Reaction	Mitochondrial tRNA aminoacylation	mitochondrial matrix	0	12690580
+R-HSA-380234	2	histidine + tRNA(His) + ATP => His-tRNA(His) + AMP + pyrophosphate	Reaction	Mitochondrial tRNA aminoacylation	mitochondrial matrix	0	7755634
+R-HSA-380176	2	isoleucine + tRNA(Ile) + ATP => Ile-tRNA(Ile) + AMP + pyrophosphate	Reaction	Mitochondrial tRNA aminoacylation	mitochondrial matrix	0	9466989
+R-HSA-380200	2	leucine + tRNA(Leu) + ATP => Leu-tRNA(Leu) + AMP + pyrophosphate	Reaction	Mitochondrial tRNA aminoacylation	mitochondrial matrix	0	10684970
+R-HSA-380233	2	lysine + tRNA(Lys) + ATP => Lys-tRNA(Lys) + AMP + pyrophosphate	Reaction	Mitochondrial tRNA aminoacylation	mitochondrial matrix	0	9278442
+R-HSA-380157	2	methionine + tRNA(Met) + ATP => Met-tRNA(Met) + AMP + pyrophosphate	Reaction	Mitochondrial tRNA aminoacylation	mitochondrial matrix	0	15274629
+R-HSA-380203	2	phenylalanine + tRNA(Phe) + ATP => Phe-tRNA(Phe) + AMP + pyrophosphate	Reaction	Mitochondrial tRNA aminoacylation	mitochondrial matrix	0	10329163
+R-HSA-380198	2	proline + tRNA(Pro) + ATP => Pro-tRNA(Pro) + AMP + pyrophosphate	Reaction	Mitochondrial tRNA aminoacylation	mitochondrial matrix	2	
+R-HSA-449937	3	pyrophosphate + H2O => 2 orthophosphate [mitochondrial]	Reaction	Mitochondrial tRNA aminoacylation	mitochondrial matrix	0	16300924
+R-HSA-380239	2	serine + tRNA(Ser) + ATP => Ser-tRNA(Ser) + AMP + pyrophosphate	Reaction	Mitochondrial tRNA aminoacylation	mitochondrial matrix	0	10764807
+R-HSA-380201	2	threonine + tRNA(Thr) + ATP => Thr-tRNA(Thr) + AMP + pyrophosphate	Reaction	Mitochondrial tRNA aminoacylation	mitochondrial matrix	2	
+R-HSA-380222	2	tryptophan + tRNA(Trp) + ATP => Trp-tRNA(Trp) + AMP + pyrophosphate	Reaction	Mitochondrial tRNA aminoacylation	mitochondrial matrix	0	10828066
+R-HSA-380170	2	tyrosine + tRNA(Tyr) + ATP => Tyr-tRNA(Tyr) + AMP + pyrophosphate	Reaction	Mitochondrial tRNA aminoacylation	mitochondrial matrix	0	15779907
+R-HSA-380199	2	valine + tRNA(Val) + ATP => Val-tRNA(Val) + AMP + pyrophosphate	Reaction	Mitochondrial tRNA aminoacylation	mitochondrial matrix	2	
+R-HSA-5419261	2	55S ribosome with peptidyl-tRNA in A site binds GFM1:GTP	Reaction	Mitochondrial translation elongation	mitochondrial inner membrane/mitochondrial matrix	0	15358359
+R-HSA-5389857	2	Peptide transfer from P-site to A-site (peptide bond formation)	Reaction	Mitochondrial translation elongation	mitochondrial inner membrane	1	
+R-HSA-5419269	2	TSFM binds TUFM displacing GDP	Reaction	Mitochondrial translation elongation	mitochondrial matrix	1	
+R-HSA-5419268	2	TUFM binds GTP displacing TSFM	Reaction	Mitochondrial translation elongation	mitochondrial matrix	1	
+R-HSA-5389842	2	TUFM hydrolyzes GTP and TUFM:GDP dissociates from 55S ribosome	Reaction	Mitochondrial translation elongation	mitochondrial inner membrane/mitochondrial matrix	1	
+R-HSA-5389845	2	TUFM:GTP binds aminoacyl-tRNA	Reaction	Mitochondrial translation elongation	mitochondrial matrix	1	19524667
+R-HSA-5389848	2	TUFM:GTP:aminoacyl-tRNA binds 55S ribosome:mRNA:fMet-tRNA	Reaction	Mitochondrial translation elongation	mitochondrial inner membrane/mitochondrial matrix	1	22172991
+R-HSA-5419279	4	Translocation of peptidyl-tRNA from A-site to P-site (and translocation of 55S ribosome by 3 bases along mRNA)	Reaction	Mitochondrial translation elongation	mitochondrial inner membrane/mitochondrial matrix	1	15358359
+R-HSA-5389849	3	28S subunit:MTIF3 binds MTIF2:GTP, mRNA, and formylMet-tRNA	Reaction	Mitochondrial translation initiation	mitochondrial inner membrane/mitochondrial matrix	1	
+R-HSA-5389839	2	39S subunit binds 28S subunit:mRNA:fMet-tRNA	Reaction	Mitochondrial translation initiation	mitochondrial inner membrane/mitochondrial matrix	1	
+R-HSA-5389841	2	MTFMT formylates methionyl-tRNA	Reaction	Mitochondrial translation initiation	mitochondrial matrix	1	21907147
+R-HSA-5368279	2	MTIF3 binds 28S ribosomal subunit	Reaction	Mitochondrial translation initiation	mitochondrial inner membrane/mitochondrial matrix	1	
+R-HSA-9937394	2	55S ribosome:MTRF1 hydrolyzes peptidyl-tRNA bond and GTP is hydrolyzed	BlackBoxEvent	Mitochondrial translation termination	mitochondrial inner membrane	0	36302763
+R-HSA-5419271	4	55S ribosome:MTRF1L hydrolyzes peptidyl-tRNA bond and GTP is hydrolyzed	BlackBoxEvent	Mitochondrial translation termination	mitochondrial inner membrane/mitochondrial matrix	0	17803939
+R-HSA-5419277	3	GFM2:GTP binds 55S ribosome:mRNA:tRNA:MRRF releasing mRNA and tRNA	Reaction	Mitochondrial translation termination	mitochondrial inner membrane/mitochondrial matrix	0	19716793
+R-HSA-5419273	3	Hydrolysis of GTP and dissociation of 28S and 39S subunits	Reaction	Mitochondrial translation termination	mitochondrial inner membrane/mitochondrial matrix	0	19716793
+R-HSA-5419281	3	MRRF binds 55S ribosome:mRNA:tRNA	Reaction	Mitochondrial translation termination	mitochondrial inner membrane/mitochondrial matrix	0	18782833
+R-HSA-9937415	2	MTRF1 and GTP bind 55S ribosome:MT-CO1,MT-ND6 mRNA:peptidyl-tRNA at P-site:tRNA at E-site	Reaction	Mitochondrial translation termination	mitochondrial inner membrane	0	37141370
+R-HSA-5419264	4	MTRF1L (MTRF1a) or ICT1 binds stop codon in 55S ribosome:mRNA:peptidyl-tRNA	Reaction	Mitochondrial translation termination	mitochondrial inner membrane/mitochondrial matrix	0	17803939
+R-HSA-975903	2	Addition of GlcNAc to position 4 by N-acetylglucosaminyltransferase (GnT)-IV	Reaction	N-Glycan antennae elongation	Golgi lumen/Golgi membrane	0	10570912
+R-HSA-975916	2	Addition of GlcNAc to position 5 by MGAT5	Reaction	N-Glycan antennae elongation	Golgi lumen/Golgi membrane	0	10395745
+R-HSA-975919	3	Addition of galactose by beta 4-galactosyltransferases	Reaction	N-Glycan antennae elongation	Golgi lumen/Golgi membrane	0	11588157
+R-HSA-1022129	2	ST3GAL4 transfers Neu5Ac to terminal Gal of N-glycans	Reaction	N-Glycan antennae elongation	Golgi lumen/Golgi membrane	0	10766765
+R-HSA-975902	2	ST6GAL1 transfers Neu5Ac to terminal Gal of N-glycans	Reaction	N-Glycan antennae elongation	Golgi lumen/Golgi membrane	0	10766765
+R-HSA-1022133	2	ST8SIA2,3,6 transfer Neu5Ac to terminal Gal of N-glycans	Reaction	N-Glycan antennae elongation	Golgi lumen/Golgi membrane	0	10766765
+R-HSA-964768	2	Addition of GlcNAc to the glycan on the A arm	Reaction	N-glycan trimming and elongation in the cis-Golgi	Golgi lumen/Golgi membrane	0	1702225
+R-HSA-964759	2	Alternative endo-mannosidase I route	Reaction	N-glycan trimming and elongation in the cis-Golgi	Golgi lumen/Golgi membrane	0	15677381
+R-HSA-901006	2	Binding of Malectin	Reaction	N-glycan trimming in the ER and Calnexin/Calreticulin cycle	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	18524852
+R-HSA-8850594	3	Deglycosylation complex hydrolyses N-glycans from unfolded glycoproteins	Reaction	N-glycan trimming in the ER and Calnexin/Calreticulin cycle	cytosol/endoplasmic reticulum membrane	0	15215856
+R-HSA-8853379	3	ENGASE hydrolyses unfolded protein:(GlcNAc)2 (Man(9-5)	Reaction	N-glycan trimming in the ER and Calnexin/Calreticulin cycle	cytosol	0	12114544
+R-HSA-532667	2	Removal of the second glucose by glucosidase II	Reaction	N-glycan trimming in the ER and Calnexin/Calreticulin cycle	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	10929008
+R-HSA-532678	2	Trimming of the first glucose by by mannosyl-oligosaccharide glucosidase	Reaction	N-glycan trimming in the ER and Calnexin/Calreticulin cycle	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	10788335
+R-HSA-9755303	3	26S proteasome degrades HIFalpha	BlackBoxEvent	Neddylation	cytosol	0	11292861
+R-HSA-8932355	3	26S proteasome degrades Ub-NFE2L2	BlackBoxEvent	Neddylation	cytosol	0	12682069
+R-HSA-8956184	2	26S- and NUB1-mediated degradation of NEDD8, UBD and their conjugates	BlackBoxEvent	Neddylation	cytosol	0	11585840
+R-HSA-8952044	2	AcM-UBE2F transfers NEDD8 to CRL5 E3 ubiquitin ligase complex	Reaction	Neddylation	cytosol	0	10597293
+R-HSA-8952618	3	AcM-UBE2M transfers NEDD8 to CRL1 E3 ubiquitin ligase complex	Reaction	Neddylation	cytosol	0	10597293
+R-HSA-8952626	3	AcM-UBE2M transfers NEDD8 to CRL2 E3 ubiquitin ligase complex	Reaction	Neddylation	cytosol	0	10597293
+R-HSA-8952631	2	AcM-UBE2M transfers NEDD8 to CRL3 E3 ubiquitin ligase complex	Reaction	Neddylation	cytosol	0	10597293
+R-HSA-8952638	2	AcM-UBE2M transfers NEDD8 to CRL4 E3 ubiquitin ligase complex	Reaction	Neddylation	nucleoplasm	0	10597293
+R-HSA-8956025	2	AcM-UBE2M transfers NEDD8 to CUL9:RBX1	Reaction	Neddylation	cytosol	0	10597293
+R-HSA-8955245	4	CAND1 binds CRL4 E3 ubiquitin ligase in the nucleus	Reaction	Neddylation	nucleoplasm	0	11961546
+R-HSA-8955241	3	CAND1 binds cytosolic CRL E3 ubiquitin ligases	Reaction	Neddylation	cytosol	0	11961546
+R-HSA-8955285	2	COMMDs displace CAND1 from CRL4 E3 ubiquitin ligase complex	Reaction	Neddylation	nucleoplasm	0	15799966
+R-HSA-8955289	2	COMMDs displace CAND1 from cytosolic CRL E3 ubiquitin ligase complexes	Reaction	Neddylation	cytosol	0	15799966
+R-HSA-8956040	2	COP9 signalosome deneddylates cytosolic CRL E3 ubiquitin ligase complexes	Reaction	Neddylation	cytosol	0	16401342
+R-HSA-8956045	2	COP9 signalosome deneddylates nuclear CRL4 E3 ubiquitin ligase complex	Reaction	Neddylation	nucleoplasm	0	16401342
+R-HSA-8956026	3	CUL9:RBX1 ubiquitinates BIRC5	Reaction	Neddylation	cytosol	0	11069780
+R-HSA-8951766	3	Doubly neddylated UBA3:NAE1 binds AcM-UBE2F	Reaction	Neddylation	cytosol	0	15361859
+R-HSA-8951751	3	Doubly neddylated UBA3:NAE1 binds AcM-UBE2M	Reaction	Neddylation	cytosol	0	15361859
+R-HSA-9755304	2	MUL1 ubiquitinates UBXN7	Reaction	Neddylation	cytosol/mitochondrial outer membrane	0	10535940
+R-HSA-8956200	3	MyrG-DCUN1D3 binds CRL1 E3 ubiquitin ligase complex	Reaction	Neddylation	plasma membrane	0	25349211
+R-HSA-8956140	3	NEDD8 and UBD bind NUB1 and the 26S proteasome	Reaction	Neddylation	cytosol	0	11259415
+R-HSA-8951648	3	NEDD8 covalently binds catalytic cysteine of UBA3:NAE1	Reaction	Neddylation	cytosol	0	14690597
+R-HSA-8956050	2	NEDD8-CUL9:RBX1 binds CUL7:CCDC8:OBSL1	Reaction	Neddylation	cytosol	0	17332328
+R-HSA-8951656	3	NEDD8-UBA3:NAE1 binds a second NEDD8	Reaction	Neddylation	cytosol	0	15694336
+R-HSA-8952039	2	NEDD8:AcM-UBE2F binds CRL5 E3 ubiquitin ligase complex	Reaction	Neddylation	cytosol	0	18206966
+R-HSA-8952620	2	NEDD8:AcM-UBE2M binds CRL1 E3 ubiquitin ligase complex	Reaction	Neddylation	cytosol	0	16647857
+R-HSA-8952625	3	NEDD8:AcM-UBE2M binds CRL2 E3 ubiquitin ligase complex	Reaction	Neddylation	cytosol	0	18206966
+R-HSA-8952630	2	NEDD8:AcM-UBE2M binds CRL3 E3 ubiquitin ligase complex	Reaction	Neddylation	cytosol	0	18206966
+R-HSA-8952639	2	NEDD8:AcM-UBE2M binds CRL4 E3 ubiquitin ligase complex	Reaction	Neddylation	nucleoplasm	0	18206966
+R-HSA-8956031	2	NEDD8:AcM-UBE2M binds CUL9:RBX1 ubiquitin ligase complex	Reaction	Neddylation	cytosol	0	12526791
+R-HSA-8951644	2	Release of mature NEDD8	Reaction	Neddylation	cytosol	0	12759363
+R-HSA-8951764	2	Transfer of NEDD8 to AcM-UBE2F	Reaction	Neddylation	cytosol	0	14690597
+R-HSA-8951661	2	Transfer of NEDD8 to AcM-UBE2M	Reaction	Neddylation	cytosol	0	14690597
+R-HSA-8956234	3	Translation of DCUN1D3 is inhibited by PUM2	BlackBoxEvent	Neddylation	nucleoplasm	0	18776931
+R-HSA-9758088	2	UBXN7 binds VCP hexamer:UBF1:NPLOC4	Reaction	Neddylation	cytosol	0	18775313
+R-HSA-9755507	2	UBXN7:UBF1:NPLOC4:VCP hexamer binds NFE2L2:CRL3 complex	Reaction	Neddylation	cytosol	0	10811609
+R-HSA-5690808	3	UCHL3, SENP8 cleave NEDD8	Reaction	Neddylation	cytosol	0	9790970
+R-HSA-9758090	2	Ubiquitinated NFE2L2 is extracted from CRL3 complex for degradation	Reaction	Neddylation	cytosol	0	28115426
+R-HSA-8956099	4	VHL:EloB,C:NEDD8-CUL2:RBX1 complex binds UBXN7	Reaction	Neddylation	cytosol	0	17132228
+R-HSA-8956103	3	VHL:EloB,C:NEDD8-CUL2:RBX1 complex binds hydroxyprolyl-HIF-alpha	Reaction	Neddylation	cytosol	0	17132228
+R-HSA-8956106	3	VHL:EloB,C:NEDD8-CUL2:RBX1 complex ubiquitinylates HIF-alpha	Reaction	Neddylation	cytosol	0	10535940
+R-HSA-9755306	2	ub UBXN7 is degraded by the 26S proteasome	BlackBoxEvent	Neddylation	cytosol	0	32005965
+R-HSA-5173005	4	B3GALTL transfers glucose to O-fucosyl-proteins	Reaction	O-glycosylation of TSR domain-containing proteins	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	19796186
+R-HSA-5173192	4	POFUT2 transfers fucose to TSR domain-containing proteins	Reaction	O-glycosylation of TSR domain-containing proteins	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	11067851
+R-HSA-9935449	2	FUT10 O-fucosylates EMI domain-containing proteins	Reaction	O-linked glycosylation	endoplasmic reticulum membrane	0	28912033
+R-HSA-9935469	2	FUT11 O-fucosylates EMI domain-containing proteins	Reaction	O-linked glycosylation	endoplasmic reticulum membrane	0	28912033
+R-HSA-5694487	3	A4GNT transfers GlcNAc to core 2 mucins	Reaction	O-linked glycosylation of mucins	Golgi lumen/Golgi membrane	0	10430883
+R-HSA-914017	3	Addition of GalNAc to the Tn antigen via an alpha-1,6 linkage forms a Core 7 glycoprotein	BlackBoxEvent	O-linked glycosylation of mucins	Golgi lumen	0	
+R-HSA-914008	3	Addition of GlcNAc to the Tn antigen via a beta-1,6 linkage forms a Core 6 glycoprotein	BlackBoxEvent	O-linked glycosylation of mucins	Golgi lumen	0	
+R-HSA-914005	3	Addition of GlcNAc to the Tn antigen via an alpha-1,3 linkage forms a Core 5 glycoprotein	BlackBoxEvent	O-linked glycosylation of mucins	Golgi lumen	0	
+R-HSA-1964501	2	Addition of galactose to Core 6 glycoprotein	Reaction	O-linked glycosylation of mucins	Golgi lumen/Golgi membrane	0	9435216
+R-HSA-914006	3	Addition of galactose to the Tn antigen via an alpha-1,3 linkage forms a Core 8 glycoprotein	BlackBoxEvent	O-linked glycosylation of mucins	Golgi lumen	0	
+R-HSA-914010	3	B3GNT6 transfers GlcNAc to Tn antigen	Reaction	O-linked glycosylation of mucins	Golgi lumen/Golgi membrane	0	11042166
+R-HSA-1964505	4	C1GALT1 transfers Galactose to the Tn antigen forming Core 1 glycoproteins (T antigens)	Reaction	O-linked glycosylation of mucins	Golgi lumen/Golgi membrane	0	18537974
+R-HSA-6786012	3	CHST4 transfers SO4(2-) from PAPS to Core 2 mucins	Reaction	O-linked glycosylation of mucins	Golgi lumen/Golgi membrane	0	10330415
+R-HSA-913675	6	GALNTs transfer GalNAc to Mucins to form Tn antigens	Reaction	O-linked glycosylation of mucins	Golgi lumen/Golgi membrane	0	22183981
+R-HSA-914018	3	GCNT3 transfers GlcNAc to Core 3 mucin	Reaction	O-linked glycosylation of mucins	Golgi lumen/Golgi membrane	0	9915862
+R-HSA-914012	4	GCNTs transfer GlcNAc from UDP-GlcNAc to Core 1 mucins	Reaction	O-linked glycosylation of mucins	Golgi lumen/Golgi membrane	0	10753916
+R-HSA-8940100	3	CDK1 phosphorylates VCPIP1	Reaction	Ovarian tumor domain proteases	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	25904330
+R-HSA-5690843	3	OTUB1, (OTUB2) binds RNF128, TRAF3, TRAF6, RHOA	Reaction	Ovarian tumor domain proteases	cytosol	0	14661020
+R-HSA-6783238	3	OTUB1,(OTUB2) binds TP53, UBE2D1, ESR1	Reaction	Ovarian tumor domain proteases	nucleoplasm	0	19383985
+R-HSA-8873946	2	OTUD3 deubiquitinates PTEN	Reaction	Ovarian tumor domain proteases	cytosol	0	26280536
+R-HSA-8865182	3	OTUD7A hydrolyses K11diUb	Reaction	Ovarian tumor domain proteases	cytosol	0	23827681
+R-HSA-5690870	3	OTUD7B,TNFAIP3 deubiquitinate TRAF6	Reaction	Ovarian tumor domain proteases	cytosol	0	11463333
+R-HSA-5690856	3	TNFAIP3 (A20) deubiquitinates K63polyUb-RIPK1	Reaction	Ovarian tumor domain proteases	cytosol	0	15258597
+R-HSA-688136	5	TNFAIP3 (A20) deubiquitinates RIP2	Reaction	Ovarian tumor domain proteases	cytosol	0	18079694
+R-HSA-5690827	3	TNFAIP3 (A20) ubiquitinates RIPK1	Reaction	Ovarian tumor domain proteases	cytosol	0	15258597
+R-HSA-8869506	3	TNFAIP3 in OTUD7B:TNFAIP3:ZRANB1 deubiquitinates K63polyUb-TRAF6	Reaction	Ovarian tumor domain proteases	cytosol	0	15334086
+R-HSA-5690845	3	TNIPs bind TNFAIP3 (A20)	Reaction	Ovarian tumor domain proteases	cytosol	0	10385526
+R-HSA-6781953	3	YOD1 binds VCP	Reaction	Ovarian tumor domain proteases	cytosol	0	19818707
+R-HSA-6781905	3	ZRANB1 binds APC	Reaction	Ovarian tumor domain proteases	cytosol	0	18281465
+R-HSA-9954919	2	ABCE1:ATP binds PELO:HBS1L-1:GTP:80S ribosome:non-stop mRNA:peptidyl-tRNA with nascent peptide and HBS1L-1:GDP is released	Reaction	PELO:HBS1L and ABCE1 dissociate a ribosome on a non-stop mRNA	cytosol	0	22358840
+R-HSA-9955731	2	ABCE1:PELO:80S Ribosome:non-stop mRNA:peptidyl-tRNA with elongating peptide dissociates yielding ABCE1:40S ribosomal subunit, PELO, and 60S ribosomal subunit:peptidyl-tRNA with nascent peptide	BlackBoxEvent	PELO:HBS1L and ABCE1 dissociate a ribosome on a non-stop mRNA	cytosol	0	22358840
+R-HSA-9954730	2	PELO:HBS1L-1:GTP binds 80S ribosome:non-stop mRNA:peptidyl-tRNA with nascent peptide	Reaction	PELO:HBS1L and ABCE1 dissociate a ribosome on a non-stop mRNA	cytosol	0	22358840
+R-HSA-156907	3	Aminoacyl-tRNA binds to the ribosome at the A-site	Reaction	Peptide chain elongation	cytosol	1	
+R-HSA-156930	4	GTP-binding activates eEF2	Reaction	Peptide chain elongation	cytosol	0	8407925
+R-HSA-156923	3	Hydrolysis of eEF1A:GTP	Reaction	Peptide chain elongation	cytosol	1	6568109
+R-HSA-156912	3	Peptide transfer from P-site tRNA to the A-site tRNA	Reaction	Peptide chain elongation	cytosol	1	
+R-HSA-156915	3	Translocation of ribosome by 3 bases in the 3' direction	Reaction	Peptide chain elongation	cytosol	1	
+R-HSA-265301	2	Corticotropin cleavage from POMC	Reaction	Peptide hormone biosynthesis	secretory granule lumen	0	14463577
+R-HSA-389956	2	Beta-tubulin:GTP + Cofactor A -> Beta-tubulin:GTP: Cofactor A	Reaction	Post-chaperonin tubulin folding pathway	cytosol	1	
+R-HSA-389969	3	Beta-tubulin:GTP + Cofactor D -> Beta-tubulin:GTP: Cofactor D	Reaction	Post-chaperonin tubulin folding pathway	cytosol	1	10831612
+R-HSA-389955	2	Beta-tubulin:GTP: Cofactor A+ Cofactor D -> Beta-tubulin:GTP:Cofactor D + Cofactor A	Reaction	Post-chaperonin tubulin folding pathway	cytosol	1	
+R-HSA-389976	2	Beta-tubulin:GTP:Cofactor D+alpha-tubulin:GTP:Cofactor E-> Beta-tubulin:GTP:Cofactor D:alpha-tubulin:GTP:Cofactor E	Reaction	Post-chaperonin tubulin folding pathway	cytosol	1	
+R-HSA-389964	2	Beta-tubulin:GTP:Cofactor D:alpha-tubulin:GTP:Cofactor E+ Cofactor C-> Beta-tubulin:GTP:Cofactor D:alpha-tubulin:GTP:Cofactor E:Cofactor C	Reaction	Post-chaperonin tubulin folding pathway	cytosol	1	9265649
+R-HSA-389974	2	Beta-tubulin:GTP:Cofactor D:alpha-tubulin:GTP:Cofactor E:Cofactor C-> Beta-tubulin:GDP :alpha-tubulin:GTP heterodimer +Cofactor E+ Cofactor D+ Cofactor C+ Pi	Reaction	Post-chaperonin tubulin folding pathway	cytosol	1	
+R-HSA-389972	2	alpha-tubulin:GTP + Cofactor B -> alpha-tubulin:GTP: Cofactor B	Reaction	Post-chaperonin tubulin folding pathway	cytosol	1	
+R-HSA-389978	2	alpha-tubulin:GTP + Cofactor E -> alpha-tubulin:GTP:Cofactor E	Reaction	Post-chaperonin tubulin folding pathway	cytosol	1	
+R-HSA-389963	2	alpha-tubulin:GTP:Cofactor B +Cofactor E -> alpha-tubulin:GTP: Cofactor E +Cofactor B	Reaction	Post-chaperonin tubulin folding pathway	cytosol	1	9265649
+R-HSA-8940388	2	GPLD1 hydrolyses GPI-anchors from proteins	Reaction	Post-translational modification: synthesis of GPI-anchored proteins	extracellular region/plasma membrane	0	11072085
+R-HSA-8952289	3	FAM20C phosphorylates FAM20C substrates	Reaction	Post-translational protein phosphorylation	endoplasmic reticulum lumen	0	26091039
+R-HSA-389970	2	Actin/tubulin:prefoldin complex associates with CCT/TriC	Reaction	Prefoldin mediated transfer of substrate to CCT/TriC	cytosol	1	
+R-HSA-389980	2	unfolded actin/tubulin associates with prefoldin	Reaction	Prefoldin mediated transfer of substrate to CCT/TriC	cytosol	1	
+R-HSA-964830	2	Progressive trimming of alpha-1,2-linked mannose residues from Man7GlcNAc2 to produce Man5GlcNAc2	Reaction	Progressive trimming of alpha-1,2-linked mannose residues from Man9/8/7GlcNAc2 to produce Man5GlcNAc2	Golgi lumen/Golgi membrane	0	10915796
+R-HSA-964825	2	Progressive trimming of alpha-1,2-linked mannose residues from Man8GlcNAc2 to produce Man5GlcNAc2	Reaction	Progressive trimming of alpha-1,2-linked mannose residues from Man9/8/7GlcNAc2 to produce Man5GlcNAc2	Golgi lumen/Golgi membrane	0	10915796
+R-HSA-964737	2	Progressive trimming of alpha-1,2-linked mannose residues from Man9GlcNAc2 to produce Man5GlcNAc2	Reaction	Progressive trimming of alpha-1,2-linked mannose residues from Man9/8/7GlcNAc2 to produce Man5GlcNAc2	Golgi lumen/Golgi membrane	0	10915796
+R-HSA-9907980	1	Formation of the 19S regulatory particle base precursor	BlackBoxEvent	Proteasome assembly	cytosol	0	16990800
+R-HSA-9908019	1	Formation of the 19S regulatory particle lid	Reaction	Proteasome assembly	cytosol	0	31159305
+R-HSA-9908026	1	Formation of the 19S regulatory particle precursor	Reaction	Proteasome assembly	cytosol	0	19490896
+R-HSA-9908178	2	Formation of the 26S proteasome	BlackBoxEvent	Proteasome assembly	cytosol	0	28689658
+R-HSA-9908686	1	Formation of the PA28-alpha-beta regulatory particle	Reaction	Proteasome assembly	cytosol	0	33531497
+R-HSA-9908709	1	Formation of the PA28-alpha-beta-20S proteasome	Reaction	Proteasome assembly	cytosol	0	35858375
+R-HSA-9908723	1	Formation of the PA28gamma homoheptamer	Reaction	Proteasome assembly	cytosol	0	35858375
+R-HSA-9908721	1	Formation of the PA28gamma-20S proteasome	Reaction	Proteasome assembly	cytosol	0	35858375
+R-HSA-9908007	1	Formation of the complex of PSMD3, PSMD6, and SEM1	Reaction	Proteasome assembly	cytosol	0	31159305
+R-HSA-9907998	1	Formation of the complex of PSMD7, PSMD12, PSMD13, and PSMD14	Reaction	Proteasome assembly	cytosol	0	31159305
+R-HSA-9908186	1	Formation of the immunoproteasome	BlackBoxEvent	Proteasome assembly	cytosol	1	
+R-HSA-9907898	1	Formation of the inner ring of the 20S core particle of the 26S proteasome	BlackBoxEvent	Proteasome assembly	cytosol	0	17189198
+R-HSA-9907925	1	Formation of the inner ring of the 20S immunoproteasome core particle	BlackBoxEvent	Proteasome assembly	cytosol	0	25033340
+R-HSA-9908775	1	Formation of the inner ring of the 20S spermatoproteasome core particle	BlackBoxEvent	Proteasome assembly	cytosol	1	
+R-HSA-9907928	1	Formation of the inner ring of the 20S thymoproteasome core particle	BlackBoxEvent	Proteasome assembly	cytosol	0	17540904
+R-HSA-9908014	1	Formation of the lid particle 2 (LP2)	Reaction	Proteasome assembly	cytosol	0	31159305
+R-HSA-9907912	1	Formation of the outer ring of the 20S core particle	Reaction	Proteasome assembly	cytosol	0	17189198
+R-HSA-9908764	1	Formation of the outer ring of the 20S core particle of the spermatoproteasome	Reaction	Proteasome assembly	cytosol	1	
+R-HSA-9907919	1	Formation of the preholoproteasome	Reaction	Proteasome assembly	cytosol	0	18650933
+R-HSA-9908777	1	Formation of the preholospermatoproteasome	BlackBoxEvent	Proteasome assembly	cytosol	1	
+R-HSA-9907940	1	Formation of the preholothymoproteasome	Reaction	Proteasome assembly	cytosol	0	30914481
+R-HSA-9908800	1	Formation of the spermatoproteasome	BlackBoxEvent	Proteasome assembly	cytosol	1	
+R-HSA-9907941	1	Fromation of the preholoimmunoproteasome	Reaction	Proteasome assembly	cytosol	0	29167449
+R-HSA-9908105	1	Maturation of the 20S immunoproteasome core particle	BlackBoxEvent	Proteasome assembly	cytosol	1	
+R-HSA-9908108	1	Maturation of the 20S thymoproteasome core particle	BlackBoxEvent	Proteasome assembly	cytosol	1	
+R-HSA-9908101	1	Maturation of the canonical 20S core particle	BlackBoxEvent	Proteasome assembly	cytosol	0	10973495
+R-HSA-9908780	1	Maturation of the preholospermatoproteasome	BlackBoxEvent	Proteasome assembly	cytosol	1	
+R-HSA-9908069	1	POMP binds the 20S core particle outer ring	Reaction	Proteasome assembly	cytosol	0	17189198
+R-HSA-9907954	1	PSMC2 binds PSMC1	Reaction	Proteasome assembly	cytosol	0	19490896
+R-HSA-9907948	1	PSMC3 binds PSMC6	Reaction	Proteasome assembly	cytosol	0	19490896
+R-HSA-9907951	1	PSMC4 binds PSMC5	Reaction	Proteasome assembly	cytosol	0	19781552
+R-HSA-9907979	1	PSMD10 and PAAF1 bind PSMC4:PSMC5	Reaction	Proteasome assembly	cytosol	0	15831487
+R-HSA-9907992	1	PSMD11 binds PSMD7:PSMD12:PSMD13:PSMD14	Reaction	Proteasome assembly	cytosol	0	31159305
+R-HSA-9907976	1	PSMD5 and PSMD2 bind PSMC2:PSMC1	Reaction	Proteasome assembly	cytosol	0	19490896
+R-HSA-9907965	1	PSMD9 binds PSMC3:PSMC6	Reaction	Proteasome assembly	cytosol	0	19490896
+R-HSA-9908844	1	PSMF1 binds the 20S core particle	Reaction	Proteasome assembly	cytosol	1	
+R-HSA-9908051	1	PSMG1 binds PSMG2	Reaction	Proteasome assembly	cytosol	0	16251969
+R-HSA-9908052	1	PSMG1:PSMG2 dimer binds the 20S core particle outer ring	Reaction	Proteasome assembly	cytosol	0	17189198
+R-HSA-9908041	1	PSMG3 binds PSMG4	Reaction	Proteasome assembly	cytosol	0	28263418
+R-HSA-9908034	1	PSMG3:PSMG4 dimer binds PSMA5	Reaction	Proteasome assembly	cytosol	0	31067643
+R-HSA-9631355	1	ASPH:Fe2+ hydroxylates an aspartate residue of F9	Reaction	Protein hydroxylation	endoplasmic reticulum lumen	1	1378441
+R-HSA-9629946	1	JMJD4:Fe2+ hydroxylates a lysine residue of ETF1	Reaction	Protein hydroxylation	cytosol	0	24486019
+R-HSA-9630022	1	JMJD6 dimer hydroxylates lysine residues of U2AF2	Reaction	Protein hydroxylation	nucleoplasm	0	17947579
+R-HSA-9629591	1	JMJD7 dimer hydroxlates a lysine residue of DRG1	Reaction	Protein hydroxylation	cytosol	0	15676025
+R-HSA-9629578	1	JMJD7 dimer hydroxlates a lysine residue of DRG2	Reaction	Protein hydroxylation	cytosol	0	15676025
+R-HSA-9629888	1	KDM8:Fe2+ hydroxylates an arginine residue of RCCD1	Reaction	Protein hydroxylation	cytosol	0	22851697
+R-HSA-9629869	1	KDM8:Fe2+ hydroxylates an arginine residue of RPS6	Reaction	Protein hydroxylation	cytosol	0	22851697
+R-HSA-9630769	1	OGFOD1:Fe2+ hydroxylates a proline residue of RPS23	Reaction	Protein hydroxylation	nucleoplasm	0	24550447
+R-HSA-9630993	2	RIOX1:Fe2+ hydroxylates a histidine residue of RPL8	Reaction	Protein hydroxylation	nucleoplasm	0	23103944
+R-HSA-9630967	2	RIOX2Fe2+ hydroxylates a histidine residue of RPL27A	Reaction	Protein hydroxylation	nucleoplasm	0	23103944
+R-HSA-6793591	4	LIAS synthesizes lipoyl-GCSH	Reaction	Protein lipoylation	mitochondrial matrix	0	11389890
+R-HSA-6792572	3	LIPT1 transfers lipoyl group from lipoyl-GCSH to DBT/DLST	Reaction	Protein lipoylation	mitochondrial matrix	0	10103005
+R-HSA-9858752	1	LIPT1 transfers lipoyl group from lipoyl-GCSH to DLAT	Reaction	Protein lipoylation	mitochondrial matrix	0	10103005
+R-HSA-6793590	3	LIPT2 transfers octanoyl group to GCSH	Reaction	Protein lipoylation	mitochondrial inner membrane/mitochondrial matrix	0	19221180
+R-HSA-8932243	3	EEF2KMT transfers 3xCH3 from 3xAdoMet to EEF2	Reaction	Protein methylation	cytosol	0	25231979
+R-HSA-8931858	4	ETFBKMT transfers 3xCH3 from 3xAdoMet to ETFB	Reaction	Protein methylation	mitochondrial matrix	0	25416781
+R-HSA-6786205	4	KAMKMT transfers 3xCH3 groups from 3xAdoMet to CALM1	Reaction	Protein methylation	cytosol	0	20975703
+R-HSA-8932413	3	METTL10 transfers 3xCH3 from 3xAdoMet to EEF1A1	Reaction	Protein methylation	cytosol	0	25144183
+R-HSA-8932221	3	METTL21A transfers 3xCH3 from 3xAdoMet to HSPA8	Reaction	Protein methylation	nucleoplasm	0	23349634
+R-HSA-8932275	3	METTL22 transfers 3xCH3 from 3xAdoMet to KIN	Reaction	Protein methylation	nucleoplasm	0	23349634
+R-HSA-8931974	3	N6AMT2 transfers 3xCH3 from 3xAdoMet to EEF1A	Reaction	Protein methylation	cytosol	0	26545399
+R-HSA-8879123	3	PRMT3 transfers 3xCH3 from 3xAdoMet to RPS2	Reaction	Protein methylation	cytosol	0	9642256
+R-HSA-8932276	3	VCPKMT (METTL21D) transfers 3xCH3 from 3xAdoMet to VCP	Reaction	Protein methylation	cytosol	0	16118227
+R-HSA-5685345	3	Formation of isoAsp	Reaction	Protein repair	cytoplasm	0	3440704
+R-HSA-5676917	2	MRSBs reduce L-methyl-(R)-S-oxide to L-methionine	Reaction	Protein repair	cytosol	0	10375640
+R-HSA-5676940	2	MSRA reduces L-methyl-(S)-S-oxide to L-Methionine	Reaction	Protein repair	cytosol	0	10452521
+R-HSA-5687520	2	MetAsp transforms to L-Asp,isoAsp	Reaction	Protein repair	cytosol	0	3440704
+R-HSA-5676912	2	Methionine is oxidised to methionine sulfoxide	Reaction	Protein repair	cytosol	0	20259080
+R-HSA-5676926	2	Methionine sulfoxide is oxidised to methionine sulfone	Reaction	Protein repair	cytosol	0	3933547
+R-HSA-5676966	2	PCMT1 transfers CH3 from AdoMet to isoAsp to form MetAsp	Reaction	Protein repair	cytosol	0	3624258
+R-HSA-8870457	2	FarC-PTP4A2 binds RABGGTB	Reaction	RAB geranylgeranylation	cytosol	0	11447212
+R-HSA-8870461	3	RABGGTA and RABGGTB bind	Reaction	RAB geranylgeranylation	cytosol	0	11447212
+R-HSA-8870465	2	RGGT binds the RAB-binding subunit	Reaction	RAB geranylgeranylation	cytosol	0	11141079
+R-HSA-8870469	3	RGGT geranylgeranylates RAB proteins	Reaction	RAB geranylgeranylation	cytosol	0	11389151
+R-HSA-8870466	2	RGGT:CHM binds RABs	Reaction	RAB geranylgeranylation	cytosol	0	11141079
+R-HSA-975829	3	Addition of a GlcNAc on the alpha 1,4 branch by MGAT2	Reaction	Reactions specific to the complex N-glycan synthesis pathway	Golgi lumen/Golgi membrane	0	12417412
+R-HSA-6786048	2	CHST10 transfers SO4(2-) from PAPS to GlcA-LacN on NCAM1	Reaction	Reactions specific to the complex N-glycan synthesis pathway	Golgi lumen/Golgi membrane	0	10464296
+R-HSA-6786034	2	CHST8 transfers SO4(2-) from PAPS to glyco-Lutropin	Reaction	Reactions specific to the complex N-glycan synthesis pathway	Golgi lumen/Golgi membrane	0	10988300
+R-HSA-5693807	2	FUCA1 hydrolyses NGP:1,6-GlcNAc	Reaction	Reactions specific to the complex N-glycan synthesis pathway	lysosomal lumen	0	10094192
+R-HSA-5693925	3	FUT3 transfers L-fucose to Gal1,3GlcNAc	Reaction	Reactions specific to the complex N-glycan synthesis pathway	Golgi lumen/Golgi membrane	0	7650030
+R-HSA-1028788	4	FUT8 transfers fucosyl group from GDP-Fuc to GlcNAc of NGP	Reaction	Reactions specific to the complex N-glycan synthesis pathway	Golgi lumen/Golgi membrane	0	10343104
+R-HSA-975814	2	Trimming of mannoses on the alpha1,6 arm by MAN2A1	Reaction	Reactions specific to the complex N-glycan synthesis pathway	Golgi lumen/Golgi membrane	0	16754854
+R-HSA-975926	2	Addition of a bifurcating GlcNAc to the N-glycan by MGAT3	Reaction	Reactions specific to the hybrid N-glycan synthesis pathway	Golgi lumen/Golgi membrane	0	12417419
+R-HSA-72670	4	Formation of eIF2:GDP:eIF2B intermediate	Reaction	Recycling of eIF2:GDP	cytosol	0	2491852
+R-HSA-72722	3	eIF2 activation	Reaction	Recycling of eIF2:GDP	cytosol	0	2491852
+R-HSA-381500	4	Cathepsin G proteolyzes IGF:IGFBP3:ALS	Reaction	Regulation of Insulin-like Growth Factor (IGF) transport and uptake by Insulin-like Growth Factor Binding Proteins (IGFBPs)	extracellular region/plasma membrane	0	10512690
+R-HSA-381496	4	Formation of the IGF:IGFBP3:ALS complex	Reaction	Regulation of Insulin-like Growth Factor (IGF) transport and uptake by Insulin-like Growth Factor Binding Proteins (IGFBPs)	extracellular region	0	10026136
+R-HSA-381545	4	Formation of the IGF:IGFBP5:ALS complex	Reaction	Regulation of Insulin-like Growth Factor (IGF) transport and uptake by Insulin-like Growth Factor Binding Proteins (IGFBPs)	extracellular region	0	10614670
+R-HSA-381487	4	IGFBP1 binds IGF forming IGF:IGFBP1	Reaction	Regulation of Insulin-like Growth Factor (IGF) transport and uptake by Insulin-like Growth Factor Binding Proteins (IGFBPs)	extracellular region	0	12379487
+R-HSA-381412	4	IGFBP2 binds IGF forming IGF:IGFBP2	Reaction	Regulation of Insulin-like Growth Factor (IGF) transport and uptake by Insulin-like Growth Factor Binding Proteins (IGFBPs)	extracellular region	0	10912521
+R-HSA-381543	4	IGFBP4 binds IGF forming IGF:IGFBP4	Reaction	Regulation of Insulin-like Growth Factor (IGF) transport and uptake by Insulin-like Growth Factor Binding Proteins (IGFBPs)	extracellular region	0	12379487
+R-HSA-381503	4	IGFBP6 binds IGF forming IGF:IGFBP6	Reaction	Regulation of Insulin-like Growth Factor (IGF) transport and uptake by Insulin-like Growth Factor Binding Proteins (IGFBPs)	extracellular region	0	10951195
+R-HSA-381435	3	Matrix metalloproteinase proteolyzes IGF:IGFBP3:ALS	Reaction	Regulation of Insulin-like Growth Factor (IGF) transport and uptake by Insulin-like Growth Factor Binding Proteins (IGFBPs)	extracellular region	0	12379487
+R-HSA-381518	4	PAAP-A proteolyzes IGF:IGFBP4	Reaction	Regulation of Insulin-like Growth Factor (IGF) transport and uptake by Insulin-like Growth Factor Binding Proteins (IGFBPs)	extracellular region	0	10077652
+R-HSA-381537	3	PAPP-A2 proteolyzes IGF:IGFBP5:ALS	Reaction	Regulation of Insulin-like Growth Factor (IGF) transport and uptake by Insulin-like Growth Factor Binding Proteins (IGFBPs)	extracellular region	0	11264294
+R-HSA-381461	3	Plasmin proteolyzes IGF:IGFBP-3:ALS	Reaction	Regulation of Insulin-like Growth Factor (IGF) transport and uptake by Insulin-like Growth Factor Binding Proteins (IGFBPs)	extracellular region	0	10990447
+R-HSA-381466	4	Prostate-specific Antigen proteolyzes IGF:IGFBP3:ALS	Reaction	Regulation of Insulin-like Growth Factor (IGF) transport and uptake by Insulin-like Growth Factor Binding Proteins (IGFBPs)	extracellular region	0	10218588
+R-HSA-381446	3	Thrombin proteolyzes IGF:IGFBP3:ALS	Reaction	Regulation of Insulin-like Growth Factor (IGF) transport and uptake by Insulin-like Growth Factor Binding Proteins (IGFBPs)	extracellular region	0	11739083
+R-HSA-6807224	2	Furin cleaves pro-BGLAP to BGLAP	Reaction	Removal of aminoterminal propeptides from gamma-carboxylated proteins	Golgi lumen/Golgi membrane	0	8473289
+R-HSA-163843	4	Furin cleaves pro-GAS6 to GAS6	Reaction	Removal of aminoterminal propeptides from gamma-carboxylated proteins	Golgi lumen/Golgi membrane	0	8473289
+R-HSA-159796	4	Furin cleaves pro-factor IX to factor IX	Reaction	Removal of aminoterminal propeptides from gamma-carboxylated proteins	Golgi lumen/Golgi membrane	0	8473289
+R-HSA-159868	4	Furin cleaves pro-factor VII to factor VII	Reaction	Removal of aminoterminal propeptides from gamma-carboxylated proteins	Golgi lumen/Golgi membrane	0	8473289
+R-HSA-159733	4	Furin cleaves pro-factor X to factor X	Reaction	Removal of aminoterminal propeptides from gamma-carboxylated proteins	Golgi lumen/Golgi membrane	0	8473289
+R-HSA-159771	4	Furin cleaves pro-protein C to protein C	Reaction	Removal of aminoterminal propeptides from gamma-carboxylated proteins	Golgi lumen/Golgi membrane	0	8473289
+R-HSA-159773	4	Furin cleaves pro-protein S to protein S	Reaction	Removal of aminoterminal propeptides from gamma-carboxylated proteins	Golgi lumen/Golgi membrane	0	8473289
+R-HSA-163798	4	Furin cleaves pro-protein Z to protein Z	Reaction	Removal of aminoterminal propeptides from gamma-carboxylated proteins	Golgi lumen/Golgi membrane	0	8473289
+R-HSA-159728	4	Furin cleaves pro-prothrombin to prothrombin	Reaction	Removal of aminoterminal propeptides from gamma-carboxylated proteins	Golgi lumen/Golgi membrane	0	8473289
+R-HSA-72621	5	Ribosomal scanning	Reaction	Ribosomal scanning and start codon recognition	cytosol	0	10364207
+R-HSA-72697	3	Start codon recognition	Reaction	Ribosomal scanning and start codon recognition	cytosol	0	9732867
+R-HSA-9948427	2	ANKZF1 cleaves the peptidyl-tRNA in VCP hexamer:LTN1:NEMF:60S ribosome subunit:peptidyl-tRNA with K48polyUb-nascent peptide	Reaction	Ribosome Quality Control (RQC) complex extracts and degrades nascent peptide	cytosol	0	29632312
+R-HSA-9948362	2	LTN1 K48 polyubiquitinates the nascent peptide in NEMF:60S ribosomal subunit:peptidyl-tRNA with nascent peptide	Reaction	Ribosome Quality Control (RQC) complex extracts and degrades nascent peptide	cytosol	0	23685075
+R-HSA-9948318	2	LTN1 and TCF25 bind NEMF:60S ribosomal subunit:peptidyl-tRNA with nascent peptide-Ala	Reaction	Ribosome Quality Control (RQC) complex extracts and degrades nascent peptide	cytosol	0	25578875
+R-HSA-9954721	2	NEDD8-K699-CUL2:ELOB:ELOC:RBX1:KLHDC10 K48 polyubiquitinates alanine-tailed nascent peptide	Reaction	Ribosome Quality Control (RQC) complex extracts and degrades nascent peptide	cytosol	0	33909987
+R-HSA-9954723	2	NEDD8-K699-CUL2:ELOB:ELOC:RBX1:KLHDC10 binds alanine-tailed nascent peptide	BlackBoxEvent	Ribosome Quality Control (RQC) complex extracts and degrades nascent peptide	cytosol	0	33909987
+R-HSA-9948360	2	NEMF binds 60S ribosomal subunit:peptidyl-tRNA with nascent peptide	Reaction	Ribosome Quality Control (RQC) complex extracts and degrades nascent peptide	cytosol	0	25578875
+R-HSA-9948458	2	"NEMF polymerizes alanine residues onto the C-terminus of the nascent peptide (""CAT tailing"")"	Reaction	Ribosome Quality Control (RQC) complex extracts and degrades nascent peptide	cytosol	0	33406423
+R-HSA-9954737	2	RCHY1 K48 polyubiquitinates alanine-tailed nascent peptide	Reaction	Ribosome Quality Control (RQC) complex extracts and degrades nascent peptide	cytosol	0	33909987
+R-HSA-9954727	2	RCHY1 binds alanine-tailed nascent peptide and Ub:UBE2D2	BlackBoxEvent	Ribosome Quality Control (RQC) complex extracts and degrades nascent peptide	cytosol	0	33909987
+R-HSA-9954728	2	The proteasome degrades the K48-polyubiquitinated alanine-tailed nascent peptide	BlackBoxEvent	Ribosome Quality Control (RQC) complex extracts and degrades nascent peptide	cytosol	0	33909987
+R-HSA-9949676	2	The proteasome degrades the alanine-tailed K48-polyUb nascent peptide bound to LTN1:NEMF:TCF25:VCP hexamer	BlackBoxEvent	Ribosome Quality Control (RQC) complex extracts and degrades nascent peptide	cytosol	1	
+R-HSA-9948415	2	VCP hexamer and NPLOC4:UFD1 bind K48polyubiquitin of LTN1:NEMF:60S ribosome subunit:peptidyl-tRNA with K48polyUb-nascent peptide	Reaction	Ribosome Quality Control (RQC) complex extracts and degrades nascent peptide	cytosol	1	
+R-HSA-9949632	2	VCP hexamer extracts K48 polyubiquitinated alanine-tailed nascent peptide from VCP hexamer:UFD1:NPLOC4:LTN1:NEMF:TCF25:60S ribosome subunit:K48polyUb-nascent peptide	Reaction	Ribosome Quality Control (RQC) complex extracts and degrades nascent peptide	cytosol	1	
+R-HSA-2990833	2	Conjugation of SUMO1 to UBA2:SAE1	Reaction	SUMO is conjugated to E1 (UBA2:SAE1)	nucleoplasm	0	10187858
+R-HSA-2993784	2	Conjugation of SUMO2 to UBA2:SAE1	Reaction	SUMO is conjugated to E1 (UBA2:SAE1)	nucleoplasm	1	11451954
+R-HSA-2993781	2	Conjugation of SUMO3 to UBA2:SAE1	Reaction	SUMO is conjugated to E1 (UBA2:SAE1)	nucleoplasm	1	11451954
+R-HSA-2990840	3	SENP1,2,5 proteolytically process SUMO1	Reaction	SUMO is proteolytically processed	nucleoplasm	0	11896061
+R-HSA-2990842	3	SENP1,2,5 proteolytically process SUMO2	Reaction	SUMO is proteolytically processed	nucleoplasm	0	11896061
+R-HSA-2993763	3	SENP1,2,5 proteolytically process SUMO3	Reaction	SUMO is proteolytically processed	nucleoplasm	0	11896061
+R-HSA-2993780	5	Transfer of SUMO1 from E1 to UBE2I (UBC9)	Reaction	SUMO is transferred from E1 to E2 (UBE2I, UBC9)	nucleoplasm	0	10187858
+R-HSA-2993790	2	Transfer of SUMO2 from E1 to UBE2I (UBC9)	Reaction	SUMO is transferred from E1 to E2 (UBE2I, UBC9)	nucleoplasm	1	11451954
+R-HSA-2993769	2	Transfer of SUMO3 from E1 to UBE2I (UBC9)	Reaction	SUMO is transferred from E1 to E2 (UBE2I, UBC9)	nucleoplasm	1	11451954
+R-HSA-4570463	4	CBX4 (Pc2) SUMOylates CETN2 with SUMO2,3	Reaction	SUMOylation of DNA damage response and repair proteins	nucleoplasm	0	19706679
+R-HSA-4568846	4	CDKN2A (p14-ARF) SUMOylates WRN with SUMO1	Reaction	SUMOylation of DNA damage response and repair proteins	nucleoplasm	0	15355988
+R-HSA-4568848	4	PIAS1,2-1 SUMOylates XRCC4 with SUMO1	Reaction	SUMOylation of DNA damage response and repair proteins	nucleoplasm	0	16478998
+R-HSA-2997709	3	PIAS1,4 SUMOylates BRCA1 with SUMO1	Reaction	SUMOylation of DNA damage response and repair proteins	nucleoplasm	0	19287951
+R-HSA-2997616	3	PIAS1,4 SUMOylates BRCA1 with SUMO2,3	Reaction	SUMOylation of DNA damage response and repair proteins	nucleoplasm	0	20016594
+R-HSA-4551724	4	PIAS4 SUMOylates HERC2 with SUMO1	Reaction	SUMOylation of DNA damage response and repair proteins	nucleoplasm	0	22508508
+R-HSA-4551604	4	PIAS4 SUMOylates PARP1 with SUMO1	Reaction	SUMOylation of DNA damage response and repair proteins	nucleoplasm	0	19596686
+R-HSA-4551768	4	PIAS4 SUMOylates PARP1 with SUMO2,3	Reaction	SUMOylation of DNA damage response and repair proteins	nucleoplasm	0	19779455
+R-HSA-4551661	4	PIAS4 SUMOylates RNF168 with SUMO1	Reaction	SUMOylation of DNA damage response and repair proteins	nucleoplasm	0	22508508
+R-HSA-5228508	4	RANBP2 SUMOylates PML with SUMO1	Reaction	SUMOylation of DNA damage response and repair proteins	nuclear envelope/nucleoplasm	0	10574707
+R-HSA-3000411	3	RANBP2 SUMOylates PML with SUMO2	Reaction	SUMOylation of DNA damage response and repair proteins	nuclear envelope/nucleoplasm	0	15175327
+R-HSA-3000399	4	RANBP2 SUMOylates SP100 with SUMO1	Reaction	SUMOylation of DNA damage response and repair proteins	nuclear envelope/nucleoplasm	0	11792325
+R-HSA-3000348	3	RANBP2 SUMOylates SP100 with SUMO2	Reaction	SUMOylation of DNA damage response and repair proteins	nuclear envelope/nucleoplasm	0	15608651
+R-HSA-3108212	3	SMC5-SMC6 Complex SUMOylates Cohesin with SUMO1	Reaction	SUMOylation of DNA damage response and repair proteins	nucleoplasm	0	16810316
+R-HSA-4568914	3	SUMOylation of BLM with SUMO2,3	Reaction	SUMOylation of DNA damage response and repair proteins	nucleoplasm	0	15829507
+R-HSA-4570554	4	SUMOylation of MDC1 with SUMO1	Reaction	SUMOylation of DNA damage response and repair proteins	nucleoplasm	0	22635276
+R-HSA-4570553	3	SUMOylation of MDC1 with SUMO2,3	Reaction	SUMOylation of DNA damage response and repair proteins	nucleoplasm	0	22635276
+R-HSA-3000433	2	SUMOylation of PML with SUMO3	Reaction	SUMOylation of DNA damage response and repair proteins	nucleoplasm	0	15940266
+R-HSA-4568863	4	SUMOylation of RAD52 with SUMO1	Reaction	SUMOylation of DNA damage response and repair proteins	nucleoplasm	0	20190268
+R-HSA-4551616	3	SUMOylation of RPA1 (RPA70) with SUMO2,3	Reaction	SUMOylation of DNA damage response and repair proteins	nucleoplasm	0	20705237
+R-HSA-4551648	4	SUMOylation of TDG with SUMO1	Reaction	SUMOylation of DNA damage response and repair proteins	nucleoplasm	0	11889051
+R-HSA-4551738	3	SUMOylation of TDG with SUMO2,3	Reaction	SUMOylation of DNA damage response and repair proteins	nucleoplasm	0	11889051
+R-HSA-4570528	4	SUMOylation of XPC with SUMO1	Reaction	SUMOylation of DNA damage response and repair proteins	nucleoplasm	0	16030353
+R-HSA-3000383	3	UBE2I, HDAC7 SUMOylate PML with SUMO1	Reaction	SUMOylation of DNA damage response and repair proteins	nucleoplasm	0	10574707
+R-HSA-4655440	5	CBX4 (Pc2) SUMOylates DNMT3A with SUMO1	Reaction	SUMOylation of DNA methylation proteins	nucleoplasm	1	
+R-HSA-4655431	5	SUMOyation of DNMT1 with SUMO1	Reaction	SUMOylation of DNA methylation proteins	nucleoplasm	0	19450230
+R-HSA-4655374	5	SUMOylation of DNMT3B with SUMO1	Reaction	SUMOylation of DNA methylation proteins	nucleoplasm	0	11735126
+R-HSA-4641350	4	PIAS4 SUMOylates TOP2A with SUMO2,3	Reaction	SUMOylation of DNA replication proteins	nucleoplasm	0	17183683
+R-HSA-4655355	3	RANBP2 SUMOylates CDCA8 (Borealin) and PIAS3 SUMOylates AURKB (Aurora-B)	BlackBoxEvent	SUMOylation of DNA replication proteins	cytosol/nucleoplasm	0	18946085
+R-HSA-5228525	4	RANBP2 SUMOylates TOP2A with SUMO1	Reaction	SUMOylation of DNA replication proteins	nuclear envelope/nucleoplasm	1	18394993
+R-HSA-4655404	4	SUMOylation of AURKA with SUMO1	BlackBoxEvent	SUMOylation of DNA replication proteins	cytosol/nucleoplasm	1	
+R-HSA-4615910	4	SUMOylation of PCNA with SUMO1	Reaction	SUMOylation of DNA replication proteins	nucleoplasm	0	15931174
+R-HSA-4641362	4	SUMOylation of TOP1 with SUMO1	Reaction	SUMOylation of DNA replication proteins	nucleoplasm	0	10759568
+R-HSA-4641342	4	SUMOylation of TOP2A with SUMO1	Reaction	SUMOylation of DNA replication proteins	nucleoplasm	0	10862613
+R-HSA-4641345	4	SUMOylation of TOP2B with SUMO1	Reaction	SUMOylation of DNA replication proteins	nucleoplasm	0	10862613
+R-HSA-4570499	3	CBX4 (Pc2) SUMOylates HNRNPK with SUMO2	Reaction	SUMOylation of RNA binding proteins	nucleoplasm	0	15161980
+R-HSA-4570493	4	RANBP2 (NUP358) SUMOylates HNRNPC with SUMO1	Reaction	SUMOylation of RNA binding proteins	nuclear envelope/nucleoplasm	0	15082759
+R-HSA-4570467	4	SUMOylation of NOP58 with SUMO1	Reaction	SUMOylation of RNA binding proteins	nucleoplasm	0	12196509
+R-HSA-4570489	2	SUMOylation of NOP58 with SUMO2	Reaction	SUMOylation of RNA binding proteins	nucleoplasm	0	20797632
+R-HSA-4551649	5	RANBP2 SUMOylates RANBP2 with SUMO1	Reaction	SUMOylation of SUMOylation proteins	nuclear envelope/nucleoplasm	0	11792325
+R-HSA-4551679	4	RANBP2 SUMOylates RANBP2 with SUMO2	Reaction	SUMOylation of SUMOylation proteins	nuclear envelope/nucleoplasm	0	16194093
+R-HSA-3968362	5	SUMOylation of PIAS4 with SUMO1	Reaction	SUMOylation of SUMOylation proteins	nucleoplasm	0	15831457
+R-HSA-4551683	5	SUMOylation of TOPORS with SUMO1	Reaction	SUMOylation of SUMOylation proteins	nucleoplasm	0	14516784
+R-HSA-4085350	5	SUMOylation of UBE2I with SUMO1	Reaction	SUMOylation of SUMOylation proteins	nucleoplasm	0	18691969
+R-HSA-4551655	3	CBX4 SUMOylates BMI1 in PRC1 with SUMO1	Reaction	SUMOylation of chromatin organization proteins	nucleoplasm	0	22402492
+R-HSA-4551727	3	CBX4 SUMOylates CBX4 in PRC1 with SUMO1	Reaction	SUMOylation of chromatin organization proteins	nucleoplasm	0	15592428
+R-HSA-6804485	5	PIAS1 SUMOylates L3MBTL2 with SUMO2	Reaction	SUMOylation of chromatin organization proteins	nucleoplasm	0	24369422
+R-HSA-4615905	4	PIAS1 SUMOylates SATB1 with SUMO1	Reaction	SUMOylation of chromatin organization proteins	nucleoplasm	0	18408014
+R-HSA-4615839	4	PIAS1 SUMOylates SATB1 with SUMO2,3	Reaction	SUMOylation of chromatin organization proteins	nucleoplasm	0	18408014
+R-HSA-4615900	3	PIAS1 SUMOylates SATB2 with SUMO3	Reaction	SUMOylation of chromatin organization proteins	nucleoplasm	0	14701874
+R-HSA-4615873	4	PIAS2-2 SUMOylates SUZ12 with SUMO1	Reaction	SUMOylation of chromatin organization proteins	nucleoplasm	0	18628979
+R-HSA-4615872	4	RANBP2 SUMOylates HDAC4 with SUMO1	Reaction	SUMOylation of chromatin organization proteins	nuclear envelope/nucleoplasm	0	12032081
+R-HSA-4615987	4	RANBP2 SUMOylates HDAC4 with SUMO2,3	Reaction	SUMOylation of chromatin organization proteins	nuclear envelope/nucleoplasm	0	12032081
+R-HSA-4615933	4	SUMOylation of CBX5 with SUMO1	Reaction	SUMOylation of chromatin organization proteins	nucleoplasm	1	
+R-HSA-4615889	4	SUMOylation of HDAC1 with SUMO1	Reaction	SUMOylation of chromatin organization proteins	nucleoplasm	0	11960997
+R-HSA-4616015	4	SUMOylation of HDAC2 with SUMO1	Reaction	SUMOylation of chromatin organization proteins	nucleoplasm	0	22493095
+R-HSA-4570496	4	SUMOylation of Histone H4 with SUMO1	Reaction	SUMOylation of chromatin organization proteins	nucleoplasm	0	14578449
+R-HSA-4570485	2	SUMOylation of Histone H4 with SUMO3	Reaction	SUMOylation of chromatin organization proteins	nucleoplasm	0	14578449
+R-HSA-8956365	5	ZBED1 (DREF) SUMOylates CHD3 with SUMO1	Reaction	SUMOylation of chromatin organization proteins	nucleoplasm	0	27068747
+R-HSA-4755536	4	PIAS3 SUMOylates RELA with SUMO3	Reaction	SUMOylation of immune response proteins	nucleoplasm	0	22649547
+R-HSA-4755411	5	PIAS4 SUMOylates IKBKG with SUMO1	Reaction	SUMOylation of immune response proteins	nucleoplasm	0	14651848
+R-HSA-4755479	5	SUMOylation of NFKB2 with SUMO1	Reaction	SUMOylation of immune response proteins	cytosol	0	18617892
+R-HSA-4656914	5	SUMOylation of NFKBIA with SUMO1	Reaction	SUMOylation of immune response proteins	nucleoplasm	0	11124955
+R-HSA-9834809	4	SUMOylation of PKR	BlackBoxEvent	SUMOylation of immune response proteins	cytosol	0	25074923
+R-HSA-4755478	5	TOPORS SUMOylates IKBKE with SUMO1	Reaction	SUMOylation of immune response proteins	nucleoplasm	0	20188669
+R-HSA-4720432	5	HDAC4 SUMOylates NR1H2 (LXRbeta) with SUMO2,3	Reaction	SUMOylation of intracellular receptors	nucleoplasm	0	17218271
+R-HSA-4720446	5	HDAC4 SUMOylates NR1H3 (LXRalpha) with SUMO2,3	Reaction	SUMOylation of intracellular receptors	nucleoplasm	0	17218271
+R-HSA-4717521	5	PIAS1 SUMOylates NR2C1 (TR2)	Reaction	SUMOylation of intracellular receptors	nucleoplasm	1	
+R-HSA-4341016	5	PIAS1 SUMOylates NR3C2 (Mineralcorticoid Receptor) with SUMO1	Reaction	SUMOylation of intracellular receptors	nucleoplasm	0	14500761
+R-HSA-4719424	6	PIAS1 SUMOylates THRB with SUMO1	Reaction	SUMOylation of intracellular receptors	nucleoplasm	0	22930759
+R-HSA-4719448	4	PIAS1 SUMOylates THRB with SUMO3	Reaction	SUMOylation of intracellular receptors	nucleoplasm	0	22930759
+R-HSA-4755494	4	PIAS1,2-1 SUMOylate NR5A2 with SUMO1	Reaction	SUMOylation of intracellular receptors	nucleoplasm	0	15923626
+R-HSA-4090390	5	PIAS1,2-1 SUMOylates AR with SUMO1	Reaction	SUMOylation of intracellular receptors	nucleoplasm	0	11121022
+R-HSA-4717461	4	PIAS1,2-2 SUMOylate PPARG with SUMO1	Reaction	SUMOylation of intracellular receptors	nucleoplasm	1	
+R-HSA-4090408	4	PIAS1,3 SUMOylate ESR1 with SUMO1	Reaction	SUMOylation of intracellular receptors	nucleoplasm	0	15961505
+R-HSA-4546386	4	PIAS1,3 SUMOylates NR5A1 with SUMO1	Reaction	SUMOylation of intracellular receptors	nucleoplasm	0	15192080
+R-HSA-4546385	3	PIAS1,3 SUMOylates NR5A1 with SUMO2	Reaction	SUMOylation of intracellular receptors	nucleoplasm	0	15192080
+R-HSA-4719436	5	PIAS2,3,4 SUMOylate RORA with SUMO1	Reaction	SUMOylation of intracellular receptors	nucleoplasm	0	19041634
+R-HSA-4719413	4	PIAS2,3,4 SUMOylate RORA with SUMO2	Reaction	SUMOylation of intracellular receptors	nucleoplasm	0	19041634
+R-HSA-4719447	5	PIAS2-2 SUMOylates THRA with SUMO1	Reaction	SUMOylation of intracellular receptors	nucleoplasm	0	22930759
+R-HSA-4719423	4	PIAS2-2 SUMOylates THRA with SUMO3	Reaction	SUMOylation of intracellular receptors	nucleoplasm	0	22930759
+R-HSA-4341073	5	PIAS3 SUMOylates PGR with SUMO1	Reaction	SUMOylation of intracellular receptors	nucleoplasm	0	17020914
+R-HSA-4755526	5	PIAS4 SUMOylates NR4A2 with SUMO2,3	Reaction	SUMOylation of intracellular receptors	nucleoplasm	1	
+R-HSA-4341070	5	PIAS4 SUMOylates PPARA with SUMO1	Reaction	SUMOylation of intracellular receptors	nucleoplasm	0	19955185
+R-HSA-4546387	6	PIAS4 SUMOylates VDR with SUMO2	Reaction	SUMOylation of intracellular receptors	nucleoplasm	0	22564762
+R-HSA-4755419	4	SUMOylation of NR1H4 with SUMO1	BlackBoxEvent	SUMOylation of intracellular receptors	nucleoplasm	0	19864602
+R-HSA-4755524	3	SUMOylation of NR1I2 with SUMO3	BlackBoxEvent	SUMOylation of intracellular receptors	nucleoplasm	0	20719936
+R-HSA-4341025	5	SUMOylation of NR3C1 (GR) with SUMO1	Reaction	SUMOylation of intracellular receptors	nucleoplasm	0	12144530
+R-HSA-4341072	3	SUMOylation of RARA with SUMO2	Reaction	SUMOylation of intracellular receptors	nucleoplasm	0	19850744
+R-HSA-4341048	5	SUMOylation of RXRA with SUMO1	Reaction	SUMOylation of intracellular receptors	nucleoplasm	0	16912044
+R-HSA-3000449	2	UBC9 (UBE2I) SUMOylates RANGAP1 with SUMO, which targets RANGAP1 to RANBP2	Reaction	SUMOylation of nuclear envelope proteins	nuclear envelope/nucleoplasm	0	18691969
+R-HSA-3296126	5	CBX4, UHRF2 SUMOylate ZNF131 with SUMO1	Reaction	SUMOylation of transcription cofactors	nucleoplasm	0	22467880
+R-HSA-3900194	4	PIAS1 SUMOylates DDX5 with SUMO2	Reaction	SUMOylation of transcription cofactors	nucleoplasm	0	17369852
+R-HSA-4085347	5	PIAS1 SUMOylates SAFB with SUMO1	Reaction	SUMOylation of transcription cofactors	nucleoplasm	0	21527249
+R-HSA-4085372	5	PIAS1 SUMOylates SAFB with SUMO2,3	Reaction	SUMOylation of transcription cofactors	nucleoplasm	0	21527249
+R-HSA-4090288	5	PIAS1,3 SUMOylate MBD1 with SUMO1	Reaction	SUMOylation of transcription cofactors	nucleoplasm	0	16757475
+R-HSA-4086036	4	PIAS1,3 SUMOylate NRIP1 with SUMO1	Reaction	SUMOylation of transcription cofactors	nucleoplasm	0	18211901
+R-HSA-5228521	4	PIAS1,4 SUMOylate CASP8AP2 with SUMO1	Reaction	SUMOylation of transcription cofactors	nucleoplasm	0	19615980
+R-HSA-4085331	5	PIAS2-1 SUMOylates PARK7 with SUMO1	Reaction	SUMOylation of transcription cofactors	nucleoplasm	0	11477070
+R-HSA-3927824	5	PRC1 SUMOylates CASP8AP2 with SUMO1	Reaction	SUMOylation of transcription cofactors	nucleoplasm	0	19615980
+R-HSA-3108209	5	PRC1 SUMOylates CTBP1 with SUMO1	Reaction	SUMOylation of transcription cofactors	nucleoplasm	0	12679040
+R-HSA-3108203	5	PRC1 SUMOylates CTBP1 with SUMO2,3	Reaction	SUMOylation of transcription cofactors	nucleoplasm	0	20098713
+R-HSA-3927959	5	SUMOylation of CREBBP with SUMO1	Reaction	SUMOylation of transcription cofactors	nucleoplasm	1	
+R-HSA-4085992	5	SUMOylation of DAXX with SUMO1	Reaction	SUMOylation of transcription cofactors	nucleoplasm	0	11842083
+R-HSA-3900047	6	SUMOylation of DDX17 with SUMO1	Reaction	SUMOylation of transcription cofactors	nucleoplasm	0	19995069
+R-HSA-3900177	5	SUMOylation of DDX5 with SUMO1	Reaction	SUMOylation of transcription cofactors	nucleoplasm	0	19596686
+R-HSA-3899291	5	SUMOylation of EP300 with SUMO1	Reaction	SUMOylation of transcription cofactors	nucleoplasm	0	12718889
+R-HSA-4090284	5	SUMOylation of HIPK2 with SUMO1	Reaction	SUMOylation of transcription cofactors	nucleoplasm	0	15766567
+R-HSA-4086083	5	SUMOylation of ING2 with SUMO1	Reaction	SUMOylation of transcription cofactors	nucleoplasm	0	20676127
+R-HSA-3900070	5	SUMOylation of MKL1 with SUMO1	Reaction	SUMOylation of transcription cofactors	nucleoplasm	0	16098147
+R-HSA-4085296	5	SUMOylation of NCOA1 with SUMO1	Reaction	SUMOylation of transcription cofactors	nucleoplasm	0	12529333
+R-HSA-4085318	5	SUMOylation of NCOA2 with SUMO1	Reaction	SUMOylation of transcription cofactors	nucleoplasm	1	
+R-HSA-3927886	5	SUMOylation of NCOR2 with SUMO1	Reaction	SUMOylation of transcription cofactors	nucleoplasm	1	
+R-HSA-4086088	5	SUMOylation of NPM1 with SUMO1	Reaction	SUMOylation of transcription cofactors	nucleoplasm	0	17535915
+R-HSA-4086059	4	SUMOylation of NPM1 with SUMO2,3	Reaction	SUMOylation of transcription cofactors	nucleoplasm	0	17535915
+R-HSA-3903017	5	SUMOylation of PPARGC1A with SUMO1	Reaction	SUMOylation of transcription cofactors	nucleoplasm	1	
+R-HSA-4085994	5	TOPORS SUMOylates SIN3A with SUMO1	Reaction	SUMOylation of transcription cofactors	nucleoplasm	0	17803295
+R-HSA-3782535	4	TRIM28 SUMOylates TRIM28:ZNF350 with SUMO1	Reaction	SUMOylation of transcription cofactors	nucleoplasm	0	17079232
+R-HSA-2997706	4	MDM2 SUMOylates TP53 with SUMO2,3	Reaction	SUMOylation of transcription factors	nucleoplasm	0	21900752
+R-HSA-3247493	5	PIAS1 SUMOylates SP3 with SUMO1	Reaction	SUMOylation of transcription factors	nucleoplasm	0	12356736
+R-HSA-6804468	3	PIAS1 SUMOylates SP3 with SUMO2	Reaction	SUMOylation of transcription factors	nucleoplasm	0	12356736
+R-HSA-4090281	4	PIAS1,2-1 SUMOylate HIC1 with SUMO1	Reaction	SUMOylation of transcription factors	nucleoplasm	0	17283066
+R-HSA-3465545	4	PIAS1,3,4 SUMOylate MTA1 with SUMO2,3	Reaction	SUMOylation of transcription factors	nucleoplasm	0	21965678
+R-HSA-3232162	5	PIAS3 SUMOylates MITF with SUMO1	Reaction	SUMOylation of transcription factors	nucleoplasm	0	15507434
+R-HSA-2997723	4	PIAS4 SUMOylates TP53BP1 with SUMO1	Reaction	SUMOylation of transcription factors	nucleoplasm	0	20016603
+R-HSA-3234081	6	SUMOylation of TFAP2A with SUMO1	Reaction	SUMOylation of transcription factors	nucleoplasm	1	12072434
+R-HSA-3234084	5	SUMOylation of TFAP2B with SUMO1	Reaction	SUMOylation of transcription factors	nucleoplasm	1	12072434
+R-HSA-3234094	5	SUMOylation of TFAP2C with SUMO1	Reaction	SUMOylation of transcription factors	nucleoplasm	0	12072434
+R-HSA-3968414	4	UBE2I (UBC9), PIAS1 SUMOylate FOXL2 with SUMO1	Reaction	SUMOylation of transcription factors	nucleoplasm	0	19744555
+R-HSA-4551721	6	PIAS4 SUMOylates VHL with SUMO1	Reaction	SUMOylation of ubiquitinylation proteins	nucleoplasm	0	20300531
+R-HSA-3000434	5	PML, TRIM27, PIAS1,2-1 SUMOylate MDM2 with SUMO1	Reaction	SUMOylation of ubiquitinylation proteins	nucleoplasm	0	12393906
+R-HSA-5228523	5	RANBP2 SUMOylates MDM2 with SUMO1	Reaction	SUMOylation of ubiquitinylation proteins	nuclear envelope/nucleoplasm	0	12393906
+R-HSA-4084982	4	CMAS transfers CMP from CTP to Neu5Ac, forming CMP-Neu5Ac	Reaction	Sialic acid metabolism	nucleoplasm	0	11602804
+R-HSA-4085020	4	Cytosolic Neu5Ac translocates to nucleus	BlackBoxEvent	Sialic acid metabolism	cytosol/nucleoplasm	0	22526796
+R-HSA-4088210	3	Cytosolic glycoconjugates translocate to the lysosome	BlackBoxEvent	Sialic acid metabolism	cytosol/lysosomal lumen	0	22526796
+R-HSA-4085021	4	GNE hydrolyzes and epimerises UDP-GlcNAc to ManNAc and UDP	Reaction	Sialic acid metabolism	cytosol	0	10330343
+R-HSA-4085028	4	GNE phosphorylates ManNAc to ManNAc-6-P	Reaction	Sialic acid metabolism	cytosol	0	10330343
+R-HSA-4088207	3	Golgi lumen glycoconjugates translocate to the plasma membrane	BlackBoxEvent	Sialic acid metabolism	Golgi lumen/plasma membrane	0	22526796
+R-HSA-4084989	4	NANP dephosphorylates Neu5Ac-9-P to Neu5Ac	Reaction	Sialic acid metabolism	cytosol	0	16237198
+R-HSA-4084976	4	NANS converts ManNAc-6-P to Neu5Ac-9-P	Reaction	Sialic acid metabolism	cytosol	0	10749855
+R-HSA-4084999	4	NEU1 hydrolyses Neu5Ac from glycoconjugates	Reaction	Sialic acid metabolism	lysosomal lumen	0	14962670
+R-HSA-4085029	4	NEU2 hydrolyzes Neu5Ac from glycoconjugates	Reaction	Sialic acid metabolism	cytosol	0	10191093
+R-HSA-4084994	3	NEU3 hydrolyzes Neu5Ac from glycoconjugates	Reaction	Sialic acid metabolism	cytosol/plasma membrane	0	10405317
+R-HSA-9638120	3	NEU4 hydrolyses Neu5Ac from glycoconjugates	Reaction	Sialic acid metabolism	lysosomal lumen	0	14962670
+R-HSA-4085217	3	NPL cleaves Neu5Ac,Neu5Gc to ManNAc,ManNGc and pyruvate	Reaction	Sialic acid metabolism	cytosol	0	16147865
+R-HSA-4084990	3	Nuclear CMP-Neu5Ac translocates to cytosol	BlackBoxEvent	Sialic acid metabolism	cytosol/nucleoplasm	0	22526796
+R-HSA-4088205	3	Plasma membrane glycoconjugates translocate to the cytosol	BlackBoxEvent	Sialic acid metabolism	cytosol/plasma membrane	0	22526796
+R-HSA-428585	5	SLC17A5 cotransports Neu5Ac, H+ from lysosomal lumen to cytosol	Reaction	Sialic acid metabolism	cytosol/lysosomal lumen/lysosomal membrane	0	10581036
+R-HSA-727807	4	SLC35A1 exchanges CMP-Neu5Ac for CMP	Reaction	Sialic acid metabolism	Golgi lumen/Golgi membrane/cytosol	0	15576474
+R-HSA-4084984	3	ST3GAL1-6 transfer Neu5Ac to terminal Gal (alpha-2,3 link)	Reaction	Sialic acid metabolism	Golgi lumen/Golgi membrane	0	10206952
+R-HSA-4085033	3	ST6GAL1,2 transfer Neu5Ac to terminal Gal (alpha-2,6 link)	Reaction	Sialic acid metabolism	Golgi lumen/Golgi membrane	0	12235148
+R-HSA-4084980	3	ST6GALNAC1-6 transfer Neu5Ac to terminal GalNAc (alpha-2,6 link)	Reaction	Sialic acid metabolism	Golgi lumen/Golgi membrane	0	10536037
+R-HSA-4084978	3	ST8SIA1-6 transfer Neu5Ac to terminal Neu5Ac residues	Reaction	Sialic acid metabolism	Golgi lumen/Golgi membrane	0	11279095
+R-HSA-5683714	2	ABCA3 transports PC, PG from ER membrane to lamellar body	Reaction	Surfactant metabolism	cytosol/endoplasmic reticulum membrane/lamellar body/lamellar body membrane	0	11718719
+R-HSA-418925	4	ADORA2A,B bind Ade-Rib	Reaction	Surfactant metabolism	extracellular region/plasma membrane	0	10496952
+R-HSA-5683831	2	CCDC59 binds TTF1	Reaction	Surfactant metabolism	nucleoplasm	0	12882447
+R-HSA-5685208	2	CCDC59:TTF1 binds SFTPB gene	Reaction	Surfactant metabolism	nucleoplasm	0	16630564
+R-HSA-5685201	2	CCDC59:TTF1 binds SFTPC gene	Reaction	Surfactant metabolism	nucleoplasm	0	16630564
+R-HSA-5693346	2	CECRI deaminates Ade-Rib to Ino	Reaction	Surfactant metabolism	extracellular region	0	15926889
+R-HSA-5686335	2	CSF2RA:CSF2RB binds SFTPs	Reaction	Surfactant metabolism	extracellular region/plasma membrane	0	16006481
+R-HSA-5687284	2	DMBT1 binds SFTPD 12mer, SFTPAs	Reaction	Surfactant metabolism	extracellular region	0	10485905
+R-HSA-5685296	2	GATA6 binds SFTPA genes	Reaction	Surfactant metabolism	nucleoplasm	0	10625644
+R-HSA-5683888	2	LMCD1 binds GATA6, sequestering it	Reaction	Surfactant metabolism	nucleoplasm	0	16199866
+R-HSA-5684864	2	NAPSA, CTSH, PGA3-5 cleave pro-SFTPB	Reaction	Surfactant metabolism	multivesicular body lumen	0	10580105
+R-HSA-5685902	2	NAPSA, CTSH, PGA3-5 cleave pro-SFTPC	Reaction	Surfactant metabolism	multivesicular body lumen	0	10580105
+R-HSA-5686301	2	PALM-C100-CKAP4 binds SFTPAs	Reaction	Surfactant metabolism	extracellular region/plasma membrane	0	20054143
+R-HSA-5686286	2	PALM-C100-CKAP4 transports SFTPAs from extracellular region to lamellar body	BlackBoxEvent	Surfactant metabolism	lamellar body/plasma membrane	0	20054143
+R-HSA-5683879	4	SFTPA genes produce SFTPA proteins	BlackBoxEvent	Surfactant metabolism	endoplasmic reticulum membrane/nucleoplasm	0	10625644
+R-HSA-5685649	4	SFTPAs translocate from ER membrane to extracellular region	BlackBoxEvent	Surfactant metabolism	endoplasmic reticulum membrane/extracellular region	0	19100526
+R-HSA-6791016	2	SFTPB binds itself	Reaction	Surfactant metabolism	multivesicular body lumen	0	1568474
+R-HSA-5684865	2	SFTPB dimer,C translocate from multivesicle body to lamellar body	BlackBoxEvent	Surfactant metabolism	lamellar body/multivesicular body lumen	0	19824815
+R-HSA-5683840	5	SFTPB gene produces pro-SFTPB protein	BlackBoxEvent	Surfactant metabolism	endoplasmic reticulum membrane/nucleoplasm	0	16630564
+R-HSA-5684862	5	SFTPB,C, PC, PG translocate from lamellar body to extracellular region	BlackBoxEvent	Surfactant metabolism	extracellular region/lamellar body	0	1928448
+R-HSA-5683836	5	SFTPC gene produces pro-SFTPC protein	BlackBoxEvent	Surfactant metabolism	endoplasmic reticulum membrane/nucleoplasm	0	8636114
+R-HSA-9624778	2	SFTPD 12mer translocates from ER membrane to extracellular region	BlackBoxEvent	Surfactant metabolism	endoplasmic reticulum membrane/extracellular region	0	17496061
+R-HSA-8961021	4	SFTPD binds with itself to form SFTPD 12mer	Reaction	Surfactant metabolism	endoplasmic reticulum membrane	0	10368295
+R-HSA-5685290	4	SFTPD gene produces SFTPD protein	BlackBoxEvent	Surfactant metabolism	endoplasmic reticulum membrane/nucleoplasm	0	10368295
+R-HSA-5686359	2	SFTPs translocate from extracellular region to clathrin-coated vesicle	Reaction	Surfactant metabolism	clathrin-coated endocytic vesicle/extracellular region/plasma membrane	0	16006481
+R-HSA-427656	5	SLC34A1,2 cotransports Pi, 3Na+ from extracellular region to cytosol	Reaction	Surfactant metabolism	plasma membrane	0	10198426
+R-HSA-5686304	2	ZDHHC2 transfers PALM from PALM-CoA to CKAP4	Reaction	Surfactant metabolism	cytosol/plasma membrane	0	19144824
+R-HSA-9624789	2	pro-SFTPB translocates from ER membrane to multivesicle body	BlackBoxEvent	Surfactant metabolism	endoplasmic reticulum membrane/multivesicular body lumen	0	1415726
+R-HSA-5684868	3	pro-SFTPC translocates from ER membrane to multivesicle body	BlackBoxEvent	Surfactant metabolism	endoplasmic reticulum membrane/multivesicular body lumen	0	11278984
+R-HSA-446221	3	GMPPB converts Mannose-1-phosphate to GDP-Mannose	Reaction	Synthesis of GDP-mannose	cytosol	0	11082198
+R-HSA-9909159	1	HK1 phosphorylates Mannose to Man6P	Reaction	Synthesis of GDP-mannose	cytosol	0	13681085
+R-HSA-532549	4	MPI isomerises Fru6P to Man6P	Reaction	Synthesis of GDP-mannose	cytosol	0	10980531
+R-HSA-446201	4	PMM1,2 isomerise Man6P to Man1P	Reaction	Synthesis of GDP-mannose	cytosol	0	16540464
+R-HSA-6803789	2	AMDHD2 hydrolyses GlcNGc-6-P to GlcN6P and CCA	Reaction	Synthesis of UDP-N-acetyl-glucosamine	cytosol	0	21073341
+R-HSA-449734	4	Acetylation of glucosamine 6-phosphate to GlcNAc6P	Reaction	Synthesis of UDP-N-acetyl-glucosamine	cytosol	0	18675810
+R-HSA-449715	3	GFPT1,2 transfer an amino group from L-Gln to F6P to form GlcN6P	Reaction	Synthesis of UDP-N-acetyl-glucosamine	cytosol	0	10198162
+R-HSA-446204	3	GlcNAc1P is dephosphorylated to UDP-N-acetyl-glucosamine	Reaction	Synthesis of UDP-N-acetyl-glucosamine	cytosol	0	11707391
+R-HSA-446185	3	Isomerization of GlcNAc6P to GlcNAc1P	Reaction	Synthesis of UDP-N-acetyl-glucosamine	cytosol	0	12174217
+R-HSA-6803771	2	NAGK dimer phosphorylates GlcNAc, GlcNGc to GlcNAc-6-P, GlcNGc-6-P	Reaction	Synthesis of UDP-N-acetyl-glucosamine	cytosol	0	10824116
+R-HSA-6803761	2	RENBP isomerises ManNAc, ManNGc to GlcNAc, GlcNGc	Reaction	Synthesis of UDP-N-acetyl-glucosamine	cytosol	0	11726282
+R-HSA-8853529	3	OTULIN,USP5 cleaves UBB yielding ubiquitin	Reaction	Synthesis of active ubiquitin: roles of E1 and E2 enzymes	cytosol	0	26235645
+R-HSA-8853515	3	OTULIN,USP5 cleaves UBC yielding ubiquitin	Reaction	Synthesis of active ubiquitin: roles of E1 and E2 enzymes	cytosol	0	26235645
+R-HSA-8852134	2	UBA1 adenylates ubiquitin in the cytosol	Reaction	Synthesis of active ubiquitin: roles of E1 and E2 enzymes	cytosol	0	17597759
+R-HSA-8852128	3	UBA1 adenylates ubiquitin in the nucleoplasm	Reaction	Synthesis of active ubiquitin: roles of E1 and E2 enzymes	nucleoplasm	0	17597759
+R-HSA-8852133	2	UBA1 conjugates ubiquitin to UBA1 in the cytosol	Reaction	Synthesis of active ubiquitin: roles of E1 and E2 enzymes	cytosol	0	17580310
+R-HSA-8852136	2	UBA1 conjugates ubiquitin to UBA1 in the nucleus	Reaction	Synthesis of active ubiquitin: roles of E1 and E2 enzymes	nucleoplasm	0	17597759
+R-HSA-8852129	2	UBA1 conjugates ubiquitin to cytosolic E2 enzymes	Reaction	Synthesis of active ubiquitin: roles of E1 and E2 enzymes	cytosol	0	16142244
+R-HSA-8852130	2	UBA1 conjugates ubiquitin to nuclear E2 enzymes	Reaction	Synthesis of active ubiquitin: roles of E1 and E2 enzymes	nucleoplasm	0	16142244
+R-HSA-8865090	2	UBA6 adenylates ubiquitin in the cytosol	Reaction	Synthesis of active ubiquitin: roles of E1 and E2 enzymes	cytosol	1	17580310
+R-HSA-8865098	3	UBA6 conjugates ubiquitin to UBA6 in the cytosol	Reaction	Synthesis of active ubiquitin: roles of E1 and E2 enzymes	cytosol	1	17580310
+R-HSA-8852127	2	UBA6 conjugates ubiquitin to cytosolic E2 enzymes	Reaction	Synthesis of active ubiquitin: roles of E1 and E2 enzymes	cytosol	0	16142244
+R-HSA-8853503	3	UCHL3,USP7,USP9X cleaves RPS27A yielding ubiquitin	Reaction	Synthesis of active ubiquitin: roles of E1 and E2 enzymes	cytosol	0	26235645
+R-HSA-8853514	3	UCHL3,USP7,USP9X cleaves UBA52 yielding ubiquitin	Reaction	Synthesis of active ubiquitin: roles of E1 and E2 enzymes	cytosol	0	26235645
+R-HSA-8865050	2	Ub-Cys625-UBA6 adenylates ubiquitin in the cytosol	Reaction	Synthesis of active ubiquitin: roles of E1 and E2 enzymes	cytosol	1	17580310
+R-HSA-8852132	2	Ub-Cys632-UBA1 adenylates ubiquitin in the cytosol	Reaction	Synthesis of active ubiquitin: roles of E1 and E2 enzymes	cytosol	0	17597759
+R-HSA-8852131	3	Ub-Cys632-UBA1 adenylates ubiquitin in the nucleus	Reaction	Synthesis of active ubiquitin: roles of E1 and E2 enzymes	nucleoplasm	0	17597759
+R-HSA-5358494	5	DPH2 transfers a 3-amino-3-carboxypropyl group from AdoMet to residue 715 of nascent EEF2	Reaction	Synthesis of diphthamide-EEF2	cytosol	0	15485916
+R-HSA-5358484	4	DPH5 transfers four methyl groups from AdoMet to aminocarboxypropyl EEF2	Reaction	Synthesis of diphthamide-EEF2	cytosol	0	1508200
+R-HSA-5358475	4	DPH6 ligates ammonium to diphthine-EEF2	Reaction	Synthesis of diphthamide-EEF2	cytosol	0	23169644
+R-HSA-5367022	3	DPH7 hydrolyzes a methyl group on Me-diphthine EEF2	Reaction	Synthesis of diphthamide-EEF2	cytosol	1	24739148
+R-HSA-4419978	5	DHDDS:NUS1 elongates E,E-FPP with (n)IPPP to form pPPP	Reaction	Synthesis of dolichyl-phosphate	cytoplasmic side of endoplasmic reticulum membrane/cytosol/endoplasmic reticulum membrane	0	14652022
+R-HSA-9937298	1	DHRSX oxidizes polyprenol to polyprenal	Reaction	Synthesis of dolichyl-phosphate	cytoplasmic side of endoplasmic reticulum membrane/cytosol/endoplasmic reticulum membrane	0	38821050
+R-HSA-9937340	1	DHRSX reduces dolichal to dolichol	Reaction	Synthesis of dolichyl-phosphate	cytoplasmic side of endoplasmic reticulum membrane/cytosol/early endosome membrane	0	38821050
+R-HSA-446195	3	DOLK phosphorylates DCHOL to DOLP	Reaction	Synthesis of dolichyl-phosphate	endoplasmic reticulum membrane	0	12213788
+R-HSA-446200	3	DOLPP1 dephosphorylates DOLDP to DOLP	Reaction	Synthesis of dolichyl-phosphate	endoplasmic reticulum membrane	0	6243292
+R-HSA-191414	5	MVD decarboxylates MVA5PP to IPPP	Reaction	Synthesis of dolichyl-phosphate	cytosol	0	8626466
+R-HSA-9937295	1	SRD5A3 reduces polyprenal to dolichal	Reaction	Synthesis of dolichyl-phosphate	cytoplasmic side of endoplasmic reticulum membrane/cytosol/endoplasmic reticulum membrane	0	20637498
+R-HSA-4419986	4	Unknown pPPP phosphatase dephosphorylates pPPP to pPNOL	Reaction	Synthesis of dolichyl-phosphate	cytoplasmic side of endoplasmic reticulum membrane/cytosol/endoplasmic reticulum membrane	0	10329682
+R-HSA-162715	3	Reorientation of dolichyl phosphate D-mannose in the endoplasmic reticulum membrane	Reaction	Synthesis of dolichyl-phosphate mannose	cytoplasmic side of endoplasmic reticulum membrane/lumenal side of endoplasmic reticulum membrane	0	11102867
+R-HSA-162721	5	dolichyl phosphate + GDP-alpha-D-mannose -> dolichyl phosphate D-mannose	Reaction	Synthesis of dolichyl-phosphate mannose	endoplasmic reticulum membrane	0	10835346
+R-HSA-446211	3	Flipping of dolichyl-phosphate-glucose into the ER lumen	Reaction	Synthesis of dolichyl-phosphate-glucose	cytoplasmic side of endoplasmic reticulum membrane/lumenal side of endoplasmic reticulum membrane	0	10359825
+R-HSA-6810464	3	NUDT14 hydrolyses UDP-Glc to G1P and UMP	Reaction	Synthesis of dolichyl-phosphate-glucose	cytosol	0	12429023
+R-HSA-446214	5	Synthesis of dolichyl-phosphate-glucose	Reaction	Synthesis of dolichyl-phosphate-glucose	endoplasmic reticulum membrane	0	10359825
+R-HSA-162742	5	(ethanolamineP) mannose (a1-2) mannose (a1-6) (ethanolamineP) mannose (a1-4) glucosaminyl-acyl-PI -> (ethanolamineP) mannose (a1-2) (ethanolamineP) mannose (a1-6) (ethanolamineP) mannose (a1-4) glucosaminyl-acyl-PI	Reaction	Synthesis of glycosylphosphatidylinositol (GPI)	endoplasmic reticulum membrane	0	15632136
+R-HSA-162873	5	(ethanolamineP) mannose (a1-4) glucosaminyl-acyl-PI + dolichol phosphate D-mannose -> mannose (a1-6) (ethanolamineP) mannose (a1-4) glucosaminyl-acyl-PI + dolichol phosphate	Reaction	Synthesis of glycosylphosphatidylinositol (GPI)	endoplasmic reticulum membrane	0	15623507
+R-HSA-162857	4	N-acetylglucosaminyl-PI + H2O -> glucosaminyl-PI + acetate	Reaction	Synthesis of glycosylphosphatidylinositol (GPI)	cytosol/endoplasmic reticulum membrane	0	10089216
+R-HSA-162840	4	Reorientation of glucosaminyl-acyl-PI in the endoplasmic reticulum membrane	Reaction	Synthesis of glycosylphosphatidylinositol (GPI)	endoplasmic reticulum membrane	0	11102867
+R-HSA-162683	4	glucosaminyl-PI + fatty acyl-CoA -> glucosaminyl-acyl-PI + CoA-SH	Reaction	Synthesis of glycosylphosphatidylinositol (GPI)	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	14517336
+R-HSA-162830	4	glucosaminyl-acyl-PI + dolichol phosphate D-mannose -> mannose(al1-4)glucosaminyl-acyl-PI + dolichol phosphate	Reaction	Synthesis of glycosylphosphatidylinositol (GPI)	endoplasmic reticulum membrane	0	11226175
+R-HSA-163069	6	mannose (a1-2) mannose (a1-6) (ethanolamineP) mannose (a1-4) glucosaminyl-acyl-PI + phosphatidylethanolamine -> (ethanolamineP) mannose (a1-2) mannose (a1-6) (ethanolamineP) mannose (a1-4) glucosaminyl-acyl-PI (acyl-GPI) + diacylglycerol	Reaction	Synthesis of glycosylphosphatidylinositol (GPI)	endoplasmic reticulum membrane	1	
+R-HSA-162797	5	mannose (a1-2) mannose (a1-6) (ethanolamineP) mannose (a1-4) glucosaminyl-acyl-PI -> mannose (a1) mannose (a1-2) mannose (a1-6) (ethanolamineP) mannose (a1-4) glucosaminyl-acyl-PI	Reaction	Synthesis of glycosylphosphatidylinositol (GPI)	endoplasmic reticulum membrane	0	
+R-HSA-162821	5	mannose (a1-6) (ethanolamineP) mannose (a1-4) glucosaminyl-acyl-PI + dolichol phosphate D-mannose -> mannose (a1-2) mannose (a1-6) (ethanolamineP) mannose (a1-4) glucosaminyl-acyl-PI + dolichol phosphate	Reaction	Synthesis of glycosylphosphatidylinositol (GPI)	endoplasmic reticulum membrane	0	8861954
+R-HSA-162798	5	mannose(a1-4)glucosaminyl-acyl-PI + phosphatidylethanolamine -> (ethanolamineP) mannose(al1-4)glucosaminyl-acyl-PI + diacylglycerol	Reaction	Synthesis of glycosylphosphatidylinositol (GPI)	endoplasmic reticulum membrane	0	10069808
+R-HSA-162730	6	phosphatidylinositol + UDP-N-acetyl-D-glucosamine -> N-acetylglucosaminyl-PI + UDP	Reaction	Synthesis of glycosylphosphatidylinositol (GPI)	cytosol/endoplasmic reticulum membrane	0	10944123
+R-HSA-422048	5	Acyl Ghrelin and C-Ghrelin are secreted	BlackBoxEvent	Synthesis, secretion, and deacylation of Ghrelin	plasma membrane	0	11089560
+R-HSA-9023617	2	Butyrylcholinesterase hydrolyzes acyl Ghrelin	Reaction	Synthesis, secretion, and deacylation of Ghrelin	extracellular region	0	15256494
+R-HSA-422051	2	Cleavage of the signal peptide of Preproghrelin	Reaction	Synthesis, secretion, and deacylation of Ghrelin	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	18396350
+R-HSA-422088	7	Expression of Preproghrelin	BlackBoxEvent	Synthesis, secretion, and deacylation of Ghrelin	endoplasmic reticulum lumen/nucleoplasm	0	10604470
+R-HSA-422017	2	Ghrelin O-acyltransferase decanoylates Proghrelin	Reaction	Synthesis, secretion, and deacylation of Ghrelin	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	12414809
+R-HSA-422104	2	Ghrelin O-acyltransferase octanoylates Proghrelin	Reaction	Synthesis, secretion, and deacylation of Ghrelin	endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	12414809
+R-HSA-422021	2	PCSK1 hydrolyzes acyl Proghrelin to acyl Ghrelin	Reaction	Synthesis, secretion, and deacylation of Ghrelin	secretory granule lumen	0	18396350
+R-HSA-9023619	2	Platelet-activating factor acetylhydrolase (PLA2G7) hydrolyzes acyl Ghrelin	Reaction	Synthesis, secretion, and deacylation of Ghrelin	extracellular region	0	17289852
+R-HSA-9023633	3	DPP4(1-766) hydrolyzes Glucagon-like Peptide-1 (GLP-1)	Reaction	Synthesis, secretion, and inactivation of Glucagon-like Peptide-1 (GLP-1)	plasma membrane	0	14719797
+R-HSA-9023632	3	DPP4(39-766) hydrolyzes Glucagon-like Peptide-1 (GLP-1)	Reaction	Synthesis, secretion, and inactivation of Glucagon-like Peptide-1 (GLP-1)	extracellular region	0	14719797
+R-HSA-383313	5	Glucagon-like Peptide 1 is secreted from intestinal L cells	BlackBoxEvent	Synthesis, secretion, and inactivation of Glucagon-like Peptide-1 (GLP-1)	extracellular region/secretory granule lumen	0	11564718
+R-HSA-381798	2	PCSK1 hydrolyzes Proglucagon to Glucagon-like Peptide-1	BlackBoxEvent	Synthesis, secretion, and inactivation of Glucagon-like Peptide-1 (GLP-1)	secretory granule lumen	2	12651102
+R-HSA-421416	2	Proglucagon translocates from the ER Lumen to secretory granules	BlackBoxEvent	Synthesis, secretion, and inactivation of Glucagon-like Peptide-1 (GLP-1)	endoplasmic reticulum lumen/secretory granule lumen	0	3900195
+R-HSA-400459	2	Signal peptidase hydrolyzes preproGLP-1 to proGLP-1	Reaction	Synthesis, secretion, and inactivation of Glucagon-like Peptide-1 (GLP-1)	endoplasmic reticulum lumen/endoplasmic reticulum membrane	1	
+R-HSA-381799	5	Synthesis of Preproglucagon in intestinal L cells	BlackBoxEvent	Synthesis, secretion, and inactivation of Glucagon-like Peptide-1 (GLP-1)	cytosol/endoplasmic reticulum lumen/endoplasmic reticulum membrane	0	11564718
+R-HSA-9023627	3	DPP4(1-766) hydrolyzes Glucose-dependent Insulinotropic Polypeptide (GIP)	Reaction	Synthesis, secretion, and inactivation of Glucose-dependent Insulinotropic Polypeptide (GIP)	plasma membrane	0	15584901
+R-HSA-9023626	3	DPP4(39-766) hydrolyzes Glucose-dependent Insulinotropic Polypeptide (GIP)	Reaction	Synthesis, secretion, and inactivation of Glucose-dependent Insulinotropic Polypeptide (GIP)	extracellular region	0	15584901
+R-HSA-400509	4	Glucose-dependent Insulinotropic Polypeptide is secreted from intestinal K cells	BlackBoxEvent	Synthesis, secretion, and inactivation of Glucose-dependent Insulinotropic Polypeptide (GIP)	extracellular region/secretory granule lumen	0	16219666
+R-HSA-400492	2	PCSK1 hydrolyzes proGIP to GIP	Reaction	Synthesis, secretion, and inactivation of Glucose-dependent Insulinotropic Polypeptide (GIP)	secretory granule lumen	1	
+R-HSA-421426	2	ProGIP translocates from the ER Lumen to secretory granules	BlackBoxEvent	Synthesis, secretion, and inactivation of Glucose-dependent Insulinotropic Polypeptide (GIP)	endoplasmic reticulum lumen/secretory granule lumen	0	10366038
+R-HSA-400496	2	Signal peptidase hydrolyzes preproGIP to proGIP	Reaction	Synthesis, secretion, and inactivation of Glucose-dependent Insulinotropic Polypeptide (GIP)	endoplasmic reticulum lumen/endoplasmic reticulum membrane	1	2890159
+R-HSA-400500	4	Synthesis of prepro-Glucose-dependent Insulinotropic Polypeptide (preproGIP) in intestinal K cells	BlackBoxEvent	Synthesis, secretion, and inactivation of Glucose-dependent Insulinotropic Polypeptide (GIP)	cytosol/endoplasmic reticulum lumen/nucleoplasm	0	16219666
+R-HSA-981497	4	ST3GAL1-4 transfers sialic acid to the T antigen at the alpha 3 position	Reaction	Termination of O-glycan biosynthesis	Golgi lumen/Golgi membrane	0	10504389
+R-HSA-977071	4	ST6GAL1 transfers sialic acid to Tn antigens to form sTn antigens	Reaction	Termination of O-glycan biosynthesis	Golgi lumen/Golgi membrane	0	15466199
+R-HSA-981814	4	ST6GALNAC2 transfers sialic acid to Core 1 mucins	Reaction	Termination of O-glycan biosynthesis	Golgi lumen/Golgi membrane	0	10742600
+R-HSA-981809	4	ST6GALNAC3/4 transfers sialic acid to the sialyl T antigen to form the disialyl T antigen	Reaction	Termination of O-glycan biosynthesis	Golgi lumen/Golgi membrane	0	11062056
+R-HSA-1614362	4	SUMF1 mediates the oxidation of cysteine to formylglycine, producing active arylsulfatases	Reaction	The activation of arylsulfatases	endoplasmic reticulum lumen	0	12757705
+R-HSA-1614336	5	SUMF2 binds SUMF1, inhibiting SUMF1-mediated activation of arylsulfatases	Reaction	The activation of arylsulfatases	endoplasmic reticulum lumen	0	15708861
+R-HSA-157849	3	Formation of translation initiation complexes containing mRNA that does not circularize	Reaction	Translation initiation complex formation	cytosol	0	592399
+R-HSA-156808	4	Formation of translation initiation complexes yielding circularized Ceruloplasmin mRNA in a 'closed-loop' conformation	Reaction	Translation initiation complex formation	cytosol	0	9857202
+R-HSA-6807229	3	Gamma-carboxy pro-BGLAP transport from the endoplasmic reticulum to the Golgi apparatus	BlackBoxEvent	Transport of gamma-carboxylated protein precursors from the endoplasmic reticulum to the Golgi apparatus	COPII-coated ER to Golgi transport vesicle/Golgi lumen/endoplasmic reticulum lumen	0	11252894
+R-HSA-163809	5	Gamma-carboxy pro-GAS6 transport from the endoplasmic reticulum to the Golgi apparatus	BlackBoxEvent	Transport of gamma-carboxylated protein precursors from the endoplasmic reticulum to the Golgi apparatus	COPII-coated ER to Golgi transport vesicle/Golgi lumen/endoplasmic reticulum lumen	0	11252894
+R-HSA-159836	5	Gamma-carboxy pro-factor IX transport from the endoplasmic reticulum to the Golgi apparatus	BlackBoxEvent	Transport of gamma-carboxylated protein precursors from the endoplasmic reticulum to the Golgi apparatus	COPII-coated ER to Golgi transport vesicle/Golgi lumen/endoplasmic reticulum lumen	0	11252894
+R-HSA-159783	5	Gamma-carboxy pro-factor VII transport from the endoplasmic reticulum to the Golgi apparatus	BlackBoxEvent	Transport of gamma-carboxylated protein precursors from the endoplasmic reticulum to the Golgi apparatus	COPII-coated ER to Golgi transport vesicle/Golgi lumen/endoplasmic reticulum lumen	0	11252894
+R-HSA-159757	5	Gamma-carboxy pro-factor X transport from the endoplasmic reticulum to the Golgi apparatus	BlackBoxEvent	Transport of gamma-carboxylated protein precursors from the endoplasmic reticulum to the Golgi apparatus	COPII-coated ER to Golgi transport vesicle/Golgi lumen/endoplasmic reticulum lumen	0	11252894
+R-HSA-159762	5	Gamma-carboxy pro-protein C transport from the endoplasmic reticulum to the Golgi apparatus	BlackBoxEvent	Transport of gamma-carboxylated protein precursors from the endoplasmic reticulum to the Golgi apparatus	COPII-coated ER to Golgi transport vesicle/Golgi lumen/endoplasmic reticulum lumen	0	11252894
+R-HSA-159729	5	Gamma-carboxy pro-protein S transport from the endoplasmic reticulum to the Golgi apparatus	BlackBoxEvent	Transport of gamma-carboxylated protein precursors from the endoplasmic reticulum to the Golgi apparatus	COPII-coated ER to Golgi transport vesicle/Golgi lumen/endoplasmic reticulum lumen	0	11252894
+R-HSA-163825	5	Gamma-carboxy pro-protein Z transport from the endoplasmic reticulum to the Golgi apparatus	BlackBoxEvent	Transport of gamma-carboxylated protein precursors from the endoplasmic reticulum to the Golgi apparatus	COPII-coated ER to Golgi transport vesicle/Golgi lumen/endoplasmic reticulum lumen	0	11252894
+R-HSA-159843	5	Gamma-carboxy pro-prothrombin transport from the endoplasmic reticulum to the Golgi apparatus	BlackBoxEvent	Transport of gamma-carboxylated protein precursors from the endoplasmic reticulum to the Golgi apparatus	COPII-coated ER to Golgi transport vesicle/Golgi lumen/endoplasmic reticulum lumen	0	11252894
+R-HSA-915148	2	Correctly folded glycoproteins translocate to the Golgi	BlackBoxEvent	Transport to the Golgi and subsequent modification	cytosol	0	10878245
+R-HSA-947991	3	Transport of glycoproteins with Man8 (or Man9) N-glycans to the Golgi	Reaction	Transport to the Golgi and subsequent modification	Golgi lumen/endoplasmic reticulum quality control compartment	0	12717434
+R-HSA-5665871	3	ADRM1 binds 26S proteasome	Reaction	UCH proteinases	cytosol	0	18497827
+R-HSA-5665854	3	ADRM1:26S proteaseome binds UCHL5	Reaction	UCH proteinases	cytosol	0	17139257
+R-HSA-5689630	3	BAP1 binds BAP1-interacting complex	Reaction	UCH proteinases	nucleoplasm	0	20805357
+R-HSA-5689649	3	BAP1 binds BRCA1:BARD1	Reaction	UCH proteinases	nucleoplasm	0	9528852
+R-HSA-5690785	3	BAP1 binds Ub-HCFC1	Reaction	UCH proteinases	nucleoplasm	0	19188440
+R-HSA-5690759	3	BAP1:Ub-HCFC1 deubiquitinates BAP1:Ub-HCFC1	Reaction	UCH proteinases	nucleoplasm	0	19815555
+R-HSA-5690790	4	Histone H2A is dubiquitinated by the PR-DUB complex	Reaction	UCH proteinases	nucleoplasm	0	20436459
+R-HSA-5690319	3	UCHL1, UCHL3 cleave ubiquitin adducts	Reaction	UCH proteinases	cytosol	0	2530630
+R-HSA-5689544	3	UCHL5 binds INO80 complex	Reaction	UCH proteinases	nucleoplasm	0	16906146
+R-HSA-2179291	4	UCHL5, USP15 deubiquitinate TGFBR1	Reaction	UCH proteinases	cytosol/extracellular region/plasma membrane	1	16027725
+R-HSA-5689539	3	ADRM1:26S proteaseome binds USP14	Reaction	Ub-specific processing proteases	cytosol	0	11566882
+R-HSA-5696627	3	CYLD deubiquitinates K63polyUb-TRAF2,K63polyUb-TRAF6,K63polyUb-RIPK1,K63polyUb-IKBKG	Reaction	Ub-specific processing proteases	cytosol	0	12917689
+R-HSA-936390	3	CYLD mediated deubiquitination of DDX58 (RIG-I)	BlackBoxEvent	Ub-specific processing proteases	cytosol	0	18467330
+R-HSA-6782106	3	USP10 deubiquitinates SNX3, CFTR	Reaction	Ub-specific processing proteases	cytosol/endosome membrane	0	18632802
+R-HSA-5689973	3	USP10,USP24,USP42 deubiquitinate TP53	Reaction	Ub-specific processing proteases	nucleoplasm	0	20096447
+R-HSA-6781897	3	USP11 deubiquitinates NFKBIA	Reaction	Ub-specific processing proteases	cytosol	0	19874889
+R-HSA-5696605	3	USP12, USP26 deubiquitinate AR	Reaction	Ub-specific processing proteases	nucleoplasm	0	20501646
+R-HSA-6781899	3	USP13 binds SIAH2	Reaction	Ub-specific processing proteases	cytosol	0	21659512
+R-HSA-6781922	3	USP13 binds UFD1L:SKP2	Reaction	Ub-specific processing proteases	nucleoplasm	0	21571647
+R-HSA-6781779	3	USP13 deubiquitinates BECN1,USP10	Reaction	Ub-specific processing proteases	cytosol	0	21962518
+R-HSA-6781764	4	USP15 deubiquitinates SMAD1,SMAD2,SMAD3, SMAD7:SMURF,KEAP1	Reaction	Ub-specific processing proteases	cytosol	0	10444327
+R-HSA-5690157	4	USP16,USP21 deubiquitinate Histone H2A	Reaction	Ub-specific processing proteases	nucleoplasm	0	18172164
+R-HSA-5696600	3	USP17 deubiquitinates RCE1, CDC25A, DDX58, IFIH1	Reaction	Ub-specific processing proteases	cytosol	0	19188362
+R-HSA-6782820	3	USP17 deubiquitinates SUDS3	Reaction	Ub-specific processing proteases	nucleoplasm	0	21239494
+R-HSA-5696534	3	USP18 deubiquitinates TAK1:TAB1	Reaction	Ub-specific processing proteases	cytosol	0	23825189
+R-HSA-6781797	3	USP19 binds HIF1A,BIRC2,BIRC3	Reaction	Ub-specific processing proteases	cytosol	0	21849505
+R-HSA-6781814	3	USP19 deubiquitinates RNF123	Reaction	Ub-specific processing proteases	cytosol	0	19015242
+R-HSA-5689972	3	USP2 deubiquitinates MDM2,MDM4	Reaction	Ub-specific processing proteases	nucleoplasm	0	17290220
+R-HSA-5696968	3	USP20, USP33 deubiquitinate ADRB2	Reaction	Ub-specific processing proteases	cytosol/endosome membrane	0	19424180
+R-HSA-6783177	3	USP21 deubiquitinates GATA3,IL33	Reaction	Ub-specific processing proteases	nucleoplasm	0	23395819
+R-HSA-5690159	3	USP21 deubiquitinates RIPK1,DDX58	Reaction	Ub-specific processing proteases	cytosol	0	19910467
+R-HSA-5696997	3	USP24 deubiquitinates DDB2	Reaction	Ub-specific processing proteases	nucleoplasm	0	23159851
+R-HSA-5696564	3	USP25 deubiquitinates DDX58	Reaction	Ub-specific processing proteases	cytosol	0	24260525
+R-HSA-5696914	3	USP28 deubiquitinates CLSPN and MYC	Reaction	Ub-specific processing proteases	nucleoplasm	0	16901786
+R-HSA-5690080	4	USP3,SAGA deubiquitinate Histone H2A,H2B	Reaction	Ub-specific processing proteases	nucleoplasm	0	17980597
+R-HSA-5696872	3	USP30 deubiquitinates Ub-MOM proteins	Reaction	Ub-specific processing proteases	cytosol/mitochondrial outer membrane	0	24896179
+R-HSA-5696945	3	USP33 deubiquitinates CCP110,ARRB	Reaction	Ub-specific processing proteases	cytosol	0	19363159
+R-HSA-3640872	4	USP34 deubiquitinates AXIN1,AXIN2	Reaction	Ub-specific processing proteases	cytosol	0	21383061
+R-HSA-5697009	3	USP37:RUVLB1:PSMC5 deubiquitinates CCNA1,CCNA2	Reaction	Ub-specific processing proteases	nucleoplasm	0	21596315
+R-HSA-8869456	3	USP4 deubiquitinate TRAF2,TRAF6	Reaction	Ub-specific processing proteases	cytosol	0	22029577
+R-HSA-5696958	3	USP44 deubiquitinates CDC20	Reaction	Ub-specific processing proteases	nucleoplasm	0	17443180
+R-HSA-5696947	3	USP47 deubiquitinates POLB	Reaction	Ub-specific processing proteases	nucleoplasm	0	21362556
+R-HSA-8862184	3	USP48 cleaves polyubiquitin	BlackBoxEvent	Ub-specific processing proteases	nucleoplasm	0	16214042
+R-HSA-5696960	4	USP49 deubiquitinates H2B	Reaction	Ub-specific processing proteases	nucleoplasm	0	23824326
+R-HSA-5690152	3	USP5 cleaves polyubiquitin	Reaction	Ub-specific processing proteases	cytosol	0	7578059
+R-HSA-5689950	3	USP7 deubiquitinates TP53,MDM2,MDM4,FOXO4, PTEN	Reaction	Ub-specific processing proteases	nucleoplasm	0	11923872
+R-HSA-5690196	3	USP8 deubiquitinates RNF128	Reaction	Ub-specific processing proteases	cytosol	0	14661020
+R-HSA-6782628	4	USP8 deubiquitinates STAM2:HGS	Reaction	Ub-specific processing proteases	cytosol	0	10982817
+R-HSA-870479	6	USP9X (FAM) binds to ubiquitinated SMAD4	Reaction	Ub-specific processing proteases	cytosol	0	19135894
+R-HSA-870437	5	USP9X (FAM) deubiquitinates SMAD4	Reaction	Ub-specific processing proteases	cytosol	0	19135894
+R-HSA-9948291	2	RQT complex binds K63polyUb-80S ribosome:no-go mRNA:peptidyl-tRNA with nascent peptide	Reaction	ZNF598 and the Ribosome-associated Quality Trigger (RQT) complex dissociate a ribosome stalled on a no-go mRNA	cytosol	0	28065601
+R-HSA-9948300	2	RQT complex:K63polyUb-80S ribosome dissociates yielding K63polyUb-40S subunit and 60S subunit:peptidyl-tRNA with nascent peptide	Reaction	ZNF598 and the Ribosome-associated Quality Trigger (RQT) complex dissociate a ribosome stalled on a no-go mRNA	cytosol	0	32099016
+R-HSA-9948301	2	ZNF598 K63 polyubiquitinates RPS10 (eS10) and RPS20 (uS10) of the 40S ribosomal subunit	Reaction	ZNF598 and the Ribosome-associated Quality Trigger (RQT) complex dissociate a ribosome stalled on a no-go mRNA	cytosol	0	28065601
+R-HSA-9948317	2	ZNF598 and Ub:UBE2D1,2,3 bind stalled 80S ribosome	Reaction	ZNF598 and the Ribosome-associated Quality Trigger (RQT) complex dissociate a ribosome stalled on a no-go mRNA	cytosol	0	28065601

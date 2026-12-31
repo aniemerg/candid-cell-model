@@ -1,0 +1,1013 @@
+event_id	version	event	kind	parent	compartments	inferred_count	first_pmid
+R-HSA-211164	2	AKT phosphorylates FOXO1A	Reaction	AKT-mediated inactivation of FOXO1A	nucleoplasm	0	12114024
+R-HSA-211178	2	Phosphorylated FOXO1A is excluded from the nucleus	Reaction	AKT-mediated inactivation of FOXO1A	cytosol/nucleoplasm	0	12228231
+R-HSA-428535	4	Activation of RAC1 by SOS	Reaction	Activation of RAC1	cytosol/plasma membrane	1	
+R-HSA-428511	4	NCK binds ROBO1:SLIT2	Reaction	Activation of RAC1	cytosol/plasma membrane	1	
+R-HSA-428531	4	Recruitment of PAK to NCK	Reaction	Activation of RAC1	cytosol/plasma membrane	1	10805734
+R-HSA-428515	4	Recruitment of SOS to plasma membrane	Reaction	Activation of RAC1	cytosol/plasma membrane	1	
+R-HSA-5617484	2	EGR2 (KROX20) activates HOXA2 expression	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	nucleoplasm	1	
+R-HSA-5617492	2	EGR2 (KROX20) activates HOXB2 expression	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	nucleoplasm	1	
+R-HSA-5617471	5	HOXA1 gene is transcribed	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	cytosol/nucleoplasm	1	16549775
+R-HSA-5617458	2	HOXA1 mRNA is translated	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	cytosol/nucleoplasm	1	16549775
+R-HSA-6810139	4	HOXA2 chromatin is activated	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	nucleoplasm	1	17185360
+R-HSA-5617483	3	HOXA2 gene is transcribed	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	cytosol/nucleoplasm	1	20085832
+R-HSA-5617479	2	HOXA2 mRNA is translated	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	cytosol	1	
+R-HSA-6810161	2	HOXA3 chromatin is activated	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	nucleoplasm	1	17185360
+R-HSA-5617676	3	HOXA3 gene is transcribed	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	cytosol/nucleoplasm	1	17660710
+R-HSA-5617643	2	HOXA3 mRNA is translated	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	cytosol/nucleoplasm	1	
+R-HSA-5617877	4	HOXA4 gene is transcribed	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	cytosol/nucleoplasm	1	8759021
+R-HSA-5617879	2	HOXA4 mRNA is translated	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	cytosol/nucleoplasm	1	
+R-HSA-5621010	2	HOXB1 activates HOXA2 expression	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	nucleoplasm	1	
+R-HSA-5621002	2	HOXB1 activates HOXB2 expression	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	nucleoplasm	1	
+R-HSA-5617454	5	HOXB1 gene is transcribed	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	cytosol/nucleoplasm	1	1975088
+R-HSA-5617457	2	HOXB1 mRNA is translated	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	cytosol/nucleoplasm	1	18781158
+R-HSA-5693644	2	HOXB1 maintains activation of HOXB1 chromatin	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	nucleoplasm	1	9482740
+R-HSA-6810159	4	HOXB2 chromatin is activated	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	nucleoplasm	1	17761849
+R-HSA-5617486	3	HOXB2 gene is transcribed	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	cytosol/nucleoplasm	1	1975088
+R-HSA-5617485	2	HOXB2 mRNA is translated	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	cytosol	0	15867264
+R-HSA-6810158	2	HOXB3 chromatin is activated	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	nucleoplasm	1	17761849
+R-HSA-5617672	3	HOXB3 gene is transcribed	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	cytosol/nucleoplasm	1	19747919
+R-HSA-5617668	2	HOXB3 mRNA is translated	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	cytosol/nucleoplasm	1	19747919
+R-HSA-5617867	3	HOXB4 gene is transcribed	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	cytosol/nucleoplasm	1	1975088
+R-HSA-5617881	2	HOXB4 mRNA is translated	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	cytosol/nucleoplasm	1	23630040
+R-HSA-5617887	3	HOXC4 chromatin is activated	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	nucleoplasm	1	17761849
+R-HSA-5617866	3	HOXC4 gene is transcribed	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	cytosol/nucleoplasm	1	
+R-HSA-5617855	2	HOXC4 mRNA is translated	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	cytosol/nucleoplasm	1	
+R-HSA-5617445	4	HOXD1 chromatin is activated	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	nucleoplasm	1	17851529
+R-HSA-5617462	3	HOXD1 gene is transcribed	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	cytosol/nucleoplasm	1	22879880
+R-HSA-5617446	2	HOXD1 mRNA is translated	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	cytosol/nucleoplasm	1	
+R-HSA-5617650	4	HOXD3 chromatin is activated	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	nucleoplasm	1	22879880
+R-HSA-5617642	4	HOXD3 gene is transcribed	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	cytosol/nucleoplasm	1	22879880
+R-HSA-5617652	2	HOXD3 mRNA is translated	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	cytosol/nucleoplasm	1	22879880
+R-HSA-5617874	4	HOXD4 gene is transcribed	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	cytosol/nucleoplasm	1	19232136
+R-HSA-5617864	2	HOXD4 mRNA is translated	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	cytosol/nucleoplasm	1	1756725
+R-HSA-5617641	2	MAFB (KREISLER) and HOXB1:PBX1:PKNOX1 (HOXB1:PBX1:PREP1) activate HOXA3 expression	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	nucleoplasm	1	
+R-HSA-5617661	2	MAFB:JUN and EGR2 activate HOXB3 expression	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	nucleoplasm	1	
+R-HSA-5617431	3	Retinoic acid activates HOXA1 chromatin	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	nucleoplasm	1	10777502
+R-HSA-5617862	2	Retinoic acid activates HOXA4 chromatin	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	nucleoplasm	1	17185360
+R-HSA-5617452	5	Retinoic acid activates HOXB1 chromatin	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	nucleoplasm	1	17713478
+R-HSA-5617859	2	Retinoic acid activates HOXB4 chromatin	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	nucleoplasm	1	17761849
+R-HSA-5617896	2	Retinoic acid activates HOXD4 chromatin	BlackBoxEvent	Activation of anterior HOX genes in hindbrain development during early embryogenesis	nucleoplasm	1	10777502
+R-HSA-447034	2	CHL1 interacts with Ankyrin-G	Reaction	CHL1 interactions	cytosol/plasma membrane	1	
+R-HSA-445087	2	CHL1 interacts with HSP7C	Reaction	CHL1 interactions	cytosol/plasma membrane	1	
+R-HSA-445083	2	CHL1 interacts with NRP1	Reaction	CHL1 interactions	plasma membrane	1	
+R-HSA-445088	2	CHL1 interacts with beta1 integrins	Reaction	CHL1 interactions	plasma membrane	1	
+R-HSA-443782	2	CHL1 interacts with contactin-6	Reaction	CHL1 interactions	plasma membrane	1	
+R-HSA-399931	2	Activation of Fyn	Reaction	CRMPs in Sema3A signaling	extracellular region/plasma membrane	1	
+R-HSA-399944	2	Phosphorylation of CRMPs by Cdk5	Reaction	CRMPs in Sema3A signaling	cytosol/plasma membrane	0	12372285
+R-HSA-399951	2	Phosphorylation of CRMPs by GSK3beta	Reaction	CRMPs in Sema3A signaling	cytosol/plasma membrane	0	15652488
+R-HSA-399946	2	Recruitment and activation of Cdk5	Reaction	CRMPs in Sema3A signaling	cytosol/plasma membrane	1	
+R-HSA-399947	2	Tyrosine phosphorylation of CRMPs by Fes	Reaction	CRMPs in Sema3A signaling	cytosol/plasma membrane	0	12093729
+R-HSA-9733781	1	EOMES, WDR5, KAT2A, and TBXT bind the MESP1 gene	Reaction	Cardiogenesis	nucleoplasm	1	
+R-HSA-9733705	1	Expression of GATA4 in cardiogenesis	BlackBoxEvent	Cardiogenesis	nucleoplasm	1	19479054
+R-HSA-9734573	1	Expression of GATA6 in cardiogenesis	BlackBoxEvent	Cardiogenesis	nucleoplasm	1	
+R-HSA-9735276	1	Expression of HAND1 in cardiogenesis	BlackBoxEvent	Cardiogenesis	nucleoplasm	1	29636455
+R-HSA-9735335	1	Expression of HAND2 in cardiogenesis	BlackBoxEvent	Cardiogenesis	nucleoplasm	1	33054971
+R-HSA-9735151	1	Expression of ISL1 in cardiogenesis	BlackBoxEvent	Cardiogenesis	nucleoplasm	1	
+R-HSA-9734572	1	Expression of MEF2C in cardiogenesis	BlackBoxEvent	Cardiogenesis	nucleoplasm	1	
+R-HSA-9733754	1	Expression of MESP1 in cardiogenesis	BlackBoxEvent	Cardiogenesis	nucleoplasm	1	26783251
+R-HSA-9735439	1	Expression of MYOCD in cardiogenesis	BlackBoxEvent	Cardiogenesis	nucleoplasm	1	
+R-HSA-9733772	1	Expression of NKX2-5 in cardiogenesis	BlackBoxEvent	Cardiogenesis	nucleoplasm	1	25187301
+R-HSA-9734697	1	Expression of SMYD1 (BOP) in cardiogenesis	BlackBoxEvent	Cardiogenesis	nucleoplasm	1	
+R-HSA-9735505	1	Expression of SRF in cardiogenesis	BlackBoxEvent	Cardiogenesis	nucleoplasm	1	
+R-HSA-9734343	1	Expression of TBX5 in cardiogenesis	BlackBoxEvent	Cardiogenesis	nucleoplasm	1	15095414
+R-HSA-9735442	1	FOXO4, MEF2C, and NKX2-5 bind the MYOCD gene	Reaction	Cardiogenesis	nucleoplasm	1	
+R-HSA-9735179	1	GATA4 and LEF1:CTNNB1 bind the ISL1 gene	Reaction	Cardiogenesis	nucleoplasm	1	
+R-HSA-9735268	1	GATA4 and NKX2-5 bind the HAND1 gene	Reaction	Cardiogenesis	nucleoplasm	1	29636455
+R-HSA-9735302	1	GATA4, GATA6, and ISL1:LDB1 bind the HAND2 gene	Reaction	Cardiogenesis	nucleoplasm	1	33054971
+R-HSA-9734578	1	GATA4, ISL1:LDB1, TBX20, and NKX2-5 bind the MEF2C gene	Reaction	Cardiogenesis	nucleoplasm	1	
+R-HSA-9734353	1	GATA4, SMAD1:SMAD4, MEF2C, TBX20, and NKX2-5 bind the NKX2-5 gene	Reaction	Cardiogenesis	nucleoplasm	1	
+R-HSA-9749920	1	HEY1,HEY2 bind GATA4,GATA6	Reaction	Cardiogenesis	nucleoplasm	1	
+R-HSA-9734597	1	MEF2C binds the SMYD1 (BOP) gene	Reaction	Cardiogenesis	nucleoplasm	1	
+R-HSA-9733766	1	MESP1 binds the GATA4 gene	Reaction	Cardiogenesis	nucleoplasm	1	
+R-HSA-9733744	1	MESP1 binds the NKX2-5 gene	Reaction	Cardiogenesis	nucleoplasm	1	
+R-HSA-9735143	1	NKX2-5 binds the GATA4 gene	Reaction	Cardiogenesis	nucleoplasm	0	19479054
+R-HSA-9734590	1	NKX2-5 binds the GATA6 gene	Reaction	Cardiogenesis	nucleoplasm	1	
+R-HSA-9734337	1	NKX2-5 binds the TBX5 gene	Reaction	Cardiogenesis	nucleoplasm	1	15095414
+R-HSA-9735497	1	TBX5 and KAT5 bind the SRF gene	Reaction	Cardiogenesis	nucleoplasm	1	
+R-HSA-9817513	1	AICDA deaminates cytidine in chromatin containing histone H3.3 and 5-methylcytidine	Reaction	Chromatin modifications during the maternal to zygotic transition (MZT)	nucleoplasm	1	
+R-HSA-9818501	1	DPPA3 binds UHRF1, displacing UHRF1 from chromatin	Reaction	Chromatin modifications during the maternal to zygotic transition (MZT)	nucleoplasm	1	
+R-HSA-9817471	1	DPPA3 binds histone H3K9me2 in chromatin	Reaction	Chromatin modifications during the maternal to zygotic transition (MZT)	nucleoplasm	1	
+R-HSA-9822467	1	KDM5A demethylates histone H3 trimethyllysine-4 (H3K4me3)	Reaction	Chromatin modifications during the maternal to zygotic transition (MZT)	nucleoplasm	1	17320160
+R-HSA-9822461	1	KDM5B demethylates histone H3 trimethyllysine-4 (H3K4me3)	Reaction	Chromatin modifications during the maternal to zygotic transition (MZT)	nucleoplasm	1	17320161
+R-HSA-9822985	2	KDM6A (UTX) demethylates histone H3 trimethyllysine-27 (H3K27me3)	Reaction	Chromatin modifications during the maternal to zygotic transition (MZT)	nucleoplasm	1	17713478
+R-HSA-9822914	1	KDM6B (JMJD3) demethylates histone H3 trimethyllysine-27 (H3K27me3)	Reaction	Chromatin modifications during the maternal to zygotic transition (MZT)	nucleoplasm	1	17713478
+R-HSA-9822597	1	METTL23 and STGP4 (GSE) bind H3.3 dimethylarginine-17 (H3K17me2a)	Reaction	Chromatin modifications during the maternal to zygotic transition (MZT)	nucleoplasm	1	
+R-HSA-9822591	1	TET3 binds chromatin with H3K17me2a and 5-mC:METTL23:STGP4	Reaction	Chromatin modifications during the maternal to zygotic transition (MZT)	nucleoplasm	1	
+R-HSA-9817458	1	TET3 oxidizes 5-methylcytosine to 5-hydroxymethylcytosine in chromatin containing histone H3.3	Reaction	Chromatin modifications during the maternal to zygotic transition (MZT)	nucleoplasm	1	
+R-HSA-9818495	1	UHRF1:DPPA3 translocates from the nucleoplasm to the cytosol	BlackBoxEvent	Chromatin modifications during the maternal to zygotic transition (MZT)	cytosol/nucleoplasm	1	35314832
+R-HSA-9817512	1	UNG (UNG2) and base excision repair remove uridine and 5-methylcytidine from chromatin containing histone H3.3	BlackBoxEvent	Chromatin modifications during the maternal to zygotic transition (MZT)	nucleoplasm	1	
+R-HSA-418850	2	Activation of Cdc42	Reaction	DCC mediated attractive signaling	cytosol/plasma membrane	0	11817894
+R-HSA-418856	3	Activation of Rac1	Reaction	DCC mediated attractive signaling	cytosol/plasma membrane	0	18066058
+R-HSA-373716	2	DCC interacting NCK-1	Reaction	DCC mediated attractive signaling	cytosol/plasma membrane	0	12149262
+R-HSA-373711	3	DCC interaction with Netrin-1	Reaction	DCC mediated attractive signaling	extracellular region/plasma membrane	0	25123307
+R-HSA-373720	3	FADK1 interaction with DCC	Reaction	DCC mediated attractive signaling	cytosol/plasma membrane	1	
+R-HSA-373707	3	Netrin-1 induced DCC clustering	Reaction	DCC mediated attractive signaling	plasma membrane	0	15494734
+R-HSA-374701	2	Phosphorylation of DCC by Fyn	Reaction	DCC mediated attractive signaling	cytosol/plasma membrane	0	15557120
+R-HSA-418872	2	Phosphorylation of FADK1	Reaction	DCC mediated attractive signaling	cytosol/plasma membrane	1	
+R-HSA-418874	2	Recruitment and activation of N-WASP by Cdc42	Reaction	DCC mediated attractive signaling	cytosol/plasma membrane	0	10995436
+R-HSA-418865	2	Recruitment of ABLIM to the plasma membrane	Reaction	DCC mediated attractive signaling	cytosol/plasma membrane	1	
+R-HSA-418868	3	Recruitment of Src and Fyn to DCC:FADK1	Reaction	DCC mediated attractive signaling	cytosol/plasma membrane	0	15494732
+R-HSA-418858	2	RhoGTPase GEF's recruited to DCC	Reaction	DCC mediated attractive signaling	cytosol/plasma membrane	0	11817894
+R-HSA-451345	2	DSCAM binds DCC	Reaction	DSCAM interactions	plasma membrane	1	
+R-HSA-376126	2	DSCAM binds Netrin-1	Reaction	DSCAM interactions	extracellular region/plasma membrane	1	
+R-HSA-376122	2	DSCAM/DSCAML1 homodimerization	Reaction	DSCAM interactions	plasma membrane	0	10925149
+R-HSA-9927423	1	Mammary alveolar progenitor cell produces secretory lactocyte	CellDevelopmentStep	Developmental Lineage of Mammary Gland Alveolar Cells		0	33216249
+R-HSA-9927438	1	Mammary hormone receptor negative luminal progenitor cell produces alveolar progenitor cell	CellDevelopmentStep	Developmental Lineage of Mammary Gland Alveolar Cells		0	33216249
+R-HSA-9960183	1	Hormone receptor positive mammary luminal progenitor cell produces hormone receptor positive luminal epithelial cell	CellDevelopmentStep	Developmental Lineage of Mammary Gland Luminal Epithelial Cells		0	11519870
+R-HSA-9927428	1	Mammary stem cell produces hormone receptor negative luminal progenitor cell	CellDevelopmentStep	Developmental Lineage of Mammary Gland Luminal Epithelial Cells		0	11519870
+R-HSA-9960175	1	Mammary stem cell produces hormone receptor positive luminal progenitor cell	CellDevelopmentStep	Developmental Lineage of Mammary Gland Luminal Epithelial Cells		0	11519870
+R-HSA-9925892	2	Mammary myoepithelial progenitor cell produces mature myoepithelial cell	CellDevelopmentStep	Developmental Lineage of Mammary Gland Myoepithelial Cells		0	11519870
+R-HSA-9925879	1	Mammary stem cell produces myoepithelial/basal progenitor	CellDevelopmentStep	Developmental Lineage of Mammary Gland Myoepithelial Cells		0	11519870
+R-HSA-9925817	1	Embryonic ectoderm cell produces mammary stem cell	CellDevelopmentStep	Developmental Lineage of Mammary Stem Cells		0	11519870
+R-HSA-9911210	1	Definitive endoderm cell produces dorsal foregut endoderm cell	CellDevelopmentStep	Developmental Lineage of Multipotent Pancreatic Progenitor Cells		0	19277121
+R-HSA-9911214	1	Definitive endoderm cell produces ventral foregut endoderm cell	CellDevelopmentStep	Developmental Lineage of Multipotent Pancreatic Progenitor Cells		0	19890880
+R-HSA-9909325	1	Dorsal foregut endoderm cell produces duodeno-pancreatic endoderm cell	CellDevelopmentStep	Developmental Lineage of Multipotent Pancreatic Progenitor Cells		0	19277121
+R-HSA-9909305	1	Duodeno-pancreatic endoderm cell produces primary multipotent pancreatic progenitor cell	CellDevelopmentStep	Developmental Lineage of Multipotent Pancreatic Progenitor Cells		0	15690149
+R-HSA-9911215	1	Ventral foregut endoderm cell produces primary multipotent pancreatic progenitor cell	CellDevelopmentStep	Developmental Lineage of Multipotent Pancreatic Progenitor Cells		0	15690149
+R-HSA-9820464	1	Pancreatic pro-acinar cell produces pancreatic acinar cell	CellDevelopmentStep	Developmental Lineage of Pancreatic Acinar Cells		0	23630303
+R-HSA-9910608	1	Pancreatic tip progenitor cell produces pancreatic pro-acinar cell	CellDevelopmentStep	Developmental Lineage of Pancreatic Acinar Cells		0	23630303
+R-HSA-9909347	1	Primary multipotent pancreatic progenitor cell produces pancreatic tip progenitor cell	CellDevelopmentStep	Developmental Lineage of Pancreatic Acinar Cells		0	23630303
+R-HSA-9985092	1	Pancreatic endocrine mid-progenitor produces beta/delta late endocrine progenitor	CellDevelopmentStep	Developmental Lineage of Pancreatic Beta/Delta Late Endocrine Progenitors		0	14561778
+R-HSA-9910607	1	Primary multipotent pancreatic progenitor cell produces trunk bipotent pancreatic progenitor cell	CellDevelopmentStep	Developmental Lineage of Pancreatic Ductal Cells		0	23630303
+R-HSA-9853402	1	Trunk bipotent pancreatic progenitor cell produces pancreatic ductal cell	CellDevelopmentStep	Developmental Lineage of Pancreatic Ductal Cells		0	23630303
+R-HSA-9910605	1	Early progenitor cell of endocrine pancreas produces mid-progenitor cell of endocrine pancreas	CellDevelopmentStep	Developmental Lineage of Pancreatic Endocrine Mid Progenitor Cells		0	17190805
+R-HSA-9910610	1	Trunk bipotent pancreatic progenitor cell produces progenitor cell of endocrine pancreas	CellDevelopmentStep	Developmental Lineage of Pancreatic Endocrine Mid Progenitor Cells		0	30487608
+R-HSA-9968665	2	Classical monocytes generate intermediate monocytes	CellDevelopmentStep	Differentiation of Circulating Monocytes		0	2526848
+R-HSA-9982455	1	Intermediate monocytes generate non-classical monocytes	CellDevelopmentStep	Differentiation of Circulating Monocytes		0	26443621
+R-HSA-9727355	2	Keratinocyte of granulosum layer differentiates into corneocyte of corneum layer in interfollicular epidermis	CellDevelopmentStep	Differentiation of Keratinocytes in Interfollicular Epidermis in Mammalian Skin	extracellular region	0	11850802
+R-HSA-9727359	2	Keratinocyte of spinosum layer differentiates into keratinocyte of granulosum layer in interfollicular epidermis	CellDevelopmentStep	Differentiation of Keratinocytes in Interfollicular Epidermis in Mammalian Skin	extracellular region	0	1378029
+R-HSA-9725621	1	Keratinocyte stem cell differentiates into transit amplifying cell in the basal layer of interfollicular epidermis	CellDevelopmentStep	Differentiation of Keratinocytes in Interfollicular Epidermis in Mammalian Skin	extracellular region	0	10801437
+R-HSA-9727354	2	Transit-amplifying cell of basal layer differentiates into keratinocyte of spinosum layer in interfollicular epidermis	CellDevelopmentStep	Differentiation of Keratinocytes in Interfollicular Epidermis in Mammalian Skin	extracellular region	0	11005869
+R-HSA-9994615	1	Classical monocyte differentiates into monocyte-derived dendritic cell (Mo-DC)	CellDevelopmentStep	Differentiation of Monocyte-Derived Dendritic Cells (Mo-DCs)		0	28930664
+R-HSA-9994616	1	Classical monocyte differentiates into monocyte-derived macrophage (Mo-Mac)	CellDevelopmentStep	Differentiation of Monocyte-Derived Macrophages (Mo-Macs)		0	28930664
+R-HSA-9942499	1	STAT proteins and NFATC1 positively regulate expression of TBX21 during differentiation of T helper 1 cells (Th1 cells)	BlackBoxEvent	Differentiation of naive CD4+ T cells to T helper 1 cells (Th1 cells)	nucleoplasm	1	
+R-HSA-9942511	1	STAT4 binds the TBX21 (T-bet) gene	Reaction	Differentiation of naive CD4+ T cells to T helper 1 cells (Th1 cells)	nucleoplasm	1	
+R-HSA-9942723	1	TBX21 and RUNX3 bind the IFNG gene	Reaction	Differentiation of naive CD4+ T cells to T helper 1 cells (Th1 cells)	nucleoplasm	1	16473879
+R-HSA-9945877	1	TBX21 and RUNX3 bind the IL4 gene	Reaction	Differentiation of naive CD4+ T cells to T helper 1 cells (Th1 cells)	nucleoplasm	1	19805038
+R-HSA-9942709	1	TBX21 and RUNX3 positively regulate expression of IFNG	BlackBoxEvent	Differentiation of naive CD4+ T cells to T helper 1 cells (Th1 cells)	nucleoplasm	1	
+R-HSA-9942757	1	TBX21 binds RUNX1	Reaction	Differentiation of naive CD4+ T cells to T helper 1 cells (Th1 cells)	nucleoplasm	1	
+R-HSA-9942924	1	TBX21 binds the C-C motif chemokine 3 (CCL3) gene	Reaction	Differentiation of naive CD4+ T cells to T helper 1 cells (Th1 cells)	nucleoplasm	1	16473879
+R-HSA-9942930	1	TBX21 binds the C-X-C chemokine receptor type 3 (CXCR3) gene	Reaction	Differentiation of naive CD4+ T cells to T helper 1 cells (Th1 cells)	nucleoplasm	1	16473879
+R-HSA-9942698	1	TBX21 binds the IL12RB2 gene	Reaction	Differentiation of naive CD4+ T cells to T helper 1 cells (Th1 cells)	nucleoplasm	1	23232398
+R-HSA-9942910	1	TBX21 binds the Tumor necrosis factor (TNF) gene	Reaction	Differentiation of naive CD4+ T cells to T helper 1 cells (Th1 cells)	nucleoplasm	1	19805038
+R-HSA-9942917	1	TBX21 positively regulates expression of C-C motif chemokine 3 (CCL3)	BlackBoxEvent	Differentiation of naive CD4+ T cells to T helper 1 cells (Th1 cells)	nucleoplasm	1	19805038
+R-HSA-9942931	1	TBX21 positively regulates expression of C-X-C chemokine receptor type 3 (CXCR3)	BlackBoxEvent	Differentiation of naive CD4+ T cells to T helper 1 cells (Th1 cells)	nucleoplasm/plasma membrane	1	
+R-HSA-9942734	1	TBX21 positively regulates expression of IL12RB2	BlackBoxEvent	Differentiation of naive CD4+ T cells to T helper 1 cells (Th1 cells)	nucleoplasm/plasma membrane	1	23232398
+R-HSA-9942928	1	TBX21 positively regulates expression of Protein-tyrosine sulfotransferase 2 (TPST2)	BlackBoxEvent	Differentiation of naive CD4+ T cells to T helper 1 cells (Th1 cells)	nucleoplasm	1	
+R-HSA-9942923	1	TBX21 positively regulates expression of Tumor necrosis factor (TNF)	BlackBoxEvent	Differentiation of naive CD4+ T cells to T helper 1 cells (Th1 cells)	nucleoplasm	0	19805038
+R-HSA-9942683	1	p-STAT1 and NFATC1 bind the TBX21 gene	Reaction	Differentiation of naive CD4+ T cells to T helper 1 cells (Th1 cells)	nucleoplasm	1	
+R-HSA-9976390	1	GATA3 binds the IL5 gene	Reaction	Differentiation of naive CD4+ T cells to T helper 2 cells (Th2 cells)	nucleoplasm	1	11579103
+R-HSA-9976371	1	GATA3 regulates expression of IL5	BlackBoxEvent	Differentiation of naive CD4+ T cells to T helper 2 cells (Th2 cells)	extracellular region/nucleoplasm	1	11579103
+R-HSA-9976140	1	GATA3, CHD4, EP300, NFATC2 (NFAT1), FOS:JUN (AP-1), KLF13, MAF, YY1, ETS1, POU2F1 (OCT1), POU2F2 (OCT2), BATF, SATB1, IRF4, SMARCA4, and STAT6 positively regulate expression of IL4	BlackBoxEvent	Differentiation of naive CD4+ T cells to T helper 2 cells (Th2 cells)	extracellular region/nucleoplasm	1	10772943
+R-HSA-9976129	1	GATA3, CHD4, EP300, NFATC2 (NFAT1), FOS:JUN (AP-1), KLF13, and MAF bind the IL4 gene	Reaction	Differentiation of naive CD4+ T cells to T helper 2 cells (Th2 cells)	nucleoplasm	1	10772943
+R-HSA-9976402	1	GATA3, CHD4, EP300, NFATC2, YY1, ETS1, POU2F1 (OCT1), POU2F2 (OCT2), BATF, SATB1, IRF4, SMARCA4, and STAT6 positively regulate expression of IL13	BlackBoxEvent	Differentiation of naive CD4+ T cells to T helper 2 cells (Th2 cells)	extracellular region/nucleoplasm	1	20368097
+R-HSA-9976381	1	GATA3, CHD4, EP300, and NFATC2 bind the IL13 gene	Reaction	Differentiation of naive CD4+ T cells to T helper 2 cells (Th2 cells)	nucleoplasm	1	20368097
+R-HSA-9976406	1	GATA3, CHD4, and the NuRD complex bind the TBX21 (T-BET) gene	Reaction	Differentiation of naive CD4+ T cells to T helper 2 cells (Th2 cells)	nucleoplasm	1	23232398
+R-HSA-9977764	1	GATA3, YY1, ETS1, POU2F1 (OCT1), POU2F2 (OCT2), BATF, SATB1, IRF4, SMARCA4, and STAT6 bind the Locus Control Region (LCR) in the RAD50 gene	Reaction	Differentiation of naive CD4+ T cells to T helper 2 cells (Th2 cells)	nucleoplasm	1	23232398
+R-HSA-9978250	1	Phosphorylated STAT5 dimer binds the IL4R gene	Reaction	Differentiation of naive CD4+ T cells to T helper 2 cells (Th2 cells)	nucleoplasm	0	18820682
+R-HSA-9978246	1	Phosphorylated STAT5 dimer positively regulates expression of IL4R	BlackBoxEvent	Differentiation of naive CD4+ T cells to T helper 2 cells (Th2 cells)	nucleoplasm/plasma membrane	1	
+R-HSA-9976117	1	STAT6, NFATC2 (NFAT1), and NICD1,2 bind the GATA3 gene and cause displacement of repressor complexes (PRC1, RBPJ:NCOR) by activator complexes (MLL1, RBPJ:NICD1,2)	Reaction	Differentiation of naive CD4+ T cells to T helper 2 cells (Th2 cells)	nucleoplasm	1	
+R-HSA-9976143	1	STAT6, NFATC2 (NFAT1), and NICD1,2 positively regulate expression of GATA3	BlackBoxEvent	Differentiation of naive CD4+ T cells to T helper 2 cells (Th2 cells)	nucleoplasm	1	
+R-HSA-9614273	2	ADGRG heterodimer translocates to plasma membrane	BlackBoxEvent	EGR2 and SOX10-mediated initiation of Schwann cell myelination	plasma membrane	0	15189448
+R-HSA-9614271	2	Autocleavage of ADGRG6	Reaction	EGR2 and SOX10-mediated initiation of Schwann cell myelination	endoplasmic reticulum membrane	0	15150276
+R-HSA-9621404	2	CYP51A1 gene expression	BlackBoxEvent	EGR2 and SOX10-mediated initiation of Schwann cell myelination	endoplasmic reticulum membrane/nucleoplasm	0	11394999
+R-HSA-9616116	2	EGR2 and SOX10 bind the MAG gene	Reaction	EGR2 and SOX10-mediated initiation of Schwann cell myelination	nucleoplasm	0	16923174
+R-HSA-9615638	2	EGR2 and SOX10 bind the MBP gene	Reaction	EGR2 and SOX10-mediated initiation of Schwann cell myelination	nucleoplasm	1	11356866
+R-HSA-9619657	2	EGR2 and SOX10 bind the PRX gene	Reaction	EGR2 and SOX10-mediated initiation of Schwann cell myelination	nucleoplasm	1	11133365
+R-HSA-9621406	2	EGR2 and SREBF2 dimer bind CYP51A1 gene	Reaction	EGR2 and SOX10-mediated initiation of Schwann cell myelination	nucleoplasm	0	11394999
+R-HSA-9621400	2	EGR2 and SREBF2 dimer bind SCD5 gene	Reaction	EGR2 and SOX10-mediated initiation of Schwann cell myelination	nucleoplasm	0	15610069
+R-HSA-9621411	2	EGR2 and SREBF2(1-484) dimer bind HMGCR gene	Reaction	EGR2 and SOX10-mediated initiation of Schwann cell myelination	nucleoplasm	0	11394999
+R-HSA-9613760	2	EGR2 gene expression	BlackBoxEvent	EGR2 and SOX10-mediated initiation of Schwann cell myelination	nucleoplasm	0	10203854
+R-HSA-9614790	2	EGR2, SOX10 and SMARCA4 bind the MPZ gene	Reaction	EGR2 and SOX10-mediated initiation of Schwann cell myelination	nucleoplasm	1	10757804
+R-HSA-9618559	2	EGR2, SOX10 and TEAD1 bind enhancers in the PMP22 gene	Reaction	EGR2 and SOX10-mediated initiation of Schwann cell myelination	nucleoplasm	0	11394999
+R-HSA-9615477	2	GJB1 gene expression	BlackBoxEvent	EGR2 and SOX10-mediated initiation of Schwann cell myelination	nucleoplasm/plasma membrane	0	11734543
+R-HSA-9621410	2	HMGCR gene expression	BlackBoxEvent	EGR2 and SOX10-mediated initiation of Schwann cell myelination	endoplasmic reticulum membrane/nucleoplasm	0	11394999
+R-HSA-9619669	2	L-PRX dimer binds DRP2	Reaction	EGR2 and SOX10-mediated initiation of Schwann cell myelination	cytosol/plasma membrane	1	11430802
+R-HSA-9619666	2	L-PRX:DRP2 binds dystroglycan and laminin-211	Reaction	EGR2 and SOX10-mediated initiation of Schwann cell myelination	plasma membrane	2	11115854
+R-HSA-9619668	2	L-PRX:DRP:DGC:laminin-211 interacts with UTRN	BlackBoxEvent	EGR2 and SOX10-mediated initiation of Schwann cell myelination	cytosol/extracellular region/plasma membrane	1	11430795
+R-HSA-9614778	2	MAG gene expression	BlackBoxEvent	EGR2 and SOX10-mediated initiation of Schwann cell myelination	nucleoplasm/plasma membrane	1	11394999
+R-HSA-9614773	2	MBP gene expression	BlackBoxEvent	EGR2 and SOX10-mediated initiation of Schwann cell myelination	cytosol/nucleoplasm	0	10727776
+R-HSA-9614787	2	MPZ gene expression	BlackBoxEvent	EGR2 and SOX10-mediated initiation of Schwann cell myelination	nucleoplasm/plasma membrane	0	10757804
+R-HSA-9615626	2	PMP22 gene expression	BlackBoxEvent	EGR2 and SOX10-mediated initiation of Schwann cell myelination	nucleoplasm/plasma membrane	0	10727776
+R-HSA-9619667	2	PRX gene expression	BlackBoxEvent	EGR2 and SOX10-mediated initiation of Schwann cell myelination	nucleoplasm/plasma membrane	0	11133365
+R-HSA-9621399	2	SCD5 gene expression	BlackBoxEvent	EGR2 and SOX10-mediated initiation of Schwann cell myelination	endoplasmic reticulum membrane/nucleoplasm	0	10400691
+R-HSA-9613648	2	SOX10 dimer binds the POU3F1 promoter	Reaction	EGR2 and SOX10-mediated initiation of Schwann cell myelination	nucleoplasm	1	10856243
+R-HSA-9618725	2	SOX10, EGR2 and NAB proteins bind the GJB1 promoter	Reaction	EGR2 and SOX10-mediated initiation of Schwann cell myelination	nucleoplasm	0	11734543
+R-HSA-9613768	2	SOX10, POU3F1 and POU3F2 bind EGR2 gene	Reaction	EGR2 and SOX10-mediated initiation of Schwann cell myelination	nucleoplasm	0	16311519
+R-HSA-9613644	2	SOX10-dependent POU3F1 gene expression	BlackBoxEvent	EGR2 and SOX10-mediated initiation of Schwann cell myelination	nucleoplasm	0	10220111
+R-HSA-3928578	2	EPH receptors autophosphorylate	Reaction	EPH-Ephrin signaling	cytosol/plasma membrane	0	10848605
+R-HSA-3928597	2	EPH:EFN dimers tetramerise	Reaction	EPH-Ephrin signaling	plasma membrane	0	11780069
+R-HSA-3928591	2	EPH:EFN tetramers oligomerise	Polymerisation	EPH-Ephrin signaling	plasma membrane	0	17322526
+R-HSA-3928646	3	EPHAs bind EFNAs	Reaction	EPH-Ephrin signaling	plasma membrane	0	11780069
+R-HSA-3928624	2	EPHBs bind EFNBs	Reaction	EPH-Ephrin signaling	plasma membrane	0	11780069
+R-HSA-3928584	3	p-EPHs bind SRC,FYN,YES,LYN	Reaction	EPH-Ephrin signaling	cytosol/plasma membrane	1	12084815
+R-HSA-3928660	2	ADAM10 cleaves EFNAs	BlackBoxEvent	EPH-ephrin mediated repulsion of cells	plasma membrane	1	
+R-HSA-3928654	2	Clathrin internalises EPH:EFN complexes	BlackBoxEvent	EPH-ephrin mediated repulsion of cells	plasma membrane	0	15351694
+R-HSA-4093327	2	EPHA binds TIAM1	Reaction	EPH-ephrin mediated repulsion of cells	cytosol/plasma membrane	0	20496116
+R-HSA-3928657	3	MMP2,9 cleave EPHB	BlackBoxEvent	EPH-ephrin mediated repulsion of cells	plasma membrane	0	17428795
+R-HSA-3928604	3	SFKs phosphorylate VAV2,3	Reaction	EPH-ephrin mediated repulsion of cells	cytosol/plasma membrane	0	11448999
+R-HSA-3928642	3	TIAM1 exchanges GTP for GDP on RAC1, activating it	Reaction	EPH-ephrin mediated repulsion of cells	cytosol/plasma membrane	0	20496116
+R-HSA-3928628	4	VAV exchanges GTP for GDP on RAC1, activating it	Reaction	EPH-ephrin mediated repulsion of cells	cytosol/plasma membrane	0	12973357
+R-HSA-3928656	2	gamma-secretase cleaves EPHB2	BlackBoxEvent	EPH-ephrin mediated repulsion of cells	cytosol/plasma membrane	0	16511561
+R-HSA-3928607	2	p-EPHs bind VAV2,3	Reaction	EPH-ephrin mediated repulsion of cells	cytosol/plasma membrane	0	15848800
+R-HSA-3928616	4	Activated ROCK phosphorylates MRLCs	Reaction	EPHA-mediated growth cone collapse	cytosol	1	
+R-HSA-3928602	2	NGEF binds EPHA	Reaction	EPHA-mediated growth cone collapse	cytosol/plasma membrane	1	
+R-HSA-3928651	4	NGEF exchanges GTP for GDP on RHOA	Reaction	EPHA-mediated growth cone collapse	cytosol/plasma membrane	0	10769020
+R-HSA-3928648	3	SFKs phosphorylate NGEF	Reaction	EPHA-mediated growth cone collapse	cytosol/plasma membrane	1	
+R-HSA-3928601	2	CDC42 and PIP2 bind WASL, activating it	Reaction	EPHB-mediated forward signaling	plasma membrane	0	10219243
+R-HSA-3928644	3	EPHB binds ITSN1	Reaction	EPHB-mediated forward signaling	cytosol/plasma membrane	1	
+R-HSA-4093330	3	EPHB binds p120-RasGAP	Reaction	EPHB-mediated forward signaling	cytosol/plasma membrane	1	
+R-HSA-3928627	3	EPHB phosphorylates TIAM1	Reaction	EPHB-mediated forward signaling	cytosol/plasma membrane	0	17440041
+R-HSA-3928617	3	EPHB2 binds KALRN	Reaction	EPHB-mediated forward signaling	cytosol/plasma membrane	0	12546821
+R-HSA-3928645	2	EPHB:NMDAR binds TIAM1	Reaction	EPHB-mediated forward signaling	cytosol/plasma membrane	0	14988728
+R-HSA-3928623	2	EPHBs bind NMDARs	Reaction	EPHB-mediated forward signaling	plasma membrane	1	
+R-HSA-3928588	3	EPHBs binds PTK2	Reaction	EPHB-mediated forward signaling	cytosol/plasma membrane	1	
+R-HSA-3928583	2	FYN phosphorylates NMDAR2B	Reaction	EPHB-mediated forward signaling	cytosol/plasma membrane	1	
+R-HSA-3928632	3	ITSN1 exchanges GTP for GDP on CDC42, activating it	Reaction	EPHB-mediated forward signaling	cytosol/plasma membrane	1	
+R-HSA-3928612	4	KALRN exchanges GTP for GDP on RAC1, activating it	Reaction	EPHB-mediated forward signaling	plasma membrane	0	12546821
+R-HSA-3928608	3	LIMK phosphorylates CFL1, inactivating it	Reaction	EPHB-mediated forward signaling	cytosol	1	
+R-HSA-3928595	2	N-WASP binds ARP2/3 and G-actin	Reaction	EPHB-mediated forward signaling	cytosol/plasma membrane	0	10219243
+R-HSA-3928600	2	N-WASP binds ITSN1	Reaction	EPHB-mediated forward signaling	cytosol/plasma membrane	1	
+R-HSA-3928620	2	PAK1 autophosphorylates	Reaction	EPHB-mediated forward signaling	cytosol/plasma membrane	0	11134074
+R-HSA-3928619	2	PAK1 binds RAC1:GTP	Reaction	EPHB-mediated forward signaling	cytosol/plasma membrane	0	11134074
+R-HSA-3928610	4	PTK2 autophosphorylates at Y397	Reaction	EPHB-mediated forward signaling	cytosol/plasma membrane	1	
+R-HSA-3928576	3	RHOA:GTP binds ROCK, activating it	Reaction	EPHB-mediated forward signaling	cytosol/plasma membrane	0	19553453
+R-HSA-3928577	3	ROCK phosphorylates LIMK1,2	Reaction	EPHB-mediated forward signaling	cytosol/plasma membrane	1	
+R-HSA-4093331	2	Ras:GTP binds p120-RasGAP	Reaction	EPHB-mediated forward signaling	cytosol/plasma membrane	0	2201922
+R-HSA-3928598	2	Recruitment of p190RhoGEF to p-FAK	Reaction	EPHB-mediated forward signaling	cytosol/plasma membrane	0	12702722
+R-HSA-4093342	2	SDC2 multimerises	BlackBoxEvent	EPHB-mediated forward signaling	plasma membrane	0	11580899
+R-HSA-4093332	3	p-EPHB phosphorylates SDC2	Reaction	EPHB-mediated forward signaling	cytosol/plasma membrane	0	11580899
+R-HSA-4093336	3	p-TIAM1 exchanges GTP for GDP on RAC1, activating it	Reaction	EPHB-mediated forward signaling	cytosol/plasma membrane	0	15721239
+R-HSA-4093339	3	p120-RasGAP activates GTP hydrolysis on RAS, inactivating it	Reaction	EPHB-mediated forward signaling	cytosol/plasma membrane	0	2201922
+R-HSA-3928592	4	p190RhoGEF exchanges GTP for GDP on RHOA, activating it	Reaction	EPHB-mediated forward signaling	cytosol/plasma membrane	0	11058585
+R-HSA-3928614	2	EFNB:GRB4 binds GIT1	Reaction	Ephrin signaling	cytosol/plasma membrane	0	12695502
+R-HSA-4093329	2	EFNBs bind SDCBP	Reaction	Ephrin signaling	cytosol/plasma membrane	0	19915143
+R-HSA-3928615	2	EFNBs bind SFKs	Reaction	Ephrin signaling	cytosol/plasma membrane	0	11983165
+R-HSA-3928631	2	GIT1 binds bPIX	Reaction	Ephrin signaling	cytosol/plasma membrane	0	12695502
+R-HSA-3928641	2	PAK binds RAC and bPIX	Reaction	Ephrin signaling	cytosol/plasma membrane	0	15800193
+R-HSA-3928625	2	PAKs autophosphorylate	Reaction	Ephrin signaling	cytosol/plasma membrane	0	12676796
+R-HSA-3928640	2	PAKs phosphorylate MLC	Reaction	Ephrin signaling	cytosol/plasma membrane	0	10047984
+R-HSA-3928580	3	SFKs phosphorylate EFNBs	Reaction	Ephrin signaling	cytosol/plasma membrane	1	
+R-HSA-3928594	3	SFKs phosphorylate GIT1	Reaction	Ephrin signaling	cytosol/plasma membrane	1	
+R-HSA-3928633	4	bPIX exchanges GTP for GDP on RAC, activating it	Reaction	Ephrin signaling	plasma membrane	0	12695502
+R-HSA-3928639	2	p-EFNB binds GRB4	Reaction	Ephrin signaling	cytosol/plasma membrane	0	11557983
+R-HSA-9756666	2	EOMES and TBXT (T, Brachyury) bind the SNAI1 gene	Reaction	Epithelial-Mesenchymal Transition (EMT) during gastrulation	nucleoplasm	1	
+R-HSA-9756439	3	Expression of SNAI1 during gastrulation	BlackBoxEvent	Epithelial-Mesenchymal Transition (EMT) during gastrulation	nucleoplasm	1	
+R-HSA-9756414	4	SNAI1 binds the CDH1 gene	Reaction	Epithelial-Mesenchymal Transition (EMT) during gastrulation	nucleoplasm	1	10655587
+R-HSA-9759751	2	SNAI1 binds the CLDN7 gene	Reaction	Epithelial-Mesenchymal Transition (EMT) during gastrulation	nucleoplasm	1	
+R-HSA-9759731	2	SNAI1 binds the OCLN gene	Reaction	Epithelial-Mesenchymal Transition (EMT) during gastrulation	nucleoplasm	1	
+R-HSA-9796209	2	Expression of FOXA2 in the anterior primitive streak	BlackBoxEvent	Formation of axial mesoderm	nucleoplasm	1	21741376
+R-HSA-9796300	2	Expression of NOTO in axial mesoderm	BlackBoxEvent	Formation of axial mesoderm	nucleoplasm	1	31840817
+R-HSA-9815789	2	Expression of SHH in axial mesoderm	BlackBoxEvent	Formation of axial mesoderm	endoplasmic reticulum lumen/nucleoplasm	1	10441331
+R-HSA-9796225	2	TEAD2,TEAD4:YAP1, TBXT, FOXH1, and SMAD2,3 bind the FOXA2 gene	Reaction	Formation of axial mesoderm	nucleoplasm	1	21741376
+R-HSA-9823966	1	EOMES, SMAD2,3, MIXL1 bind the GSC gene	Reaction	Formation of definitive endoderm	nucleoplasm	1	21245162
+R-HSA-9823952	1	EOMES, SMAD2,3, and GATA6 bind the CXCR4 gene	Reaction	Formation of definitive endoderm	nucleoplasm	0	21630377
+R-HSA-9823958	1	EOMES, TBXT (T BRACHYURY), GATA6, and SMAD2,3 bind the FOXA2 gene	Reaction	Formation of definitive endoderm	nucleoplasm	1	21245162
+R-HSA-9823950	1	Expression of CXCR4 in definitive endoderm	BlackBoxEvent	Formation of definitive endoderm	nucleoplasm/plasma membrane	0	21630377
+R-HSA-9823995	1	Expression of E-cadherin (CDH1) in definitive endoderm	BlackBoxEvent	Formation of definitive endoderm	nucleoplasm/plasma membrane	1	
+R-HSA-9823989	1	Expression of FOXA2 in definitive endoderm	BlackBoxEvent	Formation of definitive endoderm	nucleoplasm	1	21245162
+R-HSA-9823849	1	Expression of GATA4 in definitive endoderm	BlackBoxEvent	Formation of definitive endoderm	nucleoplasm	1	17204604
+R-HSA-9823977	1	Expression of GATA6 in definitive endoderm	BlackBoxEvent	Formation of definitive endoderm	nucleoplasm	0	17204604
+R-HSA-9823992	1	Expression of GSC in definitive endoderm	BlackBoxEvent	Formation of definitive endoderm	nucleoplasm	1	21245162
+R-HSA-9823729	1	Expression of SOX17 in definitive endoderm	BlackBoxEvent	Formation of definitive endoderm	nucleoplasm	1	21245162
+R-HSA-9823959	1	SMAD2,3 and GATA6-AS1 lncRNA bind the GATA6 gene	Reaction	Formation of definitive endoderm	nucleoplasm	0	21630377
+R-HSA-9823836	1	SMAD2,3, FOXA2, TBXT, and GATA6 bind the GATA4 gene	Reaction	Formation of definitive endoderm	nucleoplasm	1	21630377
+R-HSA-9824472	1	TCF7L2:CTNNB1, EOMES, TBXT, MIXL1, SMAD2,3, FOXA2, GATA4, and GATA6 bind the SOX17 gene	Reaction	Formation of definitive endoderm	nucleoplasm	1	21245162
+R-HSA-9761166	1	Expression of LHX1 in intermediate mesoderm	BlackBoxEvent	Formation of intermediate mesoderm	nucleoplasm	1	24357672
+R-HSA-9761186	1	Expression of OSR1 in intermediate mesoderm	BlackBoxEvent	Formation of intermediate mesoderm	nucleoplasm	1	
+R-HSA-9761170	1	Expression of PAX2 in intermediate mesoderm	BlackBoxEvent	Formation of intermediate mesoderm	nucleoplasm	1	24357672
+R-HSA-9761173	1	Expression of PAX8 in intermediate mesoderm	BlackBoxEvent	Formation of intermediate mesoderm	nucleoplasm	1	
+R-HSA-9774496	1	PAX2 binds the LHX1 gene	Reaction	Formation of intermediate mesoderm	nucleoplasm	1	
+R-HSA-9759892	2	Expression of BMP4 in lateral plate mesoderm	BlackBoxEvent	Formation of lateral plate mesoderm	extracellular region/nucleoplasm	1	
+R-HSA-9759882	2	Expression of FOXF1 in lateral plate mesoderm	BlackBoxEvent	Formation of lateral plate mesoderm	nucleoplasm	1	
+R-HSA-9759859	2	Expression of GATA4 in lateral plate mesoderm	BlackBoxEvent	Formation of lateral plate mesoderm	nucleoplasm	1	
+R-HSA-9759860	2	FOXF1 binds the GATA4 gene	Reaction	Formation of lateral plate mesoderm	nucleoplasm	1	
+R-HSA-9759920	2	GATA4 binds the BMP4 gene	Reaction	Formation of lateral plate mesoderm	nucleoplasm	1	
+R-HSA-9793852	2	DLL3 binds NOTCH1	Reaction	Formation of paraxial mesoderm	endosome membrane	1	
+R-HSA-9793921	3	Expression of DLL1 in paraxial mesoderm	BlackBoxEvent	Formation of paraxial mesoderm	nucleoplasm/plasma membrane	1	
+R-HSA-9793901	3	Expression of DLL3 in paraxial mesoderm	BlackBoxEvent	Formation of paraxial mesoderm	endosome membrane/nucleoplasm	1	
+R-HSA-9793375	2	Expression of MSGN1 in paraxial mesoderm	BlackBoxEvent	Formation of paraxial mesoderm	nucleoplasm	1	28178531
+R-HSA-9793383	3	Expression of TBX6 in paraxial mesoderm	BlackBoxEvent	Formation of paraxial mesoderm	nucleoplasm	1	28178531
+R-HSA-9820538	2	MSGN1 binds the TBX6 gene	Reaction	Formation of paraxial mesoderm	nucleoplasm	1	
+R-HSA-9794058	2	NOG binds BMP4	Reaction	Formation of paraxial mesoderm	extracellular region	1	
+R-HSA-9793400	2	NOTCH1 coactivator complex binds the TBX6 gene	Reaction	Formation of paraxial mesoderm	nucleoplasm	1	
+R-HSA-9793887	2	TBX6 and LEF1:CTNNB1 bind the DLL1 gene	Reaction	Formation of paraxial mesoderm	nucleoplasm	1	
+R-HSA-9793382	2	TBX6 and LEF1:CTNNB1 bind the MSGN1 gene	Reaction	Formation of paraxial mesoderm	nucleoplasm	1	
+R-HSA-9832938	1	Expression of OTX2 in anterior neural plate	BlackBoxEvent	Formation of the anterior neural plate	nucleoplasm	1	
+R-HSA-9832850	1	Expression of PAX6 in anterior neural plate	BlackBoxEvent	Formation of the anterior neural plate	nucleoplasm	1	
+R-HSA-9832813	1	Expression of POU3F1 in anterior neural plate	BlackBoxEvent	Formation of the anterior neural plate	nucleoplasm	1	
+R-HSA-9832907	1	Expression of SOX1 in neural plate	BlackBoxEvent	Formation of the anterior neural plate	nucleoplasm	1	20074535
+R-HSA-9832841	1	Expression of SOX2 in anterior neural plate	BlackBoxEvent	Formation of the anterior neural plate	nucleoplasm	1	
+R-HSA-9832845	1	Expression of ZEB2 in neural plate	BlackBoxEvent	Formation of the anterior neural plate	nucleoplasm	1	20074535
+R-HSA-9832951	1	Expression of ZIC2 in anterior neural plate	BlackBoxEvent	Formation of the anterior neural plate	nucleoplasm	1	
+R-HSA-9832834	1	Expression of ZNF521 in anterior neural plate	BlackBoxEvent	Formation of the anterior neural plate	nucleoplasm	1	
+R-HSA-9832823	1	POU3F1 and ZNF521 bind the PAX6 gene	Reaction	Formation of the anterior neural plate	nucleoplasm	1	
+R-HSA-9832935	1	POU3F1 binds the OTX2 gene	Reaction	Formation of the anterior neural plate	nucleoplasm	1	
+R-HSA-9832824	1	POU3F1 binds the SOX2 gene	Reaction	Formation of the anterior neural plate	nucleoplasm	1	
+R-HSA-9832943	1	POU3F1 binds the ZIC2 gene	Reaction	Formation of the anterior neural plate	nucleoplasm	1	
+R-HSA-9832844	1	POU3F1 binds the ZNF521 gene	Reaction	Formation of the anterior neural plate	nucleoplasm	1	
+R-HSA-9833066	1	SOX2 binds the ZEB2 gene	Reaction	Formation of the anterior neural plate	nucleoplasm	0	20074535
+R-HSA-9832908	1	ZNF521 binds the SOX1 gene	Reaction	Formation of the anterior neural plate	nucleoplasm	1	
+R-HSA-6814387	2	CASP14 cleaves filaggrin	Reaction	Formation of the cornified envelope	cytosol/plasma membrane	0	17515931
+R-HSA-6814734	2	CDSN binds the cornified envelope	Reaction	Formation of the cornified envelope	cytosol/plasma membrane	0	9395522
+R-HSA-8934819	3	Cytoplasmic proteases cleave Profilaggrin producing Filaggrin	Reaction	Formation of the cornified envelope	cytosol	0	17515931
+R-HSA-8849638	4	Dissociation of the SPINK5:KLK5 complex at low pH	Reaction	Formation of the cornified envelope	extracellular region	0	17596512
+R-HSA-6814187	2	EVL:PPL heterodimer binds the inner surface of the plasma membrane	Reaction	Formation of the cornified envelope	cytosol/plasma membrane	0	15033990
+R-HSA-6810843	2	Envoplakin binds periplakin	Reaction	Formation of the cornified envelope	cytosol	0	15033990
+R-HSA-6810894	2	Envoplakin, periplakin, involucrin, SPR binding mediated by TGM1 crosslinking	BlackBoxEvent	Formation of the cornified envelope	cytosol/plasma membrane	0	10588656
+R-HSA-8942224	2	Filaggrin binds Keratin tonofilament:Desmosome	Reaction	Formation of the cornified envelope	cytosol/plasma membrane	0	7543090
+R-HSA-6810357	4	Fillagrin and keratin intermediate filaments polymerize forming a network	Polymerisation	Formation of the cornified envelope	plasma membrane	0	7543090
+R-HSA-8849857	3	KLK5 cleaves and activates CELA2	Reaction	Formation of the cornified envelope	extracellular region	0	17596512
+R-HSA-8850831	3	KLK5 cleaves and activates KLK8	Reaction	Formation of the cornified envelope	extracellular region	0	20940292
+R-HSA-6814374	2	Kazrin binds periplakin	Reaction	Formation of the cornified envelope	cytosol	0	15337775
+R-HSA-6789310	2	LIPs hydrolyse TG to DAG and RCOOH	Reaction	Formation of the cornified envelope	extracellular region	0	17562024
+R-HSA-6810937	2	Lamellar bodies bind the early cornified envelope	Reaction	Formation of the cornified envelope	cytosol/plasma membrane	0	12902340
+R-HSA-6814298	2	Late envelope proteins bind cornified envelope:CDSN	Reaction	Formation of the cornified envelope	cytosol/plasma membrane	0	10771479
+R-HSA-8849797	3	Membrane proteases cleave Profilaggrin producing Filaggrin	Reaction	Formation of the cornified envelope	cytosol/plasma membrane	0	11380615
+R-HSA-6814695	2	PERP binds desmosomes	Reaction	Formation of the cornified envelope	plasma membrane	0	15797384
+R-HSA-6814764	2	Plasma membrane resorption	BlackBoxEvent	Formation of the cornified envelope	cornified envelope/plasma membrane	0	10411887
+R-HSA-6811539	2	Reinforcement of the Cornified Envelope	BlackBoxEvent	Formation of the cornified envelope	cytosol/plasma membrane	0	10066784
+R-HSA-8849646	2	SPINK5(490-624) binds KLK5	Reaction	Formation of the cornified envelope	extracellular region	0	17596512
+R-HSA-8850786	2	SPINK6 binds KLK12	Reaction	Formation of the cornified envelope	extracellular region	0	21439340
+R-HSA-8850797	2	SPINK6 binds KLK13	Reaction	Formation of the cornified envelope	extracellular region	0	21439340
+R-HSA-8850777	2	SPINK6 binds KLK14	Reaction	Formation of the cornified envelope	extracellular region	0	20667819
+R-HSA-8850794	2	SPINK6 binds KLK5	Reaction	Formation of the cornified envelope	extracellular region	0	20667819
+R-HSA-8850818	2	SPINK9 binds KLK5	Reaction	Formation of the cornified envelope	extracellular region	0	19190773
+R-HSA-8849826	2	ST14 hydrolyzes and activates KLK5	Reaction	Formation of the cornified envelope	extracellular region/plasma membrane	1	18843291
+R-HSA-6810899	2	TGM1 and involucrin bind the plasma membrane	Reaction	Formation of the cornified envelope	cytosol/plasma membrane	0	10196183
+R-HSA-9830368	1	Expression of EMX2 in the nephric duct	BlackBoxEvent	Formation of the nephric duct	nucleoplasm	1	
+R-HSA-9830371	1	Expression of GATA3 in the nephric duct	BlackBoxEvent	Formation of the nephric duct	nucleoplasm	1	
+R-HSA-9830372	1	Expression of ID4 in the nephric duct	BlackBoxEvent	Formation of the nephric duct	nucleoplasm	1	
+R-HSA-9830356	3	Expression of LHX1 (LIM1) in the nephric duct	BlackBoxEvent	Formation of the nephric duct	nucleoplasm	2	28674456
+R-HSA-9830376	1	Expression of MECOM (EVI1) in the nephric duct	BlackBoxEvent	Formation of the nephric duct	nucleoplasm	1	
+R-HSA-9830475	1	Expression of NPNT in the nephric duct	BlackBoxEvent	Formation of the nephric duct	extracellular region/nucleoplasm	1	
+R-HSA-9830435	1	Expression of PAX2 in the nephric duct	BlackBoxEvent	Formation of the nephric duct	nucleoplasm	1	
+R-HSA-9830373	1	Expression of PCDH19 in the nephric duct	BlackBoxEvent	Formation of the nephric duct	nucleoplasm/plasma membrane	1	
+R-HSA-9830362	1	Expression of PLAC8 in the nephric duct	BlackBoxEvent	Formation of the nephric duct	nucleoplasm	1	
+R-HSA-9830480	1	Expression of RET in the nephric duct	BlackBoxEvent	Formation of the nephric duct	nucleoplasm/plasma membrane	1	
+R-HSA-9830365	1	Expression of WFDC2 in the nephric duct	BlackBoxEvent	Formation of the nephric duct	extracellular region/nucleoplasm	1	
+R-HSA-9830418	1	GATA3 binds the LHX1 gene	Reaction	Formation of the nephric duct	nucleoplasm	1	
+R-HSA-9830423	1	GATA3 binds the RET gene	Reaction	Formation of the nephric duct	nucleoplasm	1	
+R-HSA-9830668	1	LHX1 binds the NPNT gene	Reaction	Formation of the nephric duct	nucleoplasm	1	
+R-HSA-9830461	1	PAX2 binds the EMX2 gene	Reaction	Formation of the nephric duct	nucleoplasm	1	
+R-HSA-9831425	1	PAX2 binds the PLAC8 gene	Reaction	Formation of the nephric duct	nucleoplasm	1	
+R-HSA-9833063	1	Expression of GBX2 in posterior neural plate	BlackBoxEvent	Formation of the posterior neural plate	nucleoplasm	1	20074535
+R-HSA-9832988	1	Expression of SOX2 in posterior neural plate	BlackBoxEvent	Formation of the posterior neural plate	nucleoplasm	1	
+R-HSA-9830969	1	EYA1, PAX2, and HOX11 paralog bind the GDNF gene	Reaction	Formation of the ureteric bud	nucleoplasm	1	
+R-HSA-9830917	1	EYA1, PAX2, and HOX11 paralog bind the SIX2 gene	Reaction	Formation of the ureteric bud	nucleoplasm	1	
+R-HSA-9830945	1	Expression of EYA1 in metanephric mesenchyme	BlackBoxEvent	Formation of the ureteric bud	nucleoplasm	1	
+R-HSA-9830765	1	Expression of GDNF in metanephric mesenchyme	BlackBoxEvent	Formation of the ureteric bud	extracellular region/nucleoplasm	1	
+R-HSA-9831017	1	Expression of GREM1 in metanephric mesenchyme	BlackBoxEvent	Formation of the ureteric bud	extracellular region/nucleoplasm	1	
+R-HSA-9831034	1	Expression of PAX2 in metanephric mesenchyme	BlackBoxEvent	Formation of the ureteric bud	nucleoplasm	1	
+R-HSA-9831057	1	Expression of SALL1 in metanephric mesenchyme	BlackBoxEvent	Formation of the ureteric bud	nucleoplasm	1	
+R-HSA-9831011	1	Expression of SIX1 in metanephric mesenchyme	BlackBoxEvent	Formation of the ureteric bud	nucleoplasm	1	
+R-HSA-9831006	1	Expression of SIX2 in metanephric mesenchyme	BlackBoxEvent	Formation of the ureteric bud	nucleoplasm	1	
+R-HSA-9830762	1	Expression of WNT11 in the nephric duct	BlackBoxEvent	Formation of the ureteric bud	extracellular region/nucleoplasm	1	
+R-HSA-9830754	1	GDNF from the metanephric mesenchyme binds RET:GFRA1 on the nephric duct	Reaction	Formation of the ureteric bud	plasma membrane	1	
+R-HSA-9831908	1	GREM1 binds BMP4	Reaction	Formation of the ureteric bud	extracellular region	1	
+R-HSA-9830951	1	NPNT from the nephric duct binds ITGA8 on the metanephric mesenchyme	Reaction	Formation of the ureteric bud	plasma membrane	2	
+R-HSA-9010898	3	ROBO2 binds SLIT2	Reaction	Formation of the ureteric bud	plasma membrane	1	
+R-HSA-9756671	3	EOMES and TBXT bind the NANOG gene	Reaction	Germ layer formation at gastrulation	nucleoplasm	1	
+R-HSA-9756670	3	EOMES and TBXT bind the POU5F1 (OCT4) gene	Reaction	Germ layer formation at gastrulation	nucleoplasm	1	
+R-HSA-9756661	3	EOMES and TBXT bind the SOX2 gene	Reaction	Germ layer formation at gastrulation	nucleoplasm	1	
+R-HSA-452353	3	Expression of EOMES in the primitive streak	BlackBoxEvent	Germ layer formation at gastrulation	nucleoplasm	1	15110706
+R-HSA-480378	3	Expression of Goosecoid (GSC) in the primitive streak	BlackBoxEvent	Germ layer formation at gastrulation	nucleoplasm	1	17068183
+R-HSA-9758501	3	Expression of MIXL1 in the primitive streak	BlackBoxEvent	Germ layer formation at gastrulation	nucleoplasm	1	21245162
+R-HSA-452331	3	Expression of TBXT (T, Brachyury) in the primitive streak	BlackBoxEvent	Germ layer formation at gastrulation	nucleoplasm	1	17068183
+R-HSA-9754191	3	LEF1 or TCF7 (TCF1), CTNNB1, and TBPL2 (TRF3) bind the TBXT (T, Brachyury) gene	Reaction	Germ layer formation at gastrulation	nucleoplasm	1	25921273
+R-HSA-9754480	3	p-2S-SMAD2,3:SMAD4, CTNNB1, and TBPL2 bind FOXH1:SMAD3:EOMES gene	Reaction	Germ layer formation at gastrulation	nucleoplasm	1	21245162
+R-HSA-9756948	3	p-2S-SMAD2,3:SMAD4, p-2S-SMAD2,3:TRIM33, CTNNB1, EOMES, and TBPL2 bind FOXH1:SMAD3:GSC gene	Reaction	Germ layer formation at gastrulation	nucleoplasm	1	21245162
+R-HSA-9756724	3	p-2S-SMAD2,3:TRIM33, p-2S-SMAD2,3:SMAD4, CTNNB1, EOMES, and TBPL2 bind FOXH1:MIXL1 gene	Reaction	Germ layer formation at gastrulation	nucleoplasm	1	21245162
+R-HSA-428536	3	ARHGAP39 (Vilse) binds ROBO1:SLIT2	Reaction	Inactivation of CDC42 and RAC1	cytosol/plasma membrane	1	
+R-HSA-428533	4	Inactivation of CDC42	Reaction	Inactivation of CDC42 and RAC1	cytosol/plasma membrane	1	
+R-HSA-428522	5	Inactivation of RAC1	Reaction	Inactivation of CDC42 and RAC1	cytosol/plasma membrane	1	
+R-HSA-376145	3	SRGAP binds ROBO1:SLIT2	Reaction	Inactivation of CDC42 and RAC1	cytosol/plasma membrane	1	
+R-HSA-373739	2	Ankyrins link voltage-gated sodium and potassium channels to spectrin and L1	Reaction	Interaction between L1 and Ankyrins	plasma membrane	1	
+R-HSA-374675	2	L1 dimer binds Ankyrin	Reaction	Interaction between L1 and Ankyrins	cytosol/plasma membrane	1	
+R-HSA-392751	2	L1 linked to actin cytoskeleton by ankyrin	Reaction	Interaction between L1 and Ankyrins	cytosol/plasma membrane	0	11222639
+R-HSA-445076	2	Phosphorylation of Y1229 in L1	Reaction	Interaction between L1 and Ankyrins	cytosol/plasma membrane	0	16597699
+R-HSA-6809663	2	Formation of hair keratin fibres	Polymerisation	Keratinization	cytosol	0	16382671
+R-HSA-6806629	2	Formation of tonofilament bundles	Polymerisation	Keratinization	cytosol	0	15373777
+R-HSA-6806610	2	Keratin filament formation	Polymerisation	Keratinization	cytosol	0	9468612
+R-HSA-6809393	2	Keratin filaments bind cell-cell adhesion complexes	Reaction	Keratinization	cytosol/plasma membrane	0	23481192
+R-HSA-6806613	2	Keratin tetramers bind to form unit length filaments	Reaction	Keratinization	cytosol	0	1691188
+R-HSA-6805546	2	Keratin type I binds keratin type II	Reaction	Keratinization	cytosol	0	1694855
+R-HSA-6805573	2	Keratin type I/type II heterodimers form tetramers	Reaction	Keratinization	cytosol	0	1691188
+R-HSA-374672	2	Cis-heterodimerization of L1 and Axonin-1	Reaction	L1CAM interactions	plasma membrane	1	
+R-HSA-443784	2	Cis-heterodimerization of L1 and Contactin-1/F3/F11	Reaction	L1CAM interactions	plasma membrane	1	
+R-HSA-443780	2	Cis-heterodimerization of L1 and DM-GRASP/ALCAM/BEN	Reaction	L1CAM interactions	plasma membrane	1	
+R-HSA-437234	2	Heat-Stable Antigen binds L1	Reaction	L1CAM interactions	plasma membrane	1	
+R-HSA-443778	2	Interaction of L1 with Laminin-1	Reaction	L1CAM interactions	extracellular region/plasma membrane	1	
+R-HSA-374683	2	Interaction of L1 with Neurocan	Reaction	L1CAM interactions	plasma membrane	1	
+R-HSA-374673	2	L1 binds RanBPM	Reaction	L1CAM interactions	cytosol/plasma membrane	0	16000162
+R-HSA-8933328	2	LYPLA2 hydrolyses PALM-C3,4-GAP43	Reaction	L1CAM interactions	cytosol/plasma membrane	0	14978216
+R-HSA-443817	2	Phosphorylation of L1 by EPHB2	Reaction	L1CAM interactions	cytosol/plasma membrane	1	
+R-HSA-5682826	2	LGI1 binds ADAM11	Reaction	LGI-ADAM interactions	extracellular region/plasma membrane	0	18974846
+R-HSA-5682794	2	LGI1 binds ADAM22 and ADAM23	Reaction	LGI-ADAM interactions	extracellular region/plasma membrane	0	16990550
+R-HSA-5682769	2	LGI2 binds ADAM22,23	Reaction	LGI-ADAM interactions	extracellular region/plasma membrane	0	21829378
+R-HSA-5682802	2	LGI3 binds ADAM22,23,synatxin1	Reaction	LGI-ADAM interactions	extracellular region/plasma membrane	0	17387609
+R-HSA-5682709	2	LGI4 binds ADAM22,23,11	Reaction	LGI-ADAM interactions	extracellular region/plasma membrane	0	18974846
+R-HSA-9820853	1	AGO2 binds maternal endosiRNA	Reaction	M-decay: degradation of maternal mRNAs by maternally stored factors	cytosol	1	
+R-HSA-9820842	1	AGO2:endosiRNA hydrolyzes maternal mRNA in the zygote	Reaction	M-decay: degradation of maternal mRNAs by maternally stored factors	cytosol	1	
+R-HSA-9817692	1	BTG4 binds CNOT7 of the CCR4-NOT complex, PABPN1L, and eIF4E of the mRNP	Reaction	M-decay: degradation of maternal mRNAs by maternally stored factors	cytosol	1	32502391
+R-HSA-9822311	1	CCR4-NOT deadenylates mRNA in CCR4-NOT:BTG4:PABPN1L:mRNP	Reaction	M-decay: degradation of maternal mRNAs by maternally stored factors	cytosol	1	
+R-HSA-9822335	1	CCR4-NOT(CNOT6L) deadenylates mRNA in CCR4-NOT(CNOT6L):ZFP36L2:mRNA	Reaction	M-decay: degradation of maternal mRNAs by maternally stored factors	cytosol	1	
+R-HSA-9820840	1	DICER1 hydrolyzes maternal mRNA:lncRNA to yield endosiRNA	BlackBoxEvent	M-decay: degradation of maternal mRNAs by maternally stored factors	cytosol	1	
+R-HSA-9819200	1	ZFP36L2 binds CNOT6L of CCR4-CNOT complex and an AU-rich element in mRNA	Reaction	M-decay: degradation of maternal mRNAs by maternally stored factors	cytosol	1	
+R-HSA-448951	2	Activation of p38 alpha/beta MAPK	BlackBoxEvent	Myogenesis	plasma membrane	1	
+R-HSA-376121	2	Bnip2 interacts with CDO complex	Reaction	Myogenesis	cytosol/plasma membrane	1	
+R-HSA-375138	2	CDO binds BOC	Reaction	Myogenesis	plasma membrane	0	11782431
+R-HSA-375140	2	CDO binds promyogenic cadherins	Reaction	Myogenesis	plasma membrane	0	12634428
+R-HSA-448962	2	Heterodimerization of E proteins with Myod	Reaction	Myogenesis	nucleoplasm	1	
+R-HSA-449200	2	Interaction of ABL1 with CDO complex	Reaction	Myogenesis	cytosol/plasma membrane	1	
+R-HSA-376119	2	Interaction of Bnip-2 with Cdc42	Reaction	Myogenesis	cytosol/plasma membrane	1	
+R-HSA-448963	2	Interaction of MyoD:E protein with MEF2	Reaction	Myogenesis	nucleoplasm	0	9418854
+R-HSA-448957	2	Interaction of p38 MAPK with JLP	Reaction	Myogenesis	cytosol/plasma membrane	1	
+R-HSA-376117	2	JLP interacts with CDO complex	Reaction	Myogenesis	cytosol/plasma membrane	1	
+R-HSA-375141	2	Neogenin:Netrin-3 binds CDO complex	Reaction	Myogenesis	plasma membrane	1	
+R-HSA-448958	2	Nuclear translocation of p38 MAPK	BlackBoxEvent	Myogenesis	plasma membrane	0	10601328
+R-HSA-448948	2	Phosphorylation of E proteins by p38 MAPK	Reaction	Myogenesis	nuclear envelope	1	
+R-HSA-448955	2	Phosphorylation of MEF2 proteins by p38	Reaction	Myogenesis	nucleoplasm	0	10330143
+R-HSA-391871	3	Autophosphorylation of NCAM1 bound Fyn	Reaction	NCAM signaling for neurite out-growth	cytosol/plasma membrane	1	
+R-HSA-391868	2	Dephosphorylation of NCAM1 bound pFyn	Reaction	NCAM signaling for neurite out-growth	cytosol/plasma membrane	1	
+R-HSA-198756	5	ERK1/2 phosphorylates MSK1	Reaction	NCAM signaling for neurite out-growth	nucleoplasm	0	9687510
+R-HSA-391867	2	Fyn binds NCAM1	Reaction	NCAM signaling for neurite out-growth	cytosol/plasma membrane	1	
+R-HSA-199935	2	MSK1 activates CREB	Reaction	NCAM signaling for neurite out-growth	nucleoplasm	0	9687510
+R-HSA-419033	3	NCAM1 binds FGFR-1	Reaction	NCAM signaling for neurite out-growth	plasma membrane	1	
+R-HSA-391872	2	NCAM1 cis-homophilic interaction	Reaction	NCAM signaling for neurite out-growth	plasma membrane	1	
+R-HSA-375161	2	NCAM1 trans-homophilic interaction	Reaction	NCAM signaling for neurite out-growth	plasma membrane	1	
+R-HSA-392054	2	NCAM1:pFAK:Grb2:Sos-mediated nucleotide exchange of Ras	Reaction	NCAM signaling for neurite out-growth	cytosol/plasma membrane	0	8493579
+R-HSA-391866	2	Phosphorylation of FAK by Src kinase	Reaction	NCAM signaling for neurite out-growth	cytosol/plasma membrane	1	
+R-HSA-391865	2	Recruitment of FAK to NCAM1:Fyn in lipid rafts	Reaction	NCAM signaling for neurite out-growth	cytosol/plasma membrane	1	
+R-HSA-392051	2	Recruitment of Grb2 to pFAK:NCAM1	Reaction	NCAM signaling for neurite out-growth	cytosol/plasma membrane	0	12700044
+R-HSA-392053	2	SOS binds Grb2 bound to pFAK:NCAM1	Reaction	NCAM signaling for neurite out-growth	cytosol/plasma membrane	0	12700044
+R-HSA-375149	2	Interaction of NCAM1 with GFRalpha-1	Reaction	NCAM1 interactions	plasma membrane	1	
+R-HSA-375154	2	Interaction of NCAM1 with Major prion protein (PrP)	Reaction	NCAM1 interactions	plasma membrane	1	
+R-HSA-375148	2	Interaction of NCAM1 with Neurocan	Reaction	NCAM1 interactions	plasma membrane	1	
+R-HSA-375155	2	Interaction of NCAM1 with agrin	Reaction	NCAM1 interactions	extracellular region/plasma membrane	1	
+R-HSA-375151	3	Interaction of NCAM1 with collagens	Reaction	NCAM1 interactions	extracellular region/plasma membrane	0	20017013
+R-HSA-375157	2	Interaction of NCAM1 with contactin-2	Reaction	NCAM1 interactions	plasma membrane	1	
+R-HSA-375144	2	Interaction of NCAM1:GFRalpha-1 with GDNF	Reaction	NCAM1 interactions	extracellular region/plasma membrane	1	
+R-HSA-375160	2	NCAM1 binds to ATP	Reaction	NCAM1 interactions	extracellular region/plasma membrane	0	8262246
+R-HSA-525833	2	NCAM1 interacts with T- and L-type VDCC	Reaction	NCAM1 interactions	plasma membrane	1	
+R-HSA-422454	2	Polysialylation of NCAM1	Reaction	NCAM1 interactions	Golgi membrane	0	12765789
+R-HSA-9979703	1	DLL4 positively regulates expression of FLT1 (VEGFR1)	BlackBoxEvent	NOTCH signaling regulates gene expression in endothelial stalk cells	nucleoplasm	0	17692341
+R-HSA-9979297	1	HEY1 and SP1 bind the KDR (VEGFR2) gene	Reaction	NOTCH signaling regulates gene expression in endothelial stalk cells	nucleoplasm	0	16782059
+R-HSA-1912388	2	NICD1 displaces co-repressor complex from RBPJ (CSL)	Reaction	NOTCH signaling regulates gene expression in endothelial stalk cells	nucleoplasm	1	10713164
+R-HSA-1912394	2	NICD1 in complex with RBPJ (CSL) recruits MAML	Reaction	NOTCH signaling regulates gene expression in endothelial stalk cells	nucleoplasm	0	12050117
+R-HSA-157926	2	NICD1 traffics to nucleus	Reaction	NOTCH signaling regulates gene expression in endothelial stalk cells	nuclear envelope	1	9604939
+R-HSA-4396347	3	NOTCH1 Coactivator Complex binds HES1 promoter	Reaction	NOTCH signaling regulates gene expression in endothelial stalk cells	nucleoplasm	1	7566092
+R-HSA-9979248	1	NOTCH1 Coactivator Complex binds the HEY1 gene	Reaction	NOTCH signaling regulates gene expression in endothelial stalk cells	nucleoplasm	1	10964718
+R-HSA-1980047	4	NOTCH1 stimulates HES1 transcription	BlackBoxEvent	NOTCH signaling regulates gene expression in endothelial stalk cells	nucleoplasm	1	7566092
+R-HSA-9979302	1	NOTCH1 stimulates HEY1 transcription	BlackBoxEvent	NOTCH signaling regulates gene expression in endothelial stalk cells	nucleoplasm	1	17692341
+R-HSA-9832209	1	Expression of DLL1 during nephron development	BlackBoxEvent	Nephron development	nucleoplasm/plasma membrane	1	
+R-HSA-9832687	1	Expression of HNF4A during nephron development	BlackBoxEvent	Nephron development	nucleoplasm	1	
+R-HSA-9832183	1	Expression of IRX1 during nephron development	BlackBoxEvent	Nephron development	nucleoplasm	1	
+R-HSA-9832208	1	Expression of IRX2 during nephron development	BlackBoxEvent	Nephron development	nucleoplasm	1	
+R-HSA-9832187	1	Expression of JAG1 during nephron development	BlackBoxEvent	Nephron development	nucleoplasm/plasma membrane	1	
+R-HSA-9832205	1	Expression of LFNG during nephron development	BlackBoxEvent	Nephron development	Golgi membrane/nucleoplasm	1	
+R-HSA-9832340	1	Expression of LHX1 during nephron development	BlackBoxEvent	Nephron development	nucleoplasm	1	
+R-HSA-9832230	1	Expression of POU3F3 during nephron development	BlackBoxEvent	Nephron development	nucleoplasm	1	
+R-HSA-9832331	1	Expression of WNT4 during nephron development	BlackBoxEvent	Nephron development	extracellular region/nucleoplasm	1	
+R-HSA-9833362	1	Expression of WNT9B during nephron development	BlackBoxEvent	Nephron development	extracellular region/nucleoplasm	1	
+R-HSA-9832083	1	HNF1B binds the DLL1 gene	Reaction	Nephron development	nucleoplasm	1	
+R-HSA-9832665	1	HNF1B binds the HNF4A gene	Reaction	Nephron development	nucleoplasm	1	
+R-HSA-9832123	1	HNF1B binds the IRX1 gene	Reaction	Nephron development	nucleoplasm	1	
+R-HSA-9832112	1	HNF1B binds the IRX2 gene	Reaction	Nephron development	nucleoplasm	1	
+R-HSA-9832075	1	HNF1B binds the LFNG gene	Reaction	Nephron development	nucleoplasm	1	
+R-HSA-9833363	1	HNF1B binds the WNT9B gene	Reaction	Nephron development	nucleoplasm	1	
+R-HSA-9832334	1	WT1 binds the PAX2 gene	Reaction	Nephron development	nucleoplasm	1	
+R-HSA-373713	3	DCC heterodimerizes with UNC-5:Netrin-1	Reaction	Netrin mediated repulsion signals	plasma membrane	0	12810718
+R-HSA-418859	3	Phosphorylation of Unc5C	Reaction	Netrin mediated repulsion signals	cytosol/plasma membrane	1	
+R-HSA-418863	2	Shp2 binds pUnc5C	Reaction	Netrin mediated repulsion signals	cytosol/plasma membrane	1	
+R-HSA-373751	3	UNC-5 binds Netrin-1	Reaction	Netrin mediated repulsion signals	extracellular region/plasma membrane	0	12810718
+R-HSA-374663	2	DCC interaction with Ezrin	Reaction	Netrin-1 signaling	plasma membrane	0	16762451
+R-HSA-373715	4	DCC interaction with ROBO1	Reaction	Netrin-1 signaling	plasma membrane	1	
+R-HSA-374665	3	DCC interaction with SIAH1	Reaction	Netrin-1 signaling	cytosol/plasma membrane	0	9858595
+R-HSA-374667	3	DCC interaction with SIAH2	Reaction	Netrin-1 signaling	cytosol/plasma membrane	0	9858595
+R-HSA-593672	2	Myosin-X binds DCC/Neogenin	Reaction	Netrin-1 signaling	cytosol/plasma membrane	1	
+R-HSA-374689	2	Neogenin binds Netrin-1	Reaction	Netrin-1 signaling	extracellular region/plasma membrane	1	
+R-HSA-374692	2	Neogenin binds repulsive guidance molecules (RGDs)	Reaction	Netrin-1 signaling	plasma membrane	1	
+R-HSA-593685	2	Netrin-4 binds DCC/UNC5A	Reaction	Netrin-1 signaling	plasma membrane	0	17174565
+R-HSA-622357	2	PIKE-L interaction with UNC5B	Reaction	Netrin-1 signaling	cytosol/plasma membrane	1	
+R-HSA-374664	2	Phosphorylation and activation of Ezrin	Reaction	Netrin-1 signaling	cytosol/plasma membrane	0	12154370
+R-HSA-374662	3	Translocation of Ezrin to plasma membrane	Reaction	Netrin-1 signaling	cytosol/plasma membrane	0	12154370
+R-HSA-437243	2	Doublecortin binds phosphorylated neurofascin	Reaction	Neurofascin interactions	cytosol/plasma membrane	1	
+R-HSA-373730	2	Neurofascin and NrCAM heterodimerization	Reaction	Neurofascin interactions	plasma membrane	0	8922386
+R-HSA-373729	2	Neurofascin binds Ankyrin-G	Reaction	Neurofascin interactions	cytosol/plasma membrane	1	
+R-HSA-373733	2	Neurofascin binds contactin-1:CASPR complex	Reaction	Neurofascin interactions	plasma membrane	1	
+R-HSA-373738	2	Neurofascin interacts with syntenin-1	Reaction	Neurofascin interactions	cytosol/plasma membrane	0	11152476
+R-HSA-445091	2	Phosphorylation of Neurofascin	Reaction	Neurofascin interactions	cytosol/plasma membrane	1	
+R-HSA-443774	2	Trans-homodimerization of Neurofascin	Reaction	Neurofascin interactions	plasma membrane	0	9371782
+R-HSA-447030	2	NrCAM binds Ankyrin-G	Reaction	NrCAM interactions	cytosol/plasma membrane	1	
+R-HSA-549060	2	NrCAM binds Neuropilin-2	Reaction	NrCAM interactions	plasma membrane	1	
+R-HSA-445067	2	NrCAM binds axonin-1	Reaction	NrCAM interactions	plasma membrane	1	
+R-HSA-376134	2	NrCAM binds synapse-associated proteins	Reaction	NrCAM interactions	plasma membrane	1	
+R-HSA-416683	2	SEMA3E binds to PLXND1	Reaction	Other semaphorin interactions	extracellular region/plasma membrane	0	15550623
+R-HSA-416690	2	SEMA4A binds to PLXND1	Reaction	Other semaphorin interactions	plasma membrane	0	17318185
+R-HSA-373746	2	SEMA4D interacts with CD45	Reaction	Other semaphorin interactions	plasma membrane	0	10648410
+R-HSA-373748	2	SEMA4D interacts with CD72	Reaction	Other semaphorin interactions	plasma membrane	0	11114375
+R-HSA-416698	2	SEMA5A binds to PLXNB3	Reaction	Other semaphorin interactions	plasma membrane	0	15218527
+R-HSA-416723	2	SEMA6A binds to PLXNA2 and PLXNA4	Reaction	Other semaphorin interactions	plasma membrane	1	
+R-HSA-416725	2	SEMA6D binds to PLXNA1:TREM2:DAP12	Reaction	Other semaphorin interactions	plasma membrane	0	16715077
+R-HSA-434989	2	SEMA7A binds to PLXNC1	Reaction	Other semaphorin interactions	plasma membrane	0	10520995
+R-HSA-434990	2	SEMA7A binds to integrin alpha1beta1	Reaction	Other semaphorin interactions	plasma membrane	1	
+R-HSA-452701	5	Expression of DPPA4	BlackBoxEvent	POU5F1 (OCT4), SOX2, NANOG activate genes related to proliferation	nucleoplasm	0	16153702
+R-HSA-480509	6	Expression of EPHA1	BlackBoxEvent	POU5F1 (OCT4), SOX2, NANOG activate genes related to proliferation	nucleoplasm/plasma membrane	0	16153702
+R-HSA-480515	6	Expression of FGF2	BlackBoxEvent	POU5F1 (OCT4), SOX2, NANOG activate genes related to proliferation	extracellular region/nucleoplasm	0	10209961
+R-HSA-452750	7	Expression of FOXD3	BlackBoxEvent	POU5F1 (OCT4), SOX2, NANOG activate genes related to proliferation	nucleoplasm	0	16153702
+R-HSA-452958	5	Expression of SALL1	BlackBoxEvent	POU5F1 (OCT4), SOX2, NANOG activate genes related to proliferation	nucleoplasm	0	11751684
+R-HSA-452515	6	Expression of STAT3	BlackBoxEvent	POU5F1 (OCT4), SOX2, NANOG activate genes related to proliferation	cytosol/nucleoplasm	0	11855863
+R-HSA-452338	6	Expression of TDGF1 (CRIPTO)	BlackBoxEvent	POU5F1 (OCT4), SOX2, NANOG activate genes related to proliferation	nucleoplasm/plasma membrane	0	16153702
+R-HSA-480470	6	Expression of ZIC3	BlackBoxEvent	POU5F1 (OCT4), SOX2, NANOG activate genes related to proliferation	nucleoplasm	0	14681828
+R-HSA-2972975	2	POU5F1 (OCT4), SOX2, NANOG Bind the SALL1 Promoter	Reaction	POU5F1 (OCT4), SOX2, NANOG activate genes related to proliferation	nucleoplasm	0	16153702
+R-HSA-6800120	2	POU5F1 (OCT4), SOX2, NANOG bind DPPA4 gene	Reaction	POU5F1 (OCT4), SOX2, NANOG activate genes related to proliferation	nucleoplasm	0	16153702
+R-HSA-2972967	3	POU5F1 (OCT4), SOX2, NANOG bind the EPHA1 promoter	Reaction	POU5F1 (OCT4), SOX2, NANOG activate genes related to proliferation	nucleoplasm	0	16153702
+R-HSA-2972960	2	POU5F1 (OCT4), SOX2, NANOG bind the FGF2 promoter	Reaction	POU5F1 (OCT4), SOX2, NANOG activate genes related to proliferation	nucleoplasm	0	16153702
+R-HSA-2972964	2	POU5F1 (OCT4), SOX2, NANOG bind the FOXD3 promoter	Reaction	POU5F1 (OCT4), SOX2, NANOG activate genes related to proliferation	nucleoplasm	0	16153702
+R-HSA-2972956	2	POU5F1 (OCT4), SOX2, NANOG bind the STAT3 promoter	Reaction	POU5F1 (OCT4), SOX2, NANOG activate genes related to proliferation	nucleoplasm	0	16153702
+R-HSA-2972962	2	POU5F1 (OCT4), SOX2, NANOG bind the TDGF1 promoter	Reaction	POU5F1 (OCT4), SOX2, NANOG activate genes related to proliferation	nucleoplasm	0	16153702
+R-HSA-2972978	2	POU5F1 (OCT4), SOX2, NANOG bind the ZIC3 promoter	Reaction	POU5F1 (OCT4), SOX2, NANOG activate genes related to proliferation	nucleoplasm	0	16153702
+R-HSA-2972979	2	POU5F1 (OCT4), NANOG bind the CDX2 promoter	Reaction	POU5F1 (OCT4), SOX2, NANOG repress genes related to differentiation	nucleoplasm	0	16153702
+R-HSA-2972952	2	POU5F1 (OCT4), NANOG bind the GATA6 promoter	Reaction	POU5F1 (OCT4), SOX2, NANOG repress genes related to differentiation	nucleoplasm	0	16153702
+R-HSA-2972977	2	POU5F1 (OCT4), SOX2, NANOG bind the DKK1 promoter	Reaction	POU5F1 (OCT4), SOX2, NANOG repress genes related to differentiation	nucleoplasm	0	16153702
+R-HSA-2972949	2	POU5F1 (OCT4), SOX2, NANOG bind the EOMES promoter	Reaction	POU5F1 (OCT4), SOX2, NANOG repress genes related to differentiation	nucleoplasm	0	10716450
+R-HSA-2972948	2	POU5F1 (OCT4), SOX2, NANOG bind the GSC promoter	Reaction	POU5F1 (OCT4), SOX2, NANOG repress genes related to differentiation	nucleoplasm	0	16153702
+R-HSA-2972966	2	POU5F1 (OCT4), SOX2, NANOG bind the HHEX promoter	Reaction	POU5F1 (OCT4), SOX2, NANOG repress genes related to differentiation	nucleoplasm	0	10804184
+R-HSA-2972965	2	POU5F1 (OCT4), SOX2, NANOG bind the TSC22D1 promoter	Reaction	POU5F1 (OCT4), SOX2, NANOG repress genes related to differentiation	nucleoplasm	0	15881652
+R-HSA-8855564	4	2x p-5Y-RET:GDNF:GFRA complexes bind FRS2	Reaction	RET signaling	extracellular region/plasma membrane	0	11360177
+R-HSA-8854899	3	2x p-5Y-RET:GDNF:GFRA complexes bind GRB2-1:SOS1	Reaction	RET signaling	cytosol/extracellular region/plasma membrane	0	10995764
+R-HSA-8853753	3	2x p-5Y-RET:GDNF:GFRA complexes bind GRB7,10	Reaction	RET signaling	cytosol/extracellular region/plasma membrane	0	7665556
+R-HSA-8853755	3	2x p-5Y-RET:GDNF:GFRA complexes bind PLCgamma1	Reaction	RET signaling	cytosol/extracellular region/plasma membrane	0	8628282
+R-HSA-8855915	3	2x p-5Y-RET:GDNF:GFRA complexes bind RET interactors	Reaction	RET signaling	cytosol/extracellular region/plasma membrane	0	11000521
+R-HSA-8853737	3	2x p-5Y-RET:GDNF:GFRA complexes bind SHC1	Reaction	RET signaling	cytosol/extracellular region/plasma membrane	0	8663426
+R-HSA-8855747	3	2x p-5Y-RET:GDNF:GFRA complexes bind SRC1, RAP1GAP	Reaction	RET signaling	cytosol/extracellular region/plasma membrane	0	14766744
+R-HSA-8855617	3	2x p-5Y-RET:GDNF:GFRA complexes binds DOK1,DOK2,DOK4,DOK5,DOK6	Reaction	RET signaling	cytosol/extracellular region/plasma membrane	0	11470823
+R-HSA-8853734	4	2x p-5Y-RET:GDNF:GFRA complexes:p-Y349,Y350,Y427-SHC1 binds GRB2-1:SOS1	Reaction	RET signaling	cytosol/extracellular region/plasma membrane	0	10995764
+R-HSA-8853800	3	ARTN binds RET:GFRA1,GFRA3	Reaction	RET signaling	extracellular region/plasma membrane	0	9883723
+R-HSA-8853774	3	GAB in p-5Y-RET:GDNF:GFRA complexes is phosphorylated	BlackBoxEvent	RET signaling	cytosol/extracellular region/plasma membrane	0	10995764
+R-HSA-8853789	4	GDNF,NRTN bind RET:GFRA1,GFRA2	Reaction	RET signaling	extracellular region/plasma membrane	0	8674117
+R-HSA-8854908	3	PKA phosphorylates RET:GDNF:GFRA dimer	Reaction	RET signaling	cytosol/extracellular region/plasma membrane	0	11886862
+R-HSA-8853801	4	PSPN binds RET:GFRA4	Reaction	RET signaling	extracellular region/plasma membrane	0	9491986
+R-HSA-8871226	4	RET binds GFRA1,GFRA2	Reaction	RET signaling	plasma membrane	0	8674117
+R-HSA-8853745	4	RET binds GFRA1,GFRA3	Reaction	RET signaling	plasma membrane	0	8674117
+R-HSA-8871227	4	RET binds GFRA4	Reaction	RET signaling	plasma membrane	0	9491986
+R-HSA-8853762	3	RET dimerizes	Reaction	RET signaling	extracellular region/plasma membrane	0	11491658
+R-HSA-8853792	3	RET tyrosine phosphorylation	Reaction	RET signaling	cytosol/extracellular region/plasma membrane	0	8637703
+R-HSA-8854981	3	SHC1 in the RET complex is phosphorylated	BlackBoxEvent	RET signaling	cytosol/extracellular region/plasma membrane	0	10995764
+R-HSA-8855508	3	p-5Y-GAB in RET-GRB2-GAB complexes binds PTPN11	Reaction	RET signaling	cytosol/plasma membrane	0	10995764
+R-HSA-8854905	3	p-5Y-GAB in the RET-GRB2-GAB complexes binds p85-PI3K	BlackBoxEvent	RET signaling	cytosol/extracellular region/plasma membrane	0	10448070
+R-HSA-8853793	3	p-5Y-RET complexes bind GRB2	BlackBoxEvent	RET signaling	cytosol/plasma membrane	0	10995764
+R-HSA-8854897	3	p-5Y-RET-GRB2-containing complexes bind GAB1,GAB2	BlackBoxEvent	RET signaling	cytosol/extracellular region/plasma membrane	0	10995764
+R-HSA-9010641	2	AKAP5 recruits PKA to ROBO2	Reaction	ROBO receptors bind AKAP5	cytosol/plasma membrane	1	
+R-HSA-9010643	2	AKAP5 recruits PKC to ROBO2	Reaction	ROBO receptors bind AKAP5	cytosol	1	
+R-HSA-9010646	2	AKAP5 recruits PKC to ROBO3.1	Reaction	ROBO receptors bind AKAP5	plasma membrane	0	25882844
+R-HSA-9010645	2	AKAP5 recruits PPP3CB (PP2BB) to ROBO2	Reaction	ROBO receptors bind AKAP5	plasma membrane	1	
+R-HSA-9010681	2	PKC phosphorylates ROBO3.1	Reaction	ROBO receptors bind AKAP5	plasma membrane	0	25882844
+R-HSA-9010648	3	ROBO2 binds AKAP5	Reaction	ROBO receptors bind AKAP5	plasma membrane	1	
+R-HSA-9010647	3	ROBO3.1 binds AKAP5	Reaction	ROBO receptors bind AKAP5	plasma membrane	0	25882844
+R-HSA-445089	2	Dephosphorylation of pL1 (Y1176)	Reaction	Recycling pathway of L1	cytosol/plasma membrane	0	12082080
+R-HSA-555065	2	Formation of clathrin coated vesicle	Reaction	Recycling pathway of L1	plasma membrane	0	9651214
+R-HSA-443783	2	Interaction of NUMB with L1	Reaction	Recycling pathway of L1	plasma membrane	0	12942088
+R-HSA-374677	2	L1 binds ERM family members	Reaction	Recycling pathway of L1	plasma membrane	1	
+R-HSA-392748	2	L1 binds to AP-2 Clathrin complex	Reaction	Recycling pathway of L1	plasma membrane	0	9651214
+R-HSA-374680	2	L1 trans-homophilic interaction	Reaction	Recycling pathway of L1	plasma membrane	0	19278660
+R-HSA-443779	2	Linkage of L1 with treadmilling F-actin	Reaction	Recycling pathway of L1	cytosol/plasma membrane	0	18478542
+R-HSA-445079	2	Phosphorylation of L1 by ERK	Reaction	Recycling pathway of L1	cytosol	0	10608864
+R-HSA-445084	2	Phosphorylation of L1 by SRC	Reaction	Recycling pathway of L1	cytosol/plasma membrane	0	12082080
+R-HSA-374696	2	Phosphorylation of L1 by p90rsk	Reaction	Recycling pathway of L1	cytosol	1	
+R-HSA-445071	3	Reinsertion of L1 into the plasma membrane	Reaction	Recycling pathway of L1	cytosol/plasma membrane	0	10747093
+R-HSA-373736	2	Shootin-1 links L1 and retrograde actin flow	Reaction	Recycling pathway of L1	cytosol/plasma membrane	1	
+R-HSA-445077	3	Transport of L1 from C-domain to P-domain	Reaction	Recycling pathway of L1	cytosol	1	
+R-HSA-392749	2	Transport of L1 into endosomes	Reaction	Recycling pathway of L1	endosome	0	10804209
+R-HSA-8855237	5	FYN phosphorylates DAB1 in RELN:VLDLR:DAB1:SH3KBP1	Reaction	Reelin signalling pathway	cytosol/extracellular region/plasma membrane	0	16529723
+R-HSA-8855232	3	RELN:VLDLR binds DAB1	Reaction	Reelin signalling pathway	cytosol/extracellular region/plasma membrane	0	12446734
+R-HSA-8855259	3	RELN:VLDLR:DAB1 binds SH3KBP1	Reaction	Reelin signalling pathway	cytosol/extracellular region/plasma membrane	0	23506116
+R-HSA-8854466	3	VLDLR binds RELN	Reaction	Reelin signalling pathway	extracellular region/plasma membrane	0	10571241
+R-HSA-9857574	3	MITF-M dimer binds DIAPH1 gene	Reaction	Regulation of MITF-M dependent genes involved in invasion	nucleoplasm	0	10375532
+R-HSA-9857578	3	MITF-M dimer binds GMPR gene	Reaction	Regulation of MITF-M dependent genes involved in invasion	nucleoplasm	0	19067971
+R-HSA-9856062	3	MITF-M dimer binds the CEACAM1 gene	Reaction	Regulation of MITF-M dependent genes involved in invasion	nucleoplasm	0	21258399
+R-HSA-9856061	3	MITF-M-dependent CEACAM1 expression	BlackBoxEvent	Regulation of MITF-M dependent genes involved in invasion	nucleoplasm/plasma membrane	0	21258399
+R-HSA-9857585	3	MITF-M-dependent DIAPH1 expression	BlackBoxEvent	Regulation of MITF-M dependent genes involved in invasion	cytoplasm/nucleoplasm	0	10375532
+R-HSA-9857590	3	MITF-M-dependent GMPR expression	BlackBoxEvent	Regulation of MITF-M dependent genes involved in invasion	cytoplasm/nucleoplasm	0	17182868
+R-HSA-9854920	3	MITF-M dimer binds SIRT1 promoter	Reaction	Regulation of MITF-M dependent genes involved in metabolism	nucleoplasm	0	15632193
+R-HSA-9854912	3	MITF-M dimer binds the PPARGC1A promoter	Reaction	Regulation of MITF-M dependent genes involved in metabolism	nucleoplasm	0	12944398
+R-HSA-9854906	3	MITF-M-dependent PPARGC1A gene expression	BlackBoxEvent	Regulation of MITF-M dependent genes involved in metabolism	nucleoplasm	0	12808457
+R-HSA-9854916	3	MITF-M-dependent SIRT1 gene expression	BlackBoxEvent	Regulation of MITF-M dependent genes involved in metabolism	nucleoplasm	0	15632193
+R-HSA-9926487	1	MITF-M binds the BRCA1 gene	Reaction	Regulation of MITF-M-dependent genes involved in DNA replication, damage repair and senescence	nucleoplasm	0	21258399
+R-HSA-9926472	1	MITF-M binds the MCM2 gene	Reaction	Regulation of MITF-M-dependent genes involved in DNA replication, damage repair and senescence	nucleoplasm	0	21258399
+R-HSA-9926493	1	MITF-M binds the MCM5 gene	Reaction	Regulation of MITF-M-dependent genes involved in DNA replication, damage repair and senescence	nucleoplasm	0	21258399
+R-HSA-9858713	3	MITF-M dimer binds the LIG1 gene	Reaction	Regulation of MITF-M-dependent genes involved in DNA replication, damage repair and senescence	nucleoplasm	0	20388797
+R-HSA-9858721	3	MITF-M dimer binds the TERT gene	Reaction	Regulation of MITF-M-dependent genes involved in DNA replication, damage repair and senescence	nucleoplasm	0	21258399
+R-HSA-9926521	1	MITF-M-dependent BRCA1 gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in DNA replication, damage repair and senescence	nucleoplasm	0	20388797
+R-HSA-9858729	3	MITF-M-dependent LIG1 expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in DNA replication, damage repair and senescence	nucleoplasm	0	21258399
+R-HSA-9926522	1	MITF-M-dependent MCM2 gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in DNA replication, damage repair and senescence	nucleoplasm	0	21258399
+R-HSA-9926532	1	MITF-M-dependent MCM5 gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in DNA replication, damage repair and senescence	nucleoplasm	0	21258399
+R-HSA-9858734	3	MITF-M-dependent TERT expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in DNA replication, damage repair and senescence	nucleoplasm	0	21258399
+R-HSA-9825754	3	HINT1, SIN3A and HDAC1 bind MITF-M at the BCL2 promoter	Reaction	Regulation of MITF-M-dependent genes involved in apoptosis	nucleoplasm	0	22647378
+R-HSA-9858407	3	MITF-M dependent DICER1 gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in apoptosis	cytosol/nucleoplasm	0	15920759
+R-HSA-9825756	3	MITF-M dimer binds the BCL2 promoter	Reaction	Regulation of MITF-M-dependent genes involved in apoptosis	nucleoplasm	0	12086670
+R-HSA-9858559	3	MITF-M dimer binds the BCL2A1 gene	Reaction	Regulation of MITF-M-dependent genes involved in apoptosis	nucleoplasm	0	21258399
+R-HSA-9857359	3	MITF-M dimer binds the BIRC7 promoter	Reaction	Regulation of MITF-M-dependent genes involved in apoptosis	nucleoplasm	0	17218055
+R-HSA-9858401	3	MITF-M dimer binds the DICER1 gene	Reaction	Regulation of MITF-M-dependent genes involved in apoptosis	cytosol/nucleoplasm	0	15920759
+R-HSA-9858288	3	MITF-M dimer binds the MIR211 promoter	Reaction	Regulation of MITF-M-dependent genes involved in apoptosis	nucleoplasm	0	11208852
+R-HSA-9858287	3	MITF-M dimer binds the TRPM1 gene	Reaction	Regulation of MITF-M-dependent genes involved in apoptosis	nucleoplasm	0	14744763
+R-HSA-9824587	3	MITF-M-dependent BCL2 expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in apoptosis	mitochondrial outer membrane/nuclear envelope	0	12086670
+R-HSA-9858571	3	MITF-M-dependent BCL2A1 gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in apoptosis	cytosol/nucleoplasm	0	21258399
+R-HSA-9857365	3	MITF-M-dependent BIRC7 gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in apoptosis	cytosol/nucleoplasm	0	18451137
+R-HSA-9858297	3	MITF-M-dependent TRPM1 expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in apoptosis	nucleoplasm/plasma membrane	0	11208852
+R-HSA-9858289	3	MITF-M-dependent miR-211 expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in apoptosis	cytosol/nucleoplasm	0	11208852
+R-HSA-9858309	3	miR-211 RISC binds POU3F2 mRNA	Reaction	Regulation of MITF-M-dependent genes involved in apoptosis	cytosol	0	11208852
+R-HSA-9858308	3	miR-211 represses POU3F2 mRNA translation	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in apoptosis	cytosol/nucleoplasm	0	11208852
+R-HSA-9858647	2	HINT1, HDAC1, and SIN3A bind CTNNB1 at the CCND1 promoter	Reaction	Regulation of MITF-M-dependent genes involved in cell cycle and proliferation	nucleoplasm	0	22647378
+R-HSA-9858645	3	MITF-M and CTNNB1-dependent CCND1 expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in cell cycle and proliferation	cytosol/nucleoplasm	0	21258399
+R-HSA-9926488	1	MITF-M binds the CDC25B gene	Reaction	Regulation of MITF-M-dependent genes involved in cell cycle and proliferation	nucleoplasm	0	21258399
+R-HSA-9858643	3	MITF-M dimer binds the CCNB1 gene	Reaction	Regulation of MITF-M-dependent genes involved in cell cycle and proliferation	nucleoplasm	0	21258399
+R-HSA-9858650	3	MITF-M dimer binds the CCND1 gene	Reaction	Regulation of MITF-M-dependent genes involved in cell cycle and proliferation	nucleoplasm	0	21258399
+R-HSA-9858560	3	MITF-M dimer binds the CDK2 gene	Reaction	Regulation of MITF-M-dependent genes involved in cell cycle and proliferation	nucleoplasm	0	12110178
+R-HSA-9825835	4	MITF-M dimer binds the CDKN1A promoter	Reaction	Regulation of MITF-M-dependent genes involved in cell cycle and proliferation	nucleoplasm	0	12235125
+R-HSA-9858652	3	MITF-M dimer binds the CDKN2A gene	Reaction	Regulation of MITF-M-dependent genes involved in cell cycle and proliferation	nucleoplasm	0	15623583
+R-HSA-9825836	4	MITF-M dimer binds the MET promoter	Reaction	Regulation of MITF-M-dependent genes involved in cell cycle and proliferation	nucleoplasm	0	10193678
+R-HSA-9858639	3	MITF-M dimer binds the PLK1 gene	Reaction	Regulation of MITF-M-dependent genes involved in cell cycle and proliferation	nucleoplasm	0	19554017
+R-HSA-9825845	3	MITF-M dimer binds the TBX2 gene	Reaction	Regulation of MITF-M-dependent genes involved in cell cycle and proliferation	nucleoplasm	0	10770922
+R-HSA-9858641	3	MITF-M-dependent CCNB1 gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in cell cycle and proliferation	cytosol/nucleoplasm	0	21258399
+R-HSA-9926524	1	MITF-M-dependent CDC25B gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in cell cycle and proliferation	nucleoplasm	0	20360007
+R-HSA-9858566	3	MITF-M-dependent CDK2 expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in cell cycle and proliferation	cytosol/nucleoplasm	0	15607961
+R-HSA-9825837	3	MITF-M-dependent CDKN1A expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in cell cycle and proliferation	nucleoplasm	0	11231058
+R-HSA-9824597	3	MITF-M-dependent MET gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in cell cycle and proliferation	nucleoplasm/plasma membrane	0	10193678
+R-HSA-9858636	3	MITF-M-dependent PLK1 expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in cell cycle and proliferation	cytosol/nucleoplasm	0	21258399
+R-HSA-9825840	3	MITF-M-dependent TBX2 gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in cell cycle and proliferation	nucleoplasm	0	10770922
+R-HSA-9858651	3	MITF-M-dependent expression of CDKN2A gene product 16INK4A	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in cell cycle and proliferation	cytosol/nucleoplasm	0	11904317
+R-HSA-9858646	3	TCF/LEF:CTNNB1 binds the CCND1 gene	Reaction	Regulation of MITF-M-dependent genes involved in cell cycle and proliferation	nucleoplasm	0	22647378
+R-HSA-9926495	1	MITF-M binds CDH1 gene	Reaction	Regulation of MITF-M-dependent genes involved in extracellular matrix, focal adhesion and epithelial-to-mesenchymal transition	nucleoplasm	0	11818451
+R-HSA-9926474	1	MITF-M binds CDH2 gene	Reaction	Regulation of MITF-M-dependent genes involved in extracellular matrix, focal adhesion and epithelial-to-mesenchymal transition	nucleoplasm	0	25803486
+R-HSA-9926486	1	MITF-M binds EDIL3 gene	Reaction	Regulation of MITF-M-dependent genes involved in extracellular matrix, focal adhesion and epithelial-to-mesenchymal transition	nucleoplasm	0	17701220
+R-HSA-9926477	1	MITF-M binds GXYLT2 gene	Reaction	Regulation of MITF-M-dependent genes involved in extracellular matrix, focal adhesion and epithelial-to-mesenchymal transition	nucleoplasm	0	19940119
+R-HSA-9926481	1	MITF-M binds ITGA2 gene	Reaction	Regulation of MITF-M-dependent genes involved in extracellular matrix, focal adhesion and epithelial-to-mesenchymal transition	nucleoplasm	0	24443471
+R-HSA-9926491	1	MITF-M binds PXDN gene	Reaction	Regulation of MITF-M-dependent genes involved in extracellular matrix, focal adhesion and epithelial-to-mesenchymal transition	nucleoplasm	0	17182868
+R-HSA-9926480	1	MITF-M binds PXN gene	Reaction	Regulation of MITF-M-dependent genes involved in extracellular matrix, focal adhesion and epithelial-to-mesenchymal transition	nucleoplasm	0	17182868
+R-HSA-9926492	1	MITF-M binds SERPINE1 gene	Reaction	Regulation of MITF-M-dependent genes involved in extracellular matrix, focal adhesion and epithelial-to-mesenchymal transition	nucleoplasm	0	24443471
+R-HSA-9926490	1	MITF-M binds SOX2 gene	Reaction	Regulation of MITF-M-dependent genes involved in extracellular matrix, focal adhesion and epithelial-to-mesenchymal transition	nucleoplasm	0	25803486
+R-HSA-9926489	1	MITF-M binds STT3B gene	Reaction	Regulation of MITF-M-dependent genes involved in extracellular matrix, focal adhesion and epithelial-to-mesenchymal transition	nucleoplasm	0	24443471
+R-HSA-9926484	1	MITF-M binds ZEB1 gene	Reaction	Regulation of MITF-M-dependent genes involved in extracellular matrix, focal adhesion and epithelial-to-mesenchymal transition	nucleoplasm	0	24443471
+R-HSA-9926527	1	MITF-M-dependent CDH1 gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in extracellular matrix, focal adhesion and epithelial-to-mesenchymal transition	nucleoplasm/plasma membrane	0	10772801
+R-HSA-9926529	1	MITF-M-dependent CDH2 gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in extracellular matrix, focal adhesion and epithelial-to-mesenchymal transition	nucleoplasm/plasma membrane	0	25803486
+R-HSA-9926519	1	MITF-M-dependent EDIL3 gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in extracellular matrix, focal adhesion and epithelial-to-mesenchymal transition	extracellular region/nucleoplasm	0	24443471
+R-HSA-9926530	1	MITF-M-dependent GXYLT2 gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in extracellular matrix, focal adhesion and epithelial-to-mesenchymal transition	nucleoplasm/plasma membrane	0	19940119
+R-HSA-9926533	1	MITF-M-dependent ITGA2 gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in extracellular matrix, focal adhesion and epithelial-to-mesenchymal transition	nucleoplasm/plasma membrane	0	10778855
+R-HSA-9926520	1	MITF-M-dependent PXDN gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in extracellular matrix, focal adhesion and epithelial-to-mesenchymal transition	extracellular region/nucleoplasm	0	19590037
+R-HSA-9926526	1	MITF-M-dependent PXN gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in extracellular matrix, focal adhesion and epithelial-to-mesenchymal transition	cytosol/nucleoplasm	0	11146675
+R-HSA-9926525	1	MITF-M-dependent SERPINE1 gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in extracellular matrix, focal adhesion and epithelial-to-mesenchymal transition	extracellular region/nucleoplasm	0	15001579
+R-HSA-9926523	1	MITF-M-dependent SOX2 gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in extracellular matrix, focal adhesion and epithelial-to-mesenchymal transition	nucleoplasm	0	22186729
+R-HSA-9926534	1	MITF-M-dependent STT3B gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in extracellular matrix, focal adhesion and epithelial-to-mesenchymal transition	endoplasmic reticulum membrane/nucleoplasm	0	24443471
+R-HSA-9926528	1	MITF-M-dependent ZEB1 gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in extracellular matrix, focal adhesion and epithelial-to-mesenchymal transition	nucleoplasm	0	20418909
+R-HSA-9858883	3	MITF-M binds the promoters of v-ATPase target genes	Reaction	Regulation of MITF-M-dependent genes involved in lysosome biogenesis and autophagy	nucleoplasm	0	21317285
+R-HSA-9859098	3	MITF-M dimer binds the ASAH1 gene	Reaction	Regulation of MITF-M-dependent genes involved in lysosome biogenesis and autophagy	nucleoplasm	0	26553872
+R-HSA-9859104	3	MITF-M-dependent ASAH1 expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in lysosome biogenesis and autophagy	lysosomal lumen/nucleoplasm	0	26553872
+R-HSA-9858940	3	MITF-M-dependent ATP6V0B gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in lysosome biogenesis and autophagy	lysosomal membrane/nucleoplasm	0	23401004
+R-HSA-9858913	3	MITF-M-dependent ATP6V0C gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in lysosome biogenesis and autophagy	lysosomal membrane/nucleoplasm	0	23401004
+R-HSA-9858932	3	MITF-M-dependent ATP6V0D1 gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in lysosome biogenesis and autophagy	lysosomal membrane/nucleoplasm	0	23401004
+R-HSA-9858941	3	MITF-M-dependent ATP6V0E1 gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in lysosome biogenesis and autophagy	lysosomal membrane/nucleoplasm	0	23401004
+R-HSA-9858928	3	MITF-M-dependent ATP6V1A gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in lysosome biogenesis and autophagy	cytosol/nucleoplasm	0	23401004
+R-HSA-9858918	3	MITF-M-dependent ATP6V1B2 gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in lysosome biogenesis and autophagy	cytosol/nucleoplasm	0	23401004
+R-HSA-9858912	3	MITF-M-dependent ATP6V1C1 gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in lysosome biogenesis and autophagy	cytosol/nucleoplasm	0	23401004
+R-HSA-9858923	3	MITF-M-dependent ATP6V1E1 gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in lysosome biogenesis and autophagy	cytosol/nucleoplasm	0	23401004
+R-HSA-9858924	3	MITF-M-dependent ATP6V1G1gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in lysosome biogenesis and autophagy	cytosol/nucleoplasm	0	23401004
+R-HSA-9858916	3	MITF-M-dependent ATP6V1H gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in lysosome biogenesis and autophagy	cytosol/nucleoplasm	0	23401004
+R-HSA-9907145	3	IRF4 binds the TYR promoter	Reaction	Regulation of MITF-M-dependent genes involved in pigmentation	nucleoplasm	0	24267888
+R-HSA-9824981	3	MITF-M and the SWI/SNF complex bind the TYR promoter	Reaction	Regulation of MITF-M-dependent genes involved in pigmentation	nucleoplasm	1	11532965
+R-HSA-9907144	3	MITF-M dimer and TFAP2A bind intronic elements in the IRF4 gene	Reaction	Regulation of MITF-M-dependent genes involved in pigmentation	nucleoplasm	0	24267888
+R-HSA-9825847	4	MITF-M dimer and the SWI/SNF complex bind the TYRP1 promoter	Reaction	Regulation of MITF-M-dependent genes involved in pigmentation	nucleoplasm	0	12136092
+R-HSA-9856056	4	MITF-M dimer binds GPR143 promoter	Reaction	Regulation of MITF-M-dependent genes involved in pigmentation	nucleoplasm	0	15254223
+R-HSA-9825844	3	MITF-M dimer binds MLANA gene	Reaction	Regulation of MITF-M-dependent genes involved in pigmentation	nucleoplasm	0	12819038
+R-HSA-9856464	3	MITF-M dimer binds MYO5A gene	Reaction	Regulation of MITF-M-dependent genes involved in pigmentation	nucleoplasm	0	11266474
+R-HSA-9856466	3	MITF-M dimer binds RAB27A gene	Reaction	Regulation of MITF-M-dependent genes involved in pigmentation	nucleoplasm	0	11266474
+R-HSA-9825842	4	MITF-M dimer binds an intronic element in the PMEL gene	Reaction	Regulation of MITF-M-dependent genes involved in pigmentation	nucleoplasm	0	12110178
+R-HSA-9825848	4	MITF-M dimer, SOX10, pS133 CREB1 and CTNNB1:LEF1 bind the DCT promoter	Reaction	Regulation of MITF-M-dependent genes involved in pigmentation	nucleoplasm	0	12032083
+R-HSA-9824586	3	MITF-M-dependent DCT gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in pigmentation	melanosome membrane/nucleoplasm	0	12032083
+R-HSA-9856053	3	MITF-M-dependent GPR143 expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in pigmentation	melanosome membrane/nucleoplasm	0	15254223
+R-HSA-9907147	2	MITF-M-dependent IRF4 gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in pigmentation	cytosol/nucleoplasm	0	12920225
+R-HSA-9825856	3	MITF-M-dependent MLANA gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in pigmentation	melanosome membrane/nucleoplasm	0	12819038
+R-HSA-9856462	3	MITF-M-dependent MYO5A expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in pigmentation	cytosol/nucleoplasm	0	11266474
+R-HSA-9825846	3	MITF-M-dependent PMEL gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in pigmentation	melanosome membrane/nucleoplasm	0	12819038
+R-HSA-9856460	3	MITF-M-dependent RAB27A expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in pigmentation	melanosome membrane/nucleoplasm	0	11266474
+R-HSA-9824579	3	MITF-M-dependent TYR gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in pigmentation	melanosome membrane/nucleoplasm	0	10587587
+R-HSA-9824593	3	MITF-M-dependent TYRP1 gene expression	BlackBoxEvent	Regulation of MITF-M-dependent genes involved in pigmentation	melanosome membrane/nucleoplasm	0	10898786
+R-HSA-9856465	2	MLPH/MYRIP bind GGC-RAB27A and MYO5A	Reaction	Regulation of MITF-M-dependent genes involved in pigmentation	cytosol/melanosome membrane	0	11266474
+R-HSA-9855910	2	USF1 is phosphorylated by p-MAPK14	Reaction	Regulation of MITF-M-dependent genes involved in pigmentation	nucleoplasm	0	11532965
+R-HSA-1449597	6	p-AKT2 phosphorylates Myosin 5A	Reaction	Regulation of MITF-M-dependent genes involved in pigmentation	cytosol/plasma membrane	1	
+R-HSA-9855908	2	p-T153 USF1 dimer binds the TYR promoter	Reaction	Regulation of MITF-M-dependent genes involved in pigmentation	nucleoplasm	0	11532965
+R-HSA-9010190	3	ROBO3 binds NELL2	Reaction	Regulation of commissural axon pathfinding by SLIT and ROBO	extracellular region/plasma membrane	1	26586761
+R-HSA-428510	4	ROBO3.1 antagonizes ROBO1/ROBO2 to allow floor plate crossing	BlackBoxEvent	Regulation of commissural axon pathfinding by SLIT and ROBO	plasma membrane	0	24936616
+R-HSA-9011224	2	ROBO3.1 binds DCC	Reaction	Regulation of commissural axon pathfinding by SLIT and ROBO	plasma membrane	1	
+R-HSA-9011241	2	SRC phosphorylates ROBO3.1 in response to NTN1	BlackBoxEvent	Regulation of commissural axon pathfinding by SLIT and ROBO	plasma membrane	1	
+R-HSA-8985812	2	NCK2 binds to ROBO1,(ROBO2)	Reaction	Regulation of cortical dendrite branching	cytosol/plasma membrane	1	21600986
+R-HSA-8985799	3	SLIT1 binds ROBO1,(ROBO2)	Reaction	Regulation of cortical dendrite branching	plasma membrane	1	21600986
+R-HSA-9010503	2	HOXA2 binds ROBO2 gene promoter	Reaction	Regulation of expression of SLITs and ROBOs	nucleoplasm	1	
+R-HSA-9010541	2	ISL1 binds the SLIT2 gene enhancer	Reaction	Regulation of expression of SLITs and ROBOs	nucleoplasm	1	
+R-HSA-9011074	2	LHX2 binds to ROBO1 gene locus	Reaction	Regulation of expression of SLITs and ROBOs	nucleoplasm	1	
+R-HSA-9011077	2	LHX2 binds to ROBO2 gene locus	Reaction	Regulation of expression of SLITs and ROBOs	nucleoplasm	1	
+R-HSA-9011145	2	LHX2,(LHX9) binds the ROBO3 gene promoter	Reaction	Regulation of expression of SLITs and ROBOs	nucleoplasm	1	
+R-HSA-9011346	3	MSI1 binds ROBO3.1 mRNA	Reaction	Regulation of expression of SLITs and ROBOs	cytosol	1	
+R-HSA-9011313	2	Proteasome degrades ubiquitinated ROBO3.1	BlackBoxEvent	Regulation of expression of SLITs and ROBOs	cytosol/plasma membrane	1	
+R-HSA-9011083	3	ROBO1 gene expression is inhibited by LHX2	BlackBoxEvent	Regulation of expression of SLITs and ROBOs	nucleoplasm/plasma membrane	1	
+R-HSA-9010523	3	ROBO2 gene transcription is stimulated by HOXA2 and inhibited by LHX2	BlackBoxEvent	Regulation of expression of SLITs and ROBOs	nucleoplasm/plasma membrane	1	
+R-HSA-9011143	3	ROBO3.1 expression is stimulated by LHX2,(LHX9)	BlackBoxEvent	Regulation of expression of SLITs and ROBOs	nucleoplasm/plasma membrane	1	
+R-HSA-9011347	4	ROBO3.1 mRNA translation is positively regulated by MSI1	BlackBoxEvent	Regulation of expression of SLITs and ROBOs	cytosol	1	
+R-HSA-9010396	2	SLIT1 binds COL4A5	Reaction	Regulation of expression of SLITs and ROBOs	extracellular region/plasma membrane	1	
+R-HSA-9010872	3	SLIT2 binds Dystroglycan	Reaction	Regulation of expression of SLITs and ROBOs	plasma membrane	0	23217742
+R-HSA-9010539	4	SLIT2 gene expression is stimulated by ISL1	BlackBoxEvent	Regulation of expression of SLITs and ROBOs	nucleoplasm/plasma membrane	1	
+R-HSA-9014587	2	Transcription of ROBO3.2 mRNA	BlackBoxEvent	Regulation of expression of SLITs and ROBOs	cytosol/nucleoplasm	1	
+R-HSA-9014610	2	Translation of ROBO3.2 mRNA initiates NMD	BlackBoxEvent	Regulation of expression of SLITs and ROBOs	cytosol	1	
+R-HSA-9014652	3	Translation of ROBO3.2 mRNA is negatively regulated by NMD	BlackBoxEvent	Regulation of expression of SLITs and ROBOs	cytosol/plasma membrane	1	23746841
+R-HSA-8986083	2	USP33 deubiquitinates ROBO1	Reaction	Regulation of expression of SLITs and ROBOs	cytosol/plasma membrane	0	19706539
+R-HSA-9011289	3	ZSWIM8 binds ROBO3.1	BlackBoxEvent	Regulation of expression of SLITs and ROBOs	cytosol	1	
+R-HSA-9011300	2	ZSWIM8 ubiquitinates ROBO3.1	BlackBoxEvent	Regulation of expression of SLITs and ROBOs	cytosol/plasma membrane	1	
+R-HSA-211272	4	FOXOA2-, MAFA-, and PAX6-dependent synthesis of PDX1 protein	BlackBoxEvent	Regulation of gene expression in beta cells	nucleoplasm	1	
+R-HSA-211482	3	HNF1A-dependent synthesis of FOXA3	BlackBoxEvent	Regulation of gene expression in beta cells	nucleoplasm	1	
+R-HSA-211476	3	HNF1A-dependent synthesis of GLUT2 protein	BlackBoxEvent	Regulation of gene expression in beta cells	nucleoplasm/plasma membrane	1	
+R-HSA-211466	3	HNF1A-dependent synthesis of HNF4A	BlackBoxEvent	Regulation of gene expression in beta cells	nucleoplasm	1	
+R-HSA-211467	3	HNF1A-dependent synthesis of HNF4G protein	BlackBoxEvent	Regulation of gene expression in beta cells	nucleoplasm	1	
+R-HSA-211461	3	HNF1A-dependent synthesis of the L isoform of PKLR protein	BlackBoxEvent	Regulation of gene expression in beta cells	cytosol/nucleoplasm	1	
+R-HSA-211289	6	MAFA-, NKX2-2-, PAX6-, and PDX1-dependent synthesis of insulin precursor protein	BlackBoxEvent	Regulation of gene expression in beta cells	endoplasmic reticulum lumen/nucleoplasm	1	
+R-HSA-211346	4	NEUROD1- and PDX1-dependent synthesis of glucokinase (GCK) protein	BlackBoxEvent	Regulation of gene expression in beta cells	cytosol/nucleoplasm	1	
+R-HSA-211301	3	PDX1-dependent synthesis of IAPP protein	BlackBoxEvent	Regulation of gene expression in beta cells	cytosol/nucleoplasm	1	
+R-HSA-211350	3	PDX1-dependent synthesis of NKX6-1 protein	BlackBoxEvent	Regulation of gene expression in beta cells	nucleoplasm	1	
+R-HSA-210788	3	HNF1B- and FGF10-dependent synthesis of PTF1A protein	BlackBoxEvent	Regulation of gene expression in early pancreatic precursor cells	nucleoplasm	2	
+R-HSA-210784	3	HNF1B-dependent synthesis of HNF6 protein	BlackBoxEvent	Regulation of gene expression in early pancreatic precursor cells	nucleoplasm	1	
+R-HSA-210769	3	HNF6- and FGF10-dependent synthesis of PDX1 protein	BlackBoxEvent	Regulation of gene expression in early pancreatic precursor cells	nucleoplasm	2	
+R-HSA-210767	3	HNF6-dependent synthesis of ONECUT3 protein during early pancreas specification	BlackBoxEvent	Regulation of gene expression in early pancreatic precursor cells	nucleoplasm	1	
+R-HSA-210780	3	PDX1-dependent synthesis of NKX6-1 protein	BlackBoxEvent	Regulation of gene expression in early pancreatic precursor cells	nucleoplasm	1	
+R-HSA-210773	3	PDX1-dependent synthesis of NR5A2 protein	BlackBoxEvent	Regulation of gene expression in early pancreatic precursor cells	nucleoplasm	1	
+R-HSA-210913	3	NEUROG3-dependent synthesis of INSM1	BlackBoxEvent	Regulation of gene expression in endocrine-committed (NEUROG3+) progenitor cells	nucleoplasm	0	16511571
+R-HSA-210920	3	NEUROG3-dependent synthesis of NEUROD1	BlackBoxEvent	Regulation of gene expression in endocrine-committed (NEUROG3+) progenitor cells	nucleoplasm	0	12403815
+R-HSA-210921	3	NEUROG3-dependent synthesis of NKX2-2	BlackBoxEvent	Regulation of gene expression in endocrine-committed (NEUROG3+) progenitor cells	nucleoplasm	0	12403815
+R-HSA-210886	3	NEUROG3-dependent synthesis of PAX4 protein	BlackBoxEvent	Regulation of gene expression in endocrine-committed (NEUROG3+) progenitor cells	nucleoplasm	0	12403815
+R-HSA-210824	3	HNF6-dependent synthesis of HNF1B protein	BlackBoxEvent	Regulation of gene expression in late stage (branching morphogenesis) pancreatic bud precursor cells	nucleoplasm	1	
+R-HSA-210836	3	HNF6-dependent synthesis of NEUROG3 protein during morphogenesis	BlackBoxEvent	Regulation of gene expression in late stage (branching morphogenesis) pancreatic bud precursor cells	nucleoplasm	1	
+R-HSA-210837	3	HNF6-dependent synthesis of ONECUT3 protein during morphogenesis	BlackBoxEvent	Regulation of gene expression in late stage (branching morphogenesis) pancreatic bud precursor cells	nucleoplasm	1	
+R-HSA-1181354	4	CERBERUS binds NODAL	Reaction	Regulation of signaling by NODAL	extracellular region	1	10067895
+R-HSA-1181352	3	LEFTY binds NODAL	Reaction	Regulation of signaling by NODAL	extracellular region	1	15062104
+R-HSA-1181351	2	LEFTY binds the EGF-CFC coreceptor in the NODAL receptor	Reaction	Regulation of signaling by NODAL	extracellular region/plasma membrane	1	
+R-HSA-9822185	1	HIRA and NPM2 assemble H3.3-containing nucleosomes on paternal DNA	BlackBoxEvent	Replacement of protamines by nucleosomes in the male pronucleus	nucleoplasm	1	
+R-HSA-9822583	1	METTL23 dimethylates histone H3.3 arginine-17 (arginine-18 in the preprotein)	Reaction	Replacement of protamines by nucleosomes in the male pronucleus	nucleoplasm	1	
+R-HSA-9822117	1	NPM2 and HIRA bind p-S9-PRM1:dsDNA	Reaction	Replacement of protamines by nucleosomes in the male pronucleus	nucleoplasm	1	
+R-HSA-9822115	1	NPM2 dissociates p-S9-PRM1 from HIRA:NPM2:p-S9-PRM1:dsDNA	BlackBoxEvent	Replacement of protamines by nucleosomes in the male pronucleus	nucleoplasm	1	22362753
+R-HSA-9821982	1	SRPK1 phosphorylates PRM1 in PRM1:dsDNA	Reaction	Replacement of protamines by nucleosomes in the male pronucleus	nucleoplasm	1	
+R-HSA-9821967	1	SRPK1 phosphorylates PRM2 in PRM2:dsDNA	Reaction	Replacement of protamines by nucleosomes in the male pronucleus	nucleoplasm	1	
+R-HSA-428885	3	Activation of CLASP	Reaction	Role of ABL in ROBO-SLIT signaling	cytosol/plasma membrane	1	
+R-HSA-376141	4	Interaction of ABL with ROBO1:SLIT2	Reaction	Role of ABL in ROBO-SLIT signaling	cytosol/plasma membrane	0	10892742
+R-HSA-428888	3	Phosphorylation of ROBO1 by ABL kinase	Reaction	Role of ABL in ROBO-SLIT signaling	cytosol/plasma membrane	0	10892742
+R-HSA-428883	3	Recruitment of CAP to ABL	Reaction	Role of ABL in ROBO-SLIT signaling	cytosol/plasma membrane	1	
+R-HSA-622390	5	Activation of TRPC channels by Netrin-1	BlackBoxEvent	Role of second messengers in netrin-1 signaling	plasma membrane	1	
+R-HSA-622382	3	PIP2 hydrolysis	Reaction	Role of second messengers in netrin-1 signaling	cytosol/plasma membrane	1	
+R-HSA-418866	3	PITPalpha binds DCC	Reaction	Role of second messengers in netrin-1 signaling	cytosol/plasma membrane	1	
+R-HSA-593690	5	Phosphorylation of PLCgamma by Netrin-1	BlackBoxEvent	Role of second messengers in netrin-1 signaling	plasma membrane	1	
+R-HSA-399938	2	Activation of Rac1 by FARP2	Reaction	SEMA3A-Plexin repulsion signaling by inhibiting Integrin adhesion	cytosol	1	
+R-HSA-399935	2	Inactivation of R-Ras by Sema3A-Plexin-A GAP activity	Reaction	SEMA3A-Plexin repulsion signaling by inhibiting Integrin adhesion	cytosol/plasma membrane	1	
+R-HSA-399936	2	Inhibition of integrin activation by sequestering PIP5KIgamma	Reaction	SEMA3A-Plexin repulsion signaling by inhibiting Integrin adhesion	cytosol	0	10934324
+R-HSA-399934	2	Phosphorylation of Plexin-A	Reaction	SEMA3A-Plexin repulsion signaling by inhibiting Integrin adhesion	cytosol/plasma membrane	1	
+R-HSA-399942	2	Plexin-A1-4 binds NRP1	Reaction	SEMA3A-Plexin repulsion signaling by inhibiting Integrin adhesion	cytosol/plasma membrane	1	
+R-HSA-399941	3	Rac1 binds PlexinA	Reaction	SEMA3A-Plexin repulsion signaling by inhibiting Integrin adhesion	cytosol/plasma membrane	1	
+R-HSA-399928	2	Recruitment of Rnd1 to Plexin A	Reaction	SEMA3A-Plexin repulsion signaling by inhibiting Integrin adhesion	cytosol/plasma membrane	1	
+R-HSA-399933	2	Sema3A binds Nrp-1 bound to PlexinA	Reaction	SEMA3A-Plexin repulsion signaling by inhibiting Integrin adhesion	plasma membrane	0	10679438
+R-HSA-8985594	4	MYO9B inactivates RHOA	Reaction	SLIT2:ROBO1 increases RHOA activity	cytosol/plasma membrane	0	11207612
+R-HSA-8985591	2	SLIT2-bound ROBO1 binds MYO9B	Reaction	SLIT2:ROBO1 increases RHOA activity	plasma membrane	0	26529257
+R-HSA-399930	2	Activation of PAK by Rac1	Reaction	Sema3A PAK dependent Axon repulsion	cytosol/plasma membrane	0	11604131
+R-HSA-399939	2	Autophosphorylation of PAK	Reaction	Sema3A PAK dependent Axon repulsion	cytosol/plasma membrane	0	10075701
+R-HSA-419645	3	Dimerization of LIMK1 by Hsp90	Reaction	Sema3A PAK dependent Axon repulsion	cytosol	0	16641196
+R-HSA-399952	2	Phosphorylation of LIMK-1 by PAK	Reaction	Sema3A PAK dependent Axon repulsion	cytosol/plasma membrane	0	10559936
+R-HSA-399950	3	Phosphorylation of cofilin by LIMK-1	Reaction	Sema3A PAK dependent Axon repulsion	cytosol/plasma membrane	1	
+R-HSA-419644	3	Transphosphorylation of pLIMK1	BlackBoxEvent	Sema3A PAK dependent Axon repulsion	cytosol	0	16641196
+R-HSA-416588	2	Activation of Rho by LARG and PDZ-RhoGEF	Reaction	Sema4D induced cell migration and growth-cone collapse	cytosol/plasma membrane	0	12220504
+R-HSA-416594	2	LARG and PDZ-RhoGEF binds to Plexin-B1	Reaction	Sema4D induced cell migration and growth-cone collapse	cytosol/plasma membrane	0	12196628
+R-HSA-419087	2	LIM kinase phosphorylation by ROCK	Reaction	Sema4D induced cell migration and growth-cone collapse	cytosol/plasma membrane	1	10652353
+R-HSA-419197	2	Myosin regulatory light chain phosphorylation by ROCK	Reaction	Sema4D induced cell migration and growth-cone collapse	cytosol/plasma membrane	1	12185584
+R-HSA-373750	2	SEMA4D interacts with Plexin-B1:ErbB2	Reaction	Sema4D induced cell migration and growth-cone collapse	cytosol/plasma membrane	0	15210733
+R-HSA-400682	2	Active Rac1 interacts with Plexin-B1:Sema4D	Reaction	Sema4D mediated inhibition of cell attachment and migration	cytosol/plasma membrane	0	11035813
+R-HSA-416546	2	Inactivation of R-Ras by Sema4D-Plexin-B1 GAP activity	Reaction	Sema4D mediated inhibition of cell attachment and migration	cytosol/plasma membrane	0	16702230
+R-HSA-416559	3	Inactivation of Rho-GTP by p190RhoGAP	Reaction	Sema4D mediated inhibition of cell attachment and migration	cytosol/plasma membrane	0	16188938
+R-HSA-400677	2	Rnd1 interacts with Plexin-B1:Sema4D	Reaction	Sema4D mediated inhibition of cell attachment and migration	cytosol/plasma membrane	0	12730235
+R-HSA-419646	2	SEMA4D interacts with Plexin-B1:Met	Reaction	Sema4D mediated inhibition of cell attachment and migration	cytosol/plasma membrane	0	12198496
+R-HSA-416562	2	p190RhoGAP binds Plexin-B1	Reaction	Sema4D mediated inhibition of cell attachment and migration	cytosol/plasma membrane	0	16188938
+R-HSA-445064	2	Activation of Rac1 by VAV2	Reaction	Signal transduction by L1	cytosol	0	10818153
+R-HSA-445072	3	Interaction of PAK1 with Rac1-GTP	Reaction	Signal transduction by L1	cytosol	0	15597056
+R-HSA-374681	2	L1 and NCAM1 engaged in cis-interaction	Reaction	Signal transduction by L1	plasma membrane	0	10611478
+R-HSA-374669	2	L1 binds NRP1	Reaction	Signal transduction by L1	plasma membrane	0	12456642
+R-HSA-374686	2	L1 interaction with Integrins	Reaction	Signal transduction by L1	plasma membrane	0	18555990
+R-HSA-445069	2	L1-EGFR trans-heterodimerization	Reaction	Signal transduction by L1	plasma membrane	0	14718570
+R-HSA-437230	2	L1-FGFR cis-heterodimerization	Reaction	Signal transduction by L1	plasma membrane	0	18222703
+R-HSA-109860	4	MAP2K1 phosphorylates MAPK3	Reaction	Signal transduction by L1	cytosol	0	22177953
+R-HSA-109862	2	MAP2K2 phosphorylates MAPK1	Reaction	Signal transduction by L1	cytosol	0	22177953
+R-HSA-392752	2	Phosphorylation of L1 by CK-II	Reaction	Signal transduction by L1	cytosol/plasma membrane	0	17253643
+R-HSA-445085	2	Phosphorylation of VAV2	BlackBoxEvent	Signal transduction by L1	cytosol	0	15597056
+R-HSA-1181152	3	Cleavage of NODAL proprotein	Reaction	Signaling by NODAL	extracellular region	1	
+R-HSA-1225919	7	Phospho R-SMAD(SMAD2,3):CO-SMAD(SMAD4):FOXH1 binds Activin Response Element	Reaction	Signaling by NODAL	nucleoplasm	1	10473623
+R-HSA-1535903	2	Phospho R-SMAD(SMAD2/3):CO-SMAD(SMAD4):FOXO3 binds FoxO3a-binding elements	Reaction	Signaling by NODAL	nucleoplasm	0	21532621
+R-HSA-170847	7	Phosphorylated SMAD2 and SMAD3 form a complex with SMAD4	Reaction	Signaling by NODAL	cytosol	0	11779503
+R-HSA-1181355	2	Phosphorylation of R-SMAD2/3 by NODAL receptor	Reaction	Signaling by NODAL	cytosol/plasma membrane	1	11024047
+R-HSA-1181155	6	The NODAL Receptor binds NODAL ligands	Reaction	Signaling by NODAL	extracellular region/plasma membrane	1	15150278
+R-HSA-173488	5	The SMAD2/3:SMAD4 complex transfers to the nucleus	BlackBoxEvent	Signaling by NODAL	cytosol/nucleoplasm	0	10934479
+R-HSA-1181156	2	Type II Activin Receptor (ActRII/ACVR2) phosphorylates Type I Activin Receptor (ActRIB/ACVR1B) in response to NODAL	Reaction	Signaling by NODAL	cytosol/plasma membrane	1	11389842
+R-HSA-1225894	2	Type II Activin Receptor (ActRIIB/ACVR2B) phosphorylates Type I Activin Receptor (ActRIC/ACVR1C) in response to NODAL	Reaction	Signaling by NODAL	cytosol/plasma membrane	1	11485994
+R-HSA-376140	3	Ena/VASP proteins bind ROBO1:SLIT2 complex	Reaction	Signaling by ROBO receptors	cytosol/plasma membrane	1	
+R-HSA-428518	5	Glypican-1 (GPC1) binds SLIT2	Reaction	Signaling by ROBO receptors	plasma membrane	0	11375980
+R-HSA-376149	4	Proteolytic processing of SLIT	Reaction	Signaling by ROBO receptors	plasma membrane	0	10102266
+R-HSA-9010231	2	ROBO1 binds FLRT3	Reaction	Signaling by ROBO receptors	plasma membrane	1	
+R-HSA-9010951	3	ROBO1 binds NRP1	Reaction	Signaling by ROBO receptors	plasma membrane	1	
+R-HSA-204364	4	ROBO1 binds SLIT2	Reaction	Signaling by ROBO receptors	plasma membrane	0	10102266
+R-HSA-9014834	3	ROBO1,ROBO2 bind SLIT3	Reaction	Signaling by ROBO receptors	plasma membrane	1	
+R-HSA-9014812	2	ROBOs bind keratan sulfate	Reaction	Signaling by ROBO receptors	extracellular region/plasma membrane	0	20375348
+R-HSA-428534	3	Recruitment of Profilin by Ena/VASP proteins	Reaction	Signaling by ROBO receptors	cytosol/plasma membrane	0	10892742
+R-HSA-8986258	3	SLIT2:ROBO1 binds CXCR4	Reaction	Signaling by ROBO receptors	plasma membrane	0	17565045
+R-HSA-9010815	2	SLITs bind keratan sulfate	Reaction	Signaling by ROBO receptors	extracellular region/plasma membrane	0	20375348
+R-HSA-9825275	1	Expression of DLL1 in presomitic mesoderm	BlackBoxEvent	Somitogenesis	nucleoplasm/plasma membrane	1	
+R-HSA-9825306	1	Expression of DLL3 in presomitic mesoderm	BlackBoxEvent	Somitogenesis	endosome membrane/nucleoplasm	1	
+R-HSA-9825582	1	Expression of EPHA4 in presomitic mesoderm	BlackBoxEvent	Somitogenesis	nucleoplasm/plasma membrane	1	
+R-HSA-9824268	1	Expression of HES7 in presomitic mesoderm	BlackBoxEvent	Somitogenesis	nucleoplasm	1	
+R-HSA-9824181	1	Expression of LFNG in presomitic mesoderm	BlackBoxEvent	Somitogenesis	Golgi membrane/nucleoplasm	1	
+R-HSA-9793933	3	Expression of MESP2 in presomitic mesoderm	BlackBoxEvent	Somitogenesis	nucleoplasm	1	28178531
+R-HSA-9824219	1	Expression of NOTCH1 in paraxial mesoderm	BlackBoxEvent	Somitogenesis	endoplasmic reticulum membrane/nucleoplasm	1	
+R-HSA-9825615	1	Expression of RIPPLY2 in presomitic mesoderm	BlackBoxEvent	Somitogenesis	nucleoplasm	1	
+R-HSA-9824222	1	HES7 binds the HES7 gene	Reaction	Somitogenesis	nucleoplasm	1	
+R-HSA-9824196	1	HES7 binds the LFNG gene	Reaction	Somitogenesis	nucleoplasm	1	
+R-HSA-9824266	1	LEF1:CTNNB1, NICD1 (NOTCH1) and TBX6 bind the HES7 gene in presomitic mesoderm	Reaction	Somitogenesis	nucleoplasm	1	
+R-HSA-9825564	1	MESP2 binds the EPHA4 gene	Reaction	Somitogenesis	nucleoplasm	1	
+R-HSA-9825631	1	MESP2 binds the RIPPLY2 gene	Reaction	Somitogenesis	nucleoplasm	1	
+R-HSA-9824236	1	MSGN1 and LEF1:CTNNB1 bind the DLL1 gene in presomitic mesoderm	Reaction	Somitogenesis	nucleoplasm	1	
+R-HSA-9824280	1	MSGN1 binds the DLL3 gene in presomitic mesoderm	Reaction	Somitogenesis	nucleoplasm	1	
+R-HSA-9824216	1	MSGN1 binds the NOTCH1 gene	Reaction	Somitogenesis	nucleoplasm	1	
+R-HSA-9824182	1	RBPJ:NICD1 and MSGN1 bind the LFNG gene	Reaction	Somitogenesis	nucleoplasm	1	
+R-HSA-9825555	1	RIPPLY2 binds TBX6 and recruits the 26S proteasome	Reaction	Somitogenesis	nucleoplasm	1	
+R-HSA-9793837	2	TBX6 binds the MESP2 gene	Reaction	Somitogenesis	nucleoplasm	1	
+R-HSA-9836059	1	Expression of DLX5 in the neural plate border	BlackBoxEvent	Specification of the neural plate border	nucleoplasm	2	23643939
+R-HSA-9835473	1	Expression of GBX2 in the neural plate border	BlackBoxEvent	Specification of the neural plate border	nucleoplasm	2	26839343
+R-HSA-9834897	1	Expression of MSX1 in the neural plate border	BlackBoxEvent	Specification of the neural plate border	nucleoplasm	2	26839343
+R-HSA-9835266	1	Expression of PAX3 in the neural plate border	BlackBoxEvent	Specification of the neural plate border	nucleoplasm	1	26839343
+R-HSA-9835252	1	Expression of PAX7 in the neural plate border	BlackBoxEvent	Specification of the neural plate border	nucleoplasm	1	26839343
+R-HSA-9835255	1	Expression of TFAP2A in the neural plate border	BlackBoxEvent	Specification of the neural plate border	nucleoplasm	1	26839343
+R-HSA-9835244	1	Expression of ZIC1 in the neural plate border	BlackBoxEvent	Specification of the neural plate border	nucleoplasm	1	26839343
+R-HSA-9835623	1	POU5F1 and SOX2 bind the ZIC1 gene	Reaction	Specification of the neural plate border	nucleoplasm	1	
+R-HSA-9835496	1	TCF7L1 and CTNNB1 bind the GBX2 gene	Reaction	Specification of the neural plate border	nucleoplasm	1	
+R-HSA-9836275	1	TFAP2A binds TFAP2B	Reaction	Specification of the neural plate border	nucleoplasm	0	8895516
+R-HSA-9836270	1	TFAP2A binds TFAP2C	Reaction	Specification of the neural plate border	nucleoplasm	0	8895516
+R-HSA-9835795	1	TFAP2A binds the PAX3 gene	Reaction	Specification of the neural plate border	nucleoplasm	1	
+R-HSA-9836034	1	TFAP2A:TFAP2B binds the GBX2 gene	Reaction	Specification of the neural plate border	nucleoplasm	1	
+R-HSA-9834890	1	TFAP2A:TFAP2C binds the MSX1 gene	Reaction	Specification of the neural plate border	nucleoplasm	1	
+R-HSA-9835484	1	TFAP2A:TFAP2C, POU5F1, SOX2 and MYB bind the PAX7 gene	Reaction	Specification of the neural plate border	nucleoplasm	3	
+R-HSA-9980928	1	ADAM10 cleaves NOTCH1	Reaction	Sprouting angiogenesis	plasma membrane	1	
+R-HSA-9980951	1	DLL4 (tip cell) binds Fringe-modified-NOTCH1 (stalk cell)	Reaction	Sprouting angiogenesis	plasma membrane	1	
+R-HSA-9917438	1	Expression of DLL4 is positively regulated by VEGFA, MEF2A,C,D, and ERG in endothelial tip cell	BlackBoxEvent	Sprouting angiogenesis	nucleoplasm/plasma membrane	1	27898394
+R-HSA-9980918	1	Gamma-secretase cleaves NEXT1 yielding NICD1	Reaction	Sprouting angiogenesis	cytosol/plasma membrane	1	10206645
+R-HSA-9980904	1	JAG1 (stalk cell) binds Fringe-modified NOTCH1 (tip cell)	Reaction	Sprouting angiogenesis	plasma membrane	0	19524514
+R-HSA-9917477	1	MEF2A,C,D:HDAC4,7,9:DLL4 gene releases HDAC4,7,9 and binds EP300 and ERG	Reaction	Sprouting angiogenesis	nucleoplasm	0	27898394
+R-HSA-9980902	1	Mind bomb 1 (MIB1) ubiquitinates DLL4 in DLL4:NOTCH1	Reaction	Sprouting angiogenesis	plasma membrane	1	
+R-HSA-9979674	1	VEGFA positively regulates expression of CXCR4	BlackBoxEvent	Sprouting angiogenesis	nucleoplasm/plasma membrane	0	10233851
+R-HSA-9825704	2	AKT3 phosphorylates TBX3	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	11323412
+R-HSA-9858238	3	AXL3 binds MITF promoter	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	1	15226305
+R-HSA-9825747	3	CREBBP acetylates HINT1 dimer	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	10567402
+R-HSA-9926482	1	CREBBP, EP300 acetylate MITF-M	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	1	17623675
+R-HSA-9732097	3	FOXD3 binds PAX3	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	1	11891324
+R-HSA-9732107	2	FOXD3 gene expression	BlackBoxEvent	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	18068699
+R-HSA-9824995	4	GSK3B phosphorylates p-S409 MITF-M at S397, S401 and S405	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	10673502
+R-HSA-9824999	3	GSK3B phosphorylates p-S73 MITF-M at residue S69	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	10673502
+R-HSA-9825751	3	HINT1 binds MITF-M	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	32636443
+R-HSA-9824598	4	LEF1, CTNNB1 and MITF-M bind the MITF promoter	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	10652270
+R-HSA-9825759	3	MAPK-dependent phosphorylation of KARS	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	cytosol	0	10567402
+R-HSA-9824582	2	MAPK1 phosphorylates SOX10	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	29295999
+R-HSA-9824977	3	MAPK1-dependent phosphorylation of MITF-M	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	10673502
+R-HSA-9926483	1	MARK3 phosphorylates MITF-M on S173	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	cytosol	0	12748652
+R-HSA-9857375	3	MITF dimerizes	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	1	11930005
+R-HSA-9730412	4	MITF gene expression	BlackBoxEvent	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	10942418
+R-HSA-9926478	1	MITF-M binds CREBBP,EP300	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	10673502
+R-HSA-9858286	4	POU3F2 binds the MITF promoter	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	14708619
+R-HSA-9824994	4	RPS6KA1-dependent phosphorylation of MITF-M	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	10673502
+R-HSA-9825772	2	SIRT1 deacetylates HINT1 dimer	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	10567402
+R-HSA-9825774	2	SNAI2 and TBX3 repress CDH1 gene expression during melanocyte development	BlackBoxEvent	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm/plasma membrane	0	10655586
+R-HSA-9768533	3	SNAI2 binds CDH1 gene promoter	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	11912130
+R-HSA-9825406	2	SNAI2 gene expression	BlackBoxEvent	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	10772801
+R-HSA-9730407	3	SOX10 and PAX3 bind the MITF promoter	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	10942418
+R-HSA-9732125	4	SOX2 binds the MITF promoter	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	22186729
+R-HSA-9825780	2	TBX3-dependent ID1 gene expression	BlackBoxEvent	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	10611221
+R-HSA-9926476	1	UBE2I sumoylates MITF-M	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	15507434
+R-HSA-9824979	4	XPO1 binds p-S69,73 MITF-M	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	25803486
+R-HSA-9824986	4	XPO1-dependent export of p-S69,S73 MITF-M	BlackBoxEvent	Transcriptional and post-translational regulation of MITF-M expression and activity	cytosol/nucleoplasm	0	25803486
+R-HSA-9824653	3	p-S133-CREB1 binds MITF promoter	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	12944398
+R-HSA-9926479	1	p-S173 MITF-M binds YWHA dimers	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	cytosol	1	12748652
+R-HSA-9825788	2	p-S207 KARS displaces HINT1	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	14975237
+R-HSA-9825782	2	p-S207 KARS1 dimer binds MITF-M:HINT1 dimer	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	14975237
+R-HSA-9825790	2	p-S207 KARS1 dimer synthesizes A(5')p4(5')A	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	14975237
+R-HSA-9825783	2	p-S207 KARS1 dimer translocates to the nucleus	BlackBoxEvent	Transcriptional and post-translational regulation of MITF-M expression and activity	cytosol/nucleoplasm	0	19524539
+R-HSA-9825794	2	p-S742 TBX3 binds CDH1 promoter	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	18829543
+R-HSA-9825776	3	p-S742 TBX3 binds ID1 promoter	Reaction	Transcriptional and post-translational regulation of MITF-M expression and activity	nucleoplasm	0	10611221
+R-HSA-9844600	1	CIDEA gene expression is stimulated by EBF2 and PPARG and repressed by ZNF423 and NuRD	BlackBoxEvent	Transcriptional regulation of brown and beige adipocyte differentiation by EBF2	cytosol/nucleoplasm	1	
+R-HSA-9844820	1	COX7A1 gene expression is stimulated by EBF2	BlackBoxEvent	Transcriptional regulation of brown and beige adipocyte differentiation by EBF2	mitochondrial inner membrane/nucleoplasm	1	
+R-HSA-9844598	2	DIO2 gene transcription is stimulated by EBF2 and repressed by ZNF423	BlackBoxEvent	Transcriptional regulation of brown and beige adipocyte differentiation by EBF2	nucleoplasm/plasma membrane	1	
+R-HSA-9844360	1	EBF2 binds Blnc1 lncRNA	Reaction	Transcriptional regulation of brown and beige adipocyte differentiation by EBF2	nucleoplasm	1	28123941
+R-HSA-9844366	1	EBF2 binds target gene loci	Reaction	Transcriptional regulation of brown and beige adipocyte differentiation by EBF2	nucleoplasm	1	
+R-HSA-9844818	1	ELOVL3 gene expression is stimulated by EBF2 and negatively regulated by ZNF423	BlackBoxEvent	Transcriptional regulation of brown and beige adipocyte differentiation by EBF2	endoplasmic reticulum membrane/nucleoplasm	1	
+R-HSA-9844536	1	PPARA gene expression is stimulated by EBF2 and PPARG and repressed by ZNF423 and NuRD	BlackBoxEvent	Transcriptional regulation of brown and beige adipocyte differentiation by EBF2	nucleoplasm	1	
+R-HSA-9844440	1	PPARG binds EBF2-bound gene loci	BlackBoxEvent	Transcriptional regulation of brown and beige adipocyte differentiation by EBF2	nucleoplasm	1	
+R-HSA-9844822	1	PPARGC1A gene expression is stimulated by EBF2	BlackBoxEvent	Transcriptional regulation of brown and beige adipocyte differentiation by EBF2	nucleoplasm	1	
+R-HSA-9844415	1	PRDM16 gene expression is stimulated by EBF2 and PPARG and repressed by ZNF423	BlackBoxEvent	Transcriptional regulation of brown and beige adipocyte differentiation by EBF2	nucleoplasm	1	
+R-HSA-9844425	1	SMAD1:SMAD4 trimer binds ZNF423	Reaction	Transcriptional regulation of brown and beige adipocyte differentiation by EBF2	nucleoplasm	1	
+R-HSA-9844549	1	UCP1 gene expression is stimulated by EBF2 and PPARG and repressed by ZNF423 and NuRD	BlackBoxEvent	Transcriptional regulation of brown and beige adipocyte differentiation by EBF2	mitochondrial inner membrane/nucleoplasm	1	
+R-HSA-9844375	1	ZNF423 binds EBF2 at EBF2-target gene loci	Reaction	Transcriptional regulation of brown and beige adipocyte differentiation by EBF2	nucleoplasm	1	
+R-HSA-9844438	1	ZNF423 recruits NuRD to EBF2 target genes	Reaction	Transcriptional regulation of brown and beige adipocyte differentiation by EBF2	nucleoplasm	1	
+R-HSA-9617067	2	All-trans retinoic acid binds RARA:RXRA at the promoter of the CEBPE gene	Reaction	Transcriptional regulation of granulopoiesis	nucleoplasm	0	10330422
+R-HSA-9624120	2	CEBPA binds CDK2	Reaction	Transcriptional regulation of granulopoiesis	nucleoplasm	0	11369759
+R-HSA-9624112	2	CEBPA binds CDK4	Reaction	Transcriptional regulation of granulopoiesis	nucleoplasm	0	11684017
+R-HSA-9624668	2	CEBPA binds CDKN1A (p21)	Reaction	Transcriptional regulation of granulopoiesis	nucleoplasm	0	11369759
+R-HSA-9618582	2	CEBPA binds MYC gene:E2F1	Reaction	Transcriptional regulation of granulopoiesis	nucleoplasm	1	11340171
+R-HSA-9616241	2	CEBPA binds the promoter of the CEBPE gene	Reaction	Transcriptional regulation of granulopoiesis	nucleoplasm	1	29431622
+R-HSA-9617087	2	CEBPA binds the promoter of the GFI1 gene	Reaction	Transcriptional regulation of granulopoiesis	nucleoplasm	1	
+R-HSA-9622363	2	CEBPA binds the promoter of the KLF5 gene	Reaction	Transcriptional regulation of granulopoiesis	nucleoplasm	0	24584857
+R-HSA-9616243	2	CEBPA gene transcription is enhanced by RUNX1, SPI1 (PU.1), GATA2, TAL1 (SCL), FLI1, MYB, LEF1, and CEBPA	BlackBoxEvent	Transcriptional regulation of granulopoiesis	cytosol/nucleoplasm	1	17063141
+R-HSA-9622367	2	CEBPA mRNA is translated to yield CEBPA protein	BlackBoxEvent	Transcriptional regulation of granulopoiesis	cytosol/nucleoplasm	1	11242107
+R-HSA-9618584	2	CEBPB and phospho-STAT3 bind the promoter of the MYC gene	Reaction	Transcriptional regulation of granulopoiesis	nucleoplasm	1	
+R-HSA-9617209	2	CEBPB gene transcription is enhanced by phospho-CREB1 and phospho-STAT3	BlackBoxEvent	Transcriptional regulation of granulopoiesis	cytosol/nucleoplasm	1	
+R-HSA-9622377	2	CEBPB mRNA is translated to yield CEBPB protein	BlackBoxEvent	Transcriptional regulation of granulopoiesis	cytosol/nucleoplasm	1	25784653
+R-HSA-9634433	2	CEBPE gene expression is enhanced by CEBPA, SPI1 (PU.1), and retinoic acid	BlackBoxEvent	Transcriptional regulation of granulopoiesis	cytosol/nucleoplasm	1	10233885
+R-HSA-9634429	2	CSF3R gene expression is enhanced by SPI1 (PU.1), CEBPA, and DEK	BlackBoxEvent	Transcriptional regulation of granulopoiesis	cytosol/nucleoplasm	1	14517214
+R-HSA-9618586	2	E2F1 binds the promoter of the MYC gene	Reaction	Transcriptional regulation of granulopoiesis	nucleoplasm	0	11564866
+R-HSA-9634446	2	GFI1 gene expression is enhanced by CEBPA	BlackBoxEvent	Transcriptional regulation of granulopoiesis	cytosol/nucleoplasm	1	
+R-HSA-9634430	2	IL6R gene expression is enhanced by CEBPA	BlackBoxEvent	Transcriptional regulation of granulopoiesis	cytosol/nucleoplasm	1	
+R-HSA-9634442	2	KLF5 gene expression is enhanced by CEBPA	BlackBoxEvent	Transcriptional regulation of granulopoiesis	cytosol/nucleoplasm	1	21993314
+R-HSA-9622386	2	LEF1 binds the promoter of the CEBPA gene	Reaction	Transcriptional regulation of granulopoiesis	nucleoplasm	0	17063141
+R-HSA-9634445	2	MYC gene expression is enhanced by E2F1, STAT3, and CEBPB and repressed by CEBPA	BlackBoxEvent	Transcriptional regulation of granulopoiesis	cytosol/nucleoplasm	1	12869508
+R-HSA-9617217	2	Phospho-CREB1 binds the promoter of the CEBPB gene	Reaction	Transcriptional regulation of granulopoiesis	nucleoplasm	1	
+R-HSA-9617194	2	Phospho-STAT3 binds the promoter of the CEBPB gene	Reaction	Transcriptional regulation of granulopoiesis	nucleoplasm	1	
+R-HSA-9616214	2	RUNX1, SPI1 (PU.1), GATA2, TAL1 (SCL), FLI1, and MYB bind the CEBPA promoter	Reaction	Transcriptional regulation of granulopoiesis	nucleoplasm	1	7862113
+R-HSA-8865505	4	SPI1 (PU.1) gene transcription is stimulated by RUNX1:CBFB:KMT2A	BlackBoxEvent	Transcriptional regulation of granulopoiesis	nucleoplasm	1	22012064
+R-HSA-9617207	2	SPI1 (PU.1), CEBPA and DEK bind the promoter of the CSF3R (G-CSFR) gene	Reaction	Transcriptional regulation of granulopoiesis	nucleoplasm	0	22474248
+R-HSA-9617064	2	SPI1 (PU.1), PML isoform 4, and EP300 bind the promoter of the CEBPE gene	Reaction	Transcriptional regulation of granulopoiesis	nucleoplasm	0	17562868
+R-HSA-480301	7	Expression of EPAS1 (HIF2A)	BlackBoxEvent	Transcriptional regulation of pluripotent stem cells	nucleoplasm	0	19755485
+R-HSA-452838	7	Expression of NANOG	BlackBoxEvent	Transcriptional regulation of pluripotent stem cells	nucleoplasm	0	12787505
+R-HSA-480520	7	Expression of SALL4	BlackBoxEvent	Transcriptional regulation of pluripotent stem cells	nucleoplasm	0	16978057
+R-HSA-452894	6	Expression of SOX2	BlackBoxEvent	Transcriptional regulation of pluripotent stem cells	nucleoplasm	0	14688391
+R-HSA-500366	2	LIN28 binds POU5F1 (OCT4) mRNA	Reaction	Transcriptional regulation of pluripotent stem cells	cytosol	0	19966271
+R-HSA-480685	2	POU5F1 (OCT4), SOX2, NANOG bind the SOX2 promoter	Reaction	Transcriptional regulation of pluripotent stem cells	nucleoplasm	0	15860457
+R-HSA-480204	3	POU5F1 (OCT4), SOX2, NANOG, KLF4, PBX1, SMAD2 bind the NANOG promoter	Reaction	Transcriptional regulation of pluripotent stem cells	nucleoplasm	0	15860457
+R-HSA-1112609	3	POU5F1 (OCT4), SOX2, NANOG, ZSCAN10, PRDM14, SMAD2, FOXP1-ES bind the POU5F1 (OCT4) promoter	Reaction	Transcriptional regulation of pluripotent stem cells	nucleoplasm	0	15988017
+R-HSA-2895778	2	POU5F1 (OCT4), STAT3 bind the SALL4 promoter	Reaction	Transcriptional regulation of pluripotent stem cells	nucleoplasm	0	15277698
+R-HSA-2972968	2	SALL4 binds the SALL4 promoter	Reaction	Transcriptional regulation of pluripotent stem cells	nucleoplasm	0	20505821
+R-HSA-452392	5	Transcription of POU5F1 (OCT4)	BlackBoxEvent	Transcriptional regulation of pluripotent stem cells	cytosol/nucleoplasm	0	14688391
+R-HSA-2889036	6	Translation of OCT4 mRNA	BlackBoxEvent	Transcriptional regulation of pluripotent stem cells	cytosol/nucleoplasm	0	19966271
+R-HSA-9692236	2	DMRT1 binds the FOXL2 gene	Reaction	Transcriptional regulation of testis differentiation	nucleoplasm	1	
+R-HSA-9692228	2	DMRT1 binds the SOX9 gene	Reaction	Transcriptional regulation of testis differentiation	nucleoplasm	1	
+R-HSA-9692297	2	DMRT1 binds the WNT4 gene	Reaction	Transcriptional regulation of testis differentiation	nucleoplasm	1	
+R-HSA-9693009	2	Expression of AMH in testis differentiation	BlackBoxEvent	Transcriptional regulation of testis differentiation	extracellular region/nucleoplasm	1	28472341
+R-HSA-9692146	2	Expression of DHH in testis differentiation	BlackBoxEvent	Transcriptional regulation of testis differentiation	extracellular region/nucleoplasm	1	28472341
+R-HSA-9690877	2	Expression of DMRT1 in testis differentiation	BlackBoxEvent	Transcriptional regulation of testis differentiation	nucleoplasm	1	22899867
+R-HSA-9692134	2	Expression of FGF9 in testis differentiation	BlackBoxEvent	Transcriptional regulation of testis differentiation	extracellular region/nucleoplasm	1	
+R-HSA-9692129	2	Expression of PTGDS in testis differentiation	BlackBoxEvent	Transcriptional regulation of testis differentiation	endoplasmic reticulum membrane/nucleoplasm	1	
+R-HSA-9690404	2	Expression of SOX9 in testis differentiation	BlackBoxEvent	Transcriptional regulation of testis differentiation	nucleoplasm	1	15889150
+R-HSA-9692241	2	Expression of SRY in testis differentiation	BlackBoxEvent	Transcriptional regulation of testis differentiation	nucleoplasm	1	11207191
+R-HSA-9690896	2	SOX9 and GATA4 bind the DMRT1 gene	Reaction	Transcriptional regulation of testis differentiation	nucleoplasm	1	
+R-HSA-9692150	2	SOX9 binds the DHH gene	Reaction	Transcriptional regulation of testis differentiation	nucleoplasm	1	
+R-HSA-9692131	2	SOX9 binds the FGF9 gene	Reaction	Transcriptional regulation of testis differentiation	nucleoplasm	1	
+R-HSA-9692154	2	SOX9 binds the PTGDS gene	Reaction	Transcriptional regulation of testis differentiation	nucleoplasm	1	
+R-HSA-9690395	2	SOX9 binds the SOX9 gene	BlackBoxEvent	Transcriptional regulation of testis differentiation	nucleoplasm	1	30552336
+R-HSA-9692135	2	SOX9, NR5A1 (SF1), and GATA4 bind the AMH gene	Reaction	Transcriptional regulation of testis differentiation	nucleoplasm	1	9774680
+R-HSA-9690414	2	SRY and NR5A1 (SF1) bind SOX9 gene	Reaction	Transcriptional regulation of testis differentiation	nucleoplasm	1	21412441
+R-HSA-9692250	2	WT1, NR5A1 (SF1), GATA4, ZFPM2 bind the SRY gene	Reaction	Transcriptional regulation of testis differentiation	nucleoplasm	1	11207191
+R-HSA-560473	7	Expression of ANGPTL4	BlackBoxEvent	Transcriptional regulation of white adipocyte differentiation	extracellular region/nucleoplasm	0	19710929
+R-HSA-1183058	6	Expression of Adiponectin	BlackBoxEvent	Transcriptional regulation of white adipocyte differentiation	extracellular region/nucleoplasm	0	12829629
+R-HSA-560517	7	Expression of CD36 (platelet glycoprotein IV, FAT)	BlackBoxEvent	Transcriptional regulation of white adipocyte differentiation	nucleoplasm/plasma membrane	0	16380219
+R-HSA-560491	5	Expression of CEBPA	BlackBoxEvent	Transcriptional regulation of white adipocyte differentiation	nucleoplasm	1	16380219
+R-HSA-381337	7	Expression of CEBPB in adipogenesis	BlackBoxEvent	Transcriptional regulation of white adipocyte differentiation	nucleoplasm	1	17011499
+R-HSA-977392	2	Expression of CEBPD	BlackBoxEvent	Transcriptional regulation of white adipocyte differentiation	nucleoplasm	1	17011499
+R-HSA-977271	4	Expression of EBF1	BlackBoxEvent	Transcriptional regulation of white adipocyte differentiation	nucleoplasm	1	
+R-HSA-560510	6	Expression of FABP4 (aP2)	BlackBoxEvent	Transcriptional regulation of white adipocyte differentiation	lipid droplet/nucleoplasm	0	10425206
+R-HSA-1183032	6	Expression of GLUT4	BlackBoxEvent	Transcriptional regulation of white adipocyte differentiation	nucleoplasm/plasma membrane	0	8325954
+R-HSA-381377	4	Expression of KLF5	BlackBoxEvent	Transcriptional regulation of white adipocyte differentiation	nucleoplasm	1	17011499
+R-HSA-1183003	6	Expression of Leptin	BlackBoxEvent	Transcriptional regulation of white adipocyte differentiation	extracellular region/nucleoplasm	0	12213831
+R-HSA-560498	6	Expression of Lipoprotein lipase (LPL)	BlackBoxEvent	Transcriptional regulation of white adipocyte differentiation	extracellular region/nucleoplasm	0	16380219
+R-HSA-381283	6	Expression of PPARG	BlackBoxEvent	Transcriptional regulation of white adipocyte differentiation	nucleoplasm	1	11872672
+R-HSA-560493	6	Expression of Perilipin (PLIN)	BlackBoxEvent	Transcriptional regulation of white adipocyte differentiation	lipid droplet/nucleoplasm	0	16380219
+R-HSA-560472	6	Expression of Phosphoenolpyruvate carboxykinase 1 (PEPCK-C)	BlackBoxEvent	Transcriptional regulation of white adipocyte differentiation	cytosol/nucleoplasm	0	16380219
+R-HSA-381262	2	Formation of PPARG:RXRA heterodimer (ARF6 complex)	Reaction	Transcriptional regulation of white adipocyte differentiation	nucleoplasm	0	17011499
+R-HSA-381290	2	PPARG:RXRA heterodimer binds to PPARG corepressors	Reaction	Transcriptional regulation of white adipocyte differentiation	nucleoplasm	1	17011499
+R-HSA-381309	5	PPARG:RXRA heterodimer binds to fatty acid-like ligands	Reaction	Transcriptional regulation of white adipocyte differentiation	nucleoplasm	1	10075656
+R-HSA-9820895	1	DIS3L2 binds PABPN1 in PABPN1:uridylated mRNA complex	Reaction	Z-decay: degradation of maternal mRNAs by zygotically expressed factors	cytosol	1	
+R-HSA-9822437	1	DIS3L2 hydrolyzes uridylated mRNA	BlackBoxEvent	Z-decay: degradation of maternal mRNAs by zygotically expressed factors	cytosol	1	
+R-HSA-9820887	1	PABPN1 binds oligouridylated mRNA	Reaction	Z-decay: degradation of maternal mRNAs by zygotically expressed factors	cytosol	1	
+R-HSA-8941312	5	TUT4,TUT7 oligouridylate mRNA	Reaction	Z-decay: degradation of maternal mRNAs by zygotically expressed factors	cytosol	1	25480299
+R-HSA-9816389	1	DPPA2, DPPA4 and TP53 bind the DUX4 gene cluster	Reaction	Zygotic genome activation (ZGA)	nucleoplasm	1	34267371
+R-HSA-9817289	1	DUX4 binds HERVL LTR	Reaction	Zygotic genome activation (ZGA)	nucleoplasm	0	24278031
+R-HSA-9817254	1	DUX4 binds HSATII pericentric repeat	Reaction	Zygotic genome activation (ZGA)	nucleoplasm	0	24278031
+R-HSA-9827256	1	DUX4 binds MaLR	Reaction	Zygotic genome activation (ZGA)	nucleoplasm	0	24278031
+R-HSA-9817435	1	DUX4 binds the KDM4E gene	Reaction	Zygotic genome activation (ZGA)	nucleoplasm	0	28459457
+R-HSA-9817282	1	DUX4 binds the LEUTX gene	Reaction	Zygotic genome activation (ZGA)	nucleoplasm	0	28459457
+R-HSA-9816396	1	DUX4, TPRXL, TPRX1, TPRX2, EP300, and CREBBP bind the ZSCAN4 gene	Reaction	Zygotic genome activation (ZGA)	nucleoplasm	1	22209328
+R-HSA-9817269	1	DUX4, TPRXL, TPRX1, and TPRX2 bind the DUXA gene	Reaction	Zygotic genome activation (ZGA)	nucleoplasm	0	28459456
+R-HSA-9817258	1	DUX4, TPRXL, TPRX1, and TPRX2 bind the DUXB gene	Reaction	Zygotic genome activation (ZGA)	nucleoplasm	0	28459457
+R-HSA-9816369	1	Expression of DUX4 in the zygote	BlackBoxEvent	Zygotic genome activation (ZGA)	nucleoplasm	1	28459457
+R-HSA-9817940	1	Expression of DUXA in the embryo	BlackBoxEvent	Zygotic genome activation (ZGA)	nucleoplasm	0	26360614
+R-HSA-9817941	1	Expression of DUXB in the embryo	BlackBoxEvent	Zygotic genome activation (ZGA)	nucleoplasm	0	26360614
+R-HSA-9817936	1	Expression of KDM4E in the embryo	BlackBoxEvent	Zygotic genome activation (ZGA)	nucleoplasm	0	28459457
+R-HSA-9817942	1	Expression of LEUTX in the embryo	BlackBoxEvent	Zygotic genome activation (ZGA)	nucleoplasm	0	26360614
+R-HSA-9820806	1	Expression of TUT4 in the embryo	BlackBoxEvent	Zygotic genome activation (ZGA)	cytosol/nucleoplasm	1	
+R-HSA-9820807	1	Expression of TUT7 in the embryo	BlackBoxEvent	Zygotic genome activation (ZGA)	cytosol/nucleoplasm	1	
+R-HSA-9818523	1	Expression of ZSCAN4 in the embryo	BlackBoxEvent	Zygotic genome activation (ZGA)	nucleoplasm	1	23934149

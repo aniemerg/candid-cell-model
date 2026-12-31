@@ -1,0 +1,66 @@
+event_id	version	event	kind	parent	compartments	inferred_count	first_pmid
+R-HSA-9603791	2	PEX16:PEX19:PEX3 dissociates	Reaction	Class I peroxisomal membrane protein import	peroxisomal membrane	1	
+R-HSA-9603801	2	PEX19 binds PEX3	Reaction	Class I peroxisomal membrane protein import	cytosol	1	10430017
+R-HSA-9603804	2	PEX19 binds class I peroxisomal membrane proteins	Reaction	Class I peroxisomal membrane protein import	cytosol	0	10704444
+R-HSA-9603797	2	PEX19:PEX3 binds PEX16	Reaction	Class I peroxisomal membrane protein import	peroxisomal membrane	1	
+R-HSA-9603784	2	PEX19:class I PMP binds PEX3	Reaction	Class I peroxisomal membrane protein import	peroxisomal membrane	0	10430017
+R-HSA-9603775	2	PEX3:PEX19:class I PMP dissociates	Reaction	Class I peroxisomal membrane protein import	peroxisomal membrane	0	15007061
+R-HSA-9986721	1	Endoplasmic reticulum membrane complex (EMC) inserts protein into endoplasmic reticulum membrane	BlackBoxEvent	Cotranslational targeting of proteins to the endoplasmic reticulum	endoplasmic reticulum membrane	0	29242231
+R-HSA-9986731	1	Multipass translocon (MPT) inserts protein into endoplasmic reticulum membrane	BlackBoxEvent	Cotranslational targeting of proteins to the endoplasmic reticulum	endoplasmic reticulum membrane	0	32814900
+R-HSA-9988100	1	Nascent ER-targeted polypeptide:80S ribosome:mRNA binds signal recognition particle (SRP):GTP	Reaction	Cotranslational targeting of proteins to the endoplasmic reticulum	cytosol	0	12853463
+R-HSA-9986727	1	SEC61 translocon:TRAP inserts protein into endoplasmic reticulum membrane	BlackBoxEvent	Cotranslational targeting of proteins to the endoplasmic reticulum	endoplasmic reticulum membrane	0	35940906
+R-HSA-9988097	1	SEC61 translocon:TRAP translocates soluble ER-targeted protein into the ER lumen	BlackBoxEvent	Cotranslational targeting of proteins to the endoplasmic reticulum	endoplasmic reticulum membrane	1	
+R-HSA-9987037	1	SEC61 translocon:TRAP:OST inserts protein into endoplasmic reticulum membrane	BlackBoxEvent	Cotranslational targeting of proteins to the endoplasmic reticulum	endoplasmic reticulum membrane	0	31831667
+R-HSA-9986702	1	SEC61 translocon:TRAP:nascent membrane polypeptide binds BOS, PAT, and GEL complexes yielding the multipass translocon (MPT)	Reaction	Cotranslational targeting of proteins to the endoplasmic reticulum	endoplasmic reticulum membrane	0	36261522
+R-HSA-9987039	1	SEC61 translocon:TRAP:nascent membrane polypeptide binds oligosaccharyl transferase (OST) complex	Reaction	Cotranslational targeting of proteins to the endoplasmic reticulum	endoplasmic reticulum membrane	0	24407213
+R-HSA-9986695	1	SRP:GTP:SRP receptor:GTP transfers nascent membrane polypeptide containing signal anchor to endoplasmic reticulum membrane complex (EMC)	Reaction	Cotranslational targeting of proteins to the endoplasmic reticulum	endoplasmic reticulum membrane	0	36764302
+R-HSA-9988089	1	SRP:GTP:SRP receptor:GTP:nascent ER-targeted polypeptide:80S ribosome:mRNA transfers nascent polypeptide containing signal peptide or signal anchor to SEC61 translocon:TRAP complex	Reaction	Cotranslational targeting of proteins to the endoplasmic reticulum	endoplasmic reticulum membrane	1	29848629
+R-HSA-9988084	1	SRP:GTP:nascent ER-targeted polypeptide:80S ribosome:mRNA binds SRP receptor:GTP	Reaction	Cotranslational targeting of proteins to the endoplasmic reticulum	endoplasmic reticulum membrane	1	34020957
+R-HSA-9988102	1	Signal peptidase cleaves signal peptide from nascent polypeptide	Reaction	Cotranslational targeting of proteins to the endoplasmic reticulum	endoplasmic reticulum membrane	1	
+R-HSA-9617596	3	BAG6:GET4:UBL4A binds mislocalized membrane protein:SGTA and ASNA1:ATP	Reaction	Insertion of tail-anchored proteins into the endoplasmic reticulum membrane	cytosol	1	20676083
+R-HSA-9609921	2	SGTA binds Tail-anchored protein	Reaction	Insertion of tail-anchored proteins into the endoplasmic reticulum membrane	cytosol	0	15708368
+R-HSA-9617595	2	SGTA binds mislocalized membrane protein	Reaction	Insertion of tail-anchored proteins into the endoplasmic reticulum membrane	cytosol	0	23129660
+R-HSA-9609899	2	Tail-anchored protein:ASNA1:ADP binds WRB:CAMLG at the endoplasmic reticulum membrane	Reaction	Insertion of tail-anchored proteins into the endoplasmic reticulum membrane	endoplasmic reticulum membrane	1	17382883
+R-HSA-9609917	2	Tail-anchored protein:ASNA1:ADP:WRB:CAMLG dissociates yielding Tail-anchored protein in the endoplasmic reticulum membrane	Reaction	Insertion of tail-anchored proteins into the endoplasmic reticulum membrane	endoplasmic reticulum membrane	1	17382883
+R-HSA-9610442	2	Tail-anchored protein:SGTA dimer binds BAG6:GET4:UBL4A and ASNA1:ATP	Reaction	Insertion of tail-anchored proteins into the endoplasmic reticulum membrane	cytosol	1	16777091
+R-HSA-9609860	2	Tail-anchored protein:SGTA:BAG6:GET4:UBL4A:ASNA1:ATP dissociates and ASNA1 hydrolyzes ATP yielding Tail-anchored protein:ASNA1:ADP	BlackBoxEvent	Insertion of tail-anchored proteins into the endoplasmic reticulum membrane	cytosol	1	20676083
+R-HSA-1307802	4	MIA40:ERV1 (CHCHD4:GFER) oxidizes cysteine residues to cystine disulfide bonds	Reaction	Mitochondrial protein import	mitochondrial intermembrane space	1	15683237
+R-HSA-1299476	6	MPP cleaves targeting peptide (presequence) of inner membrane precursors	Reaction	Mitochondrial protein import	mitochondrial inner membrane/mitochondrial matrix	1	18174896
+R-HSA-1299478	6	MPP cleaves targeting peptide (presequence) of matrix precursors	Reaction	Mitochondrial protein import	mitochondrial inner membrane/mitochondrial matrix	1	18174896
+R-HSA-8986181	3	PITRM1 proteolyzes mitochondrial targeting peptides (presequences)	BlackBoxEvent	Mitochondrial protein import	mitochondrial matrix	0	16849325
+R-HSA-1299480	4	Precursor proteins enter TIMM23 PAM	Reaction	Mitochondrial protein import	mitochondrial inner membrane/mitochondrial intermembrane space	1	18174896
+R-HSA-1299487	4	Precursor proteins enter TIMM23 SORT	Reaction	Mitochondrial protein import	mitochondrial inner membrane/mitochondrial intermembrane space	1	18174896
+R-HSA-1268025	2	SAM50 complex inserts proteins into mitochondrial outer membrane	Reaction	Mitochondrial protein import	mitochondrial intermembrane space/mitochondrial outer membrane	1	15644312
+R-HSA-1307803	3	TIMM22 inserts proteins into inner membrane	Reaction	Mitochondrial protein import	mitochondrial inner membrane/mitochondrial intermembrane space	1	18174896
+R-HSA-1299475	3	TIMM23 PAM translocates proteins from the mitochondrial intermembrane space to the mitochondrial matrix	Reaction	Mitochondrial protein import	mitochondrial inner membrane/mitochondrial matrix	1	18174896
+R-HSA-1299482	2	TIMM23 SORT inserts proteins into inner membrane	Reaction	Mitochondrial protein import	mitochondrial inner membrane	1	18174896
+R-HSA-1299484	2	TIMM8:TIMM13 chaperones hydrophobic proteins	Reaction	Mitochondrial protein import	mitochondrial intermembrane space	1	15254020
+R-HSA-1299481	3	TIMM9:TIMM10 binds hydrophobic proteins	Reaction	Mitochondrial protein import	mitochondrial inner membrane/mitochondrial intermembrane space	1	14726512
+R-HSA-1955380	2	TIMM9:TIMM10 transfers proteins to TIMM22	Reaction	Mitochondrial protein import	mitochondrial inner membrane	0	14726512
+R-HSA-1268022	2	TOMM40 complex translocates proteins from the cytosol to the mitochondrial intermembrane space	Reaction	Mitochondrial protein import	cytosol/mitochondrial intermembrane space/mitochondrial outer membrane	1	15644312
+R-HSA-9033514	3	Cargo of PEX5L:PEX7 translocates from the cytosol to the peroxisomal matrix	BlackBoxEvent	Peroxisomal protein import	peroxisomal membrane	0	11546814
+R-HSA-9033235	3	Cargo of PEX5S,L translocates from the cytosol to the peroxisomal matrix	BlackBoxEvent	Peroxisomal protein import	peroxisomal membrane	0	12885776
+R-HSA-9033499	4	PEX1:PEX6:PEX26:ZFAND6 dissociates Ub:PEX5L and PEX7 from PEX14:PEX13:PEX2:PEX10:PEX12 and translocates PEX5L and PEX7 from the peroxisomal membrane to the cytosol	BlackBoxEvent	Peroxisomal protein import	peroxisomal membrane	0	21980954
+R-HSA-9033505	4	PEX1:PEX6:PEX26:ZFAND6:Ub:PEX5S,L:PEX14:PEX13:PEX2:PEX10:PEX12 dissociates yielding cytosolic Ub:PEX5S,L and membrane PEX14:PEX13:PEX2:PEX10:PEX12	BlackBoxEvent	Peroxisomal protein import	peroxisomal membrane	1	21980954
+R-HSA-9033527	3	PEX2:PEX10:PEX12 binds PEX5L (in PEX5L:PEX7:PEX13:PEX14:PEX2:PEX10:PEX12) and Ub:UBE2D1,2,3	Reaction	Peroxisomal protein import	peroxisomal membrane	0	10562279
+R-HSA-8953917	3	PEX2:PEX10:PEX12 binds PEX5S,L (in PEX5S:PEX13:PEX14) and Ub:UBE2D1,2,3	Reaction	Peroxisomal protein import	peroxisomal membrane	0	10562279
+R-HSA-9033485	4	PEX2:PEX10:PEX12 monoubiquitinates PEX5L at cysteine-11	Reaction	Peroxisomal protein import	peroxisomal membrane	0	18359941
+R-HSA-8953946	5	PEX2:PEX10:PEX12 monoubiquitinates PEX5S,L at cysteine-11	Reaction	Peroxisomal protein import	peroxisomal membrane	0	17726030
+R-HSA-9033516	3	PEX2:PEX10:PEX12:Ub:PEX5L:PEX7:PEX13:PEX14 binds PEX1:PEX6:PEX26 and ZFAND6	Reaction	Peroxisomal protein import	peroxisomal membrane	0	12717447
+R-HSA-9033533	3	PEX2:PEX10:PEX12:Ub:PEX5S,L:PEX13:PEX14 binds PEX1:PEX6:PEX26 and ZFAND6	Reaction	Peroxisomal protein import	peroxisomal membrane	0	12717447
+R-HSA-9033240	3	PEX5L binds PEX7:Cargo protein	Reaction	Peroxisomal protein import	cytosol	1	11546814
+R-HSA-9033238	3	PEX5L:PEX7:Cargo binds PEX13:PEX14:PEX2:PEX10:PEX12 (Docking and Translocation Module)	Reaction	Peroxisomal protein import	peroxisomal membrane	1	10022913
+R-HSA-9033233	3	PEX5S,L binds cargo proteins containing PTS1	Reaction	Peroxisomal protein import	cytosol	1	11101887
+R-HSA-9033236	3	PEX5S,L:Cargo binds PEX13:PEX14:PEX2:PEX10:PEX12 (Docking and Translocation Module)	Reaction	Peroxisomal protein import	peroxisomal membrane	0	10022913
+R-HSA-9033232	3	PEX7 binds cargo proteins containing PTS2	Reaction	Peroxisomal protein import	cytosol	0	10673331
+R-HSA-9033509	3	USP9X binds Ub:PEX5L	Reaction	Peroxisomal protein import	cytosol	0	22371489
+R-HSA-9033526	3	USP9X binds Ub:PEX5S	Reaction	Peroxisomal protein import	cytosol	1	22371489
+R-HSA-9033491	4	USP9X hydrolyzes Ub:PEX5L yielding PEX5L and Ubiquitin	Reaction	Peroxisomal protein import	cytosol	0	19208625
+R-HSA-9033478	4	USP9X hydrolyzes Ub:PEX5S yielding PEX5S and Ubiquitin	Reaction	Peroxisomal protein import	cytosol	1	19208625
+R-HSA-9033529	4	TYSND1 cleaves ACAA1	Reaction	TYSND1 cleaves peroxisomal proteins	peroxisomal matrix	1	22002062
+R-HSA-9033515	4	TYSND1 cleaves ACOX1	Reaction	TYSND1 cleaves peroxisomal proteins	peroxisomal matrix	1	22002062
+R-HSA-9033506	4	TYSND1 cleaves AGPS	Reaction	TYSND1 cleaves peroxisomal proteins	peroxisomal matrix	1	
+R-HSA-9033530	4	TYSND1 cleaves HSD17B4	Reaction	TYSND1 cleaves peroxisomal proteins	peroxisomal matrix	1	16766224
+R-HSA-9033490	4	TYSND1 cleaves PHYH	Reaction	TYSND1 cleaves peroxisomal proteins	peroxisomal matrix	1	
+R-HSA-9033524	4	TYSND1 cleaves SCP2	Reaction	TYSND1 cleaves peroxisomal proteins	peroxisomal matrix	1	22002062
+R-HSA-9033520	4	TYSND1 cleaves TYSND1	Reaction	TYSND1 cleaves peroxisomal proteins	peroxisomal matrix	0	22002062

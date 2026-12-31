@@ -1,0 +1,135 @@
+event_id	version	event	kind	parent	compartments	inferred_count	first_pmid
+R-HSA-9663736	2	CHRNA9:CHRNA10 binds acetylcholine	Reaction	Acetylcholine inhibits contraction of outer hair cells	plasma membrane	1	11752216
+R-HSA-9663785	2	CHRNA9:CHRNA10:AcCho transports Ca2+ from the extracellular region to the cytosol	Reaction	Acetylcholine inhibits contraction of outer hair cells	plasma membrane	1	
+R-HSA-9667809	2	KCNMA1:KCNMB1 transports potassium ions from the cytosol to the extracellular region	Reaction	Acetylcholine inhibits contraction of outer hair cells	plasma membrane	2	
+R-HSA-9663752	2	KCNN2 transports K+ from the cytosol to the extracellular region	Reaction	Acetylcholine inhibits contraction of outer hair cells	plasma membrane	1	
+R-HSA-74065	3	GNAT1-GTP binds PDE6 and activates it	Reaction	Activation of the phototransduction cascade	cytosol/photoreceptor disc membrane	1	1720239
+R-HSA-2485182	2	Gt-GTP dissociates to GNAT1-GTP and GNB1:GNGT1	Reaction	Activation of the phototransduction cascade	photoreceptor disc membrane	0	3933561
+R-HSA-2485180	3	MII catalyses GDP/GTP exchange on Gt	Reaction	Activation of the phototransduction cascade	cytosol/photoreceptor disc membrane	1	1614872
+R-HSA-74059	2	PDE6 hydrolyses cGMP to GMP	Reaction	Activation of the phototransduction cascade	cytosol/photoreceptor disc membrane	0	1720239
+R-HSA-74101	4	Photons induce isomerization of 11c-retinyl to at-retinyl	Reaction	Activation of the phototransduction cascade	extracellular region/photoreceptor disc membrane	0	1925597
+R-HSA-2514891	2	SLC24A1 exchanges 4Na+ for Ca2+, K+	Reaction	Activation of the phototransduction cascade	cytosol/extracellular region/plasma membrane	1	20850105
+R-HSA-2514865	2	cGMP dissociates from CNG channels	Reaction	Activation of the phototransduction cascade	cytosol/plasma membrane	0	1379636
+R-HSA-2514867	2	cGMP:CNG transports Na+ and Ca2+ into the rod outer segment	Reaction	Activation of the phototransduction cascade	cytosol/extracellular region/plasma membrane	0	12432397
+R-HSA-9752950	2	Expression of Olfactory Receptor	BlackBoxEvent	Expression and translocation of olfactory receptors	endoplasmic reticulum membrane/nucleoplasm	1	24800820
+R-HSA-9752951	2	LHX2, LDB1, and EBF1 bind Olfactory Receptor gene and intergenic olfactory enhancers	Reaction	Expression and translocation of olfactory receptors	nucleoplasm	1	
+R-HSA-9752977	2	RTP1S and RTP2 bind underrepresented Olfactory Receptors (uORs)	Reaction	Expression and translocation of olfactory receptors	endoplasmic reticulum membrane	1	
+R-HSA-9752980	2	RTP1S:RTP2:underrepresented Olfactory Receptor translocates from the endoplasmic reticulum membrane to the plasma membrane	BlackBoxEvent	Expression and translocation of olfactory receptors	endoplasmic reticulum membrane/plasma membrane	1	31974307
+R-HSA-3229181	4	CALM1:Ca2+ binds CNG channel	Reaction	Inactivation, recovery and regulation of the phototransduction cascade	cytosol/plasma membrane	0	7525588
+R-HSA-74448	9	Calcium binds calmodulin	Reaction	Inactivation, recovery and regulation of the phototransduction cascade	cytosol	1	
+R-HSA-2530501	2	FNTA:FNTB transfers FARN to GNGT1	Reaction	Inactivation, recovery and regulation of the phototransduction cascade	cytosol/photoreceptor disc membrane	0	11687658
+R-HSA-74882	2	GNAT1-GDP binds to GNB1:GNGT1	Reaction	Inactivation, recovery and regulation of the phototransduction cascade	photoreceptor disc membrane	1	16895762
+R-HSA-2584246	3	GNAT1-GTP hydrolyses its bound GTP to GDP	Reaction	Inactivation, recovery and regulation of the phototransduction cascade	cytosol/photoreceptor disc membrane	0	10051575
+R-HSA-2581474	4	GRK1,4,7 phosphorylate MII to p-MII	Reaction	Inactivation, recovery and regulation of the phototransduction cascade	cytosol/photoreceptor disc membrane	0	11754336
+R-HSA-2586748	2	GUCA binds Ca2+ to form GUCA:Ca2+	Reaction	Inactivation, recovery and regulation of the phototransduction cascade	cytosol/photoreceptor disc membrane	0	10037746
+R-HSA-74885	3	GUCYs converts GTP to cGMP	Reaction	Inactivation, recovery and regulation of the phototransduction cascade	cytosol/photoreceptor disc membrane	0	10037746
+R-HSA-6786205	4	KAMKMT transfers 3xCH3 groups from 3xAdoMet to CALM1	Reaction	Inactivation, recovery and regulation of the phototransduction cascade	cytosol	0	20975703
+R-HSA-2534096	2	METAP1/2 demethylates GNAT1	Reaction	Inactivation, recovery and regulation of the phototransduction cascade	cytosol	0	16274222
+R-HSA-2534087	4	NMT1/2 transfer MYS to GNAT1	Reaction	Inactivation, recovery and regulation of the phototransduction cascade	cytosol/photoreceptor disc membrane	0	3006923
+R-HSA-74948	3	PP2A dephosphorylates p-RHO to RHO	Reaction	Inactivation, recovery and regulation of the phototransduction cascade	cytosol/photoreceptor disc membrane	0	11713293
+R-HSA-74615	2	PRKCA/Q phosphorylate RGS9-1:GN5B:RGS9BP	Reaction	Inactivation, recovery and regulation of the phototransduction cascade	cytosol/photoreceptor disc membrane	1	11292825
+R-HSA-3229213	2	RCVRN:Ca2+ binds to and inhibits GRK1	Reaction	Inactivation, recovery and regulation of the phototransduction cascade	cytosol/photoreceptor disc membrane	1	1387789
+R-HSA-2581488	2	SAG binds p-MII to form p-MII:SAG	Reaction	Inactivation, recovery and regulation of the phototransduction cascade	cytosol/photoreceptor disc membrane	1	3164688
+R-HSA-2534040	2	Unknown NAT N-acylates Gly in GNAT1	BlackBoxEvent	Inactivation, recovery and regulation of the phototransduction cascade	cytosol/photoreceptor disc membrane	1	1436039
+R-HSA-2632521	2	at-retinyl is hydrolysed from p-MII:SAG to release atRAL	Reaction	Inactivation, recovery and regulation of the phototransduction cascade	cytosol/photoreceptor disc membrane	0	4772407
+R-HSA-74031	2	cGMP binds CNG channel to form cGMP:CNG channel	Reaction	Inactivation, recovery and regulation of the phototransduction cascade	cytosol/plasma membrane	0	1379636
+R-HSA-74947	2	p-MII:SAG dissociates to p-RHO and SAG	Reaction	Inactivation, recovery and regulation of the phototransduction cascade	cytosol/photoreceptor disc membrane	1	4772407
+R-HSA-9712183	2	ADCY3:GNAL:GTP converts ATP to cAMP	Reaction	Olfactory Signaling Pathway	plasma membrane	2	15598656
+R-HSA-9712195	2	ANO2 dimer binds Ca2+	Reaction	Olfactory Signaling Pathway	plasma membrane	1	
+R-HSA-9712204	2	ANO2:Ca2+ translocates Cl- from the cytosol to the extracellular region	Reaction	Olfactory Signaling Pathway	plasma membrane	1	19474308
+R-HSA-9712201	2	GNAL exchanges GDP for GTP in odorant:Olfactory Receptor:GNAL:GDP:GNB1:GNG13	Reaction	Olfactory Signaling Pathway	plasma membrane	1	26373539
+R-HSA-9712187	2	GNAL:GTP (G alpha-olf) binds ADCY3	Reaction	Olfactory Signaling Pathway	plasma membrane	1	
+R-HSA-9712199	2	cAMP binds the olfactory CNG channel	Reaction	Olfactory Signaling Pathway	plasma membrane	1	
+R-HSA-9712190	2	cAMP:olfactory CNG channel translocates Na+ and Ca2+ from the extracellular region to the cytosol	Reaction	Olfactory Signaling Pathway	plasma membrane	2	
+R-HSA-9712210	2	odorant binds Odorant Receptor:GNAL:GDP:GNB1:GNGT1	Reaction	Olfactory Signaling Pathway	plasma membrane	0	10460249
+R-HSA-9712208	2	odorant:Olfactory Receptor:GNAL:GTP:GNB1:GNG13 dissociates yielding GNAL:GTP (G alpha-olf:GTP), odorant:OlfactoryReceptor, and GNB1:GNG13	Reaction	Olfactory Signaling Pathway	plasma membrane	1	
+R-HSA-2404133	3	A REH hydrolyses atREs to atROL and FAs	BlackBoxEvent	Retinoid metabolism and transport	cytosol/lipid droplet	0	18639528
+R-HSA-2855252	2	AKRs reduce RBP2:atRAL to RBP2:atROL	Reaction	Retinoid metabolism and transport	cytosol	0	18087047
+R-HSA-5246478	3	APOM binds retinoids	Reaction	Retinoid metabolism and transport	extracellular region	0	17525477
+R-HSA-975635	2	BCMO1:Fe2+ cleaves betaC to atRAL	Reaction	Retinoid metabolism and transport	cytosol/plasma membrane	0	18295589
+R-HSA-5164399	2	BCO2:Fe2+ cleaves betaC to APO10al and bION	Reaction	Retinoid metabolism and transport	mitochondrial matrix	0	21106934
+R-HSA-2423785	3	CR:atREs binds apoE and HSPG	Reaction	Retinoid metabolism and transport	extracellular region/plasma membrane	0	15583000
+R-HSA-2187332	3	Cytosolic CMs translocate to extracellular region	BlackBoxEvent	Retinoid metabolism and transport	cytosol/extracellular region	0	11181758
+R-HSA-2404139	3	HSC cytosolic atROL translocates to extracellular region	BlackBoxEvent	Retinoid metabolism and transport	cytosol/extracellular region	0	5675424
+R-HSA-2424254	3	LDLR transports extracellular CR:atREs to cytosol	Reaction	Retinoid metabolism and transport	early endosome/extracellular region/plasma membrane	1	11060341
+R-HSA-2395768	2	LPL hydrolyses TGs from mature CMs	Reaction	Retinoid metabolism and transport	extracellular region/plasma membrane	0	1279089
+R-HSA-2404137	3	LRAT esterifies RBP1:atROL and FACYLs to atREs	Reaction	Retinoid metabolism and transport	cytosol/endoplasmic reticulum membrane/lipid droplet/plasma membrane	0	9920938
+R-HSA-975608	4	LRAT esterifies RBP2:atROL and FACYLs to atREs	Reaction	Retinoid metabolism and transport	cytosol/endoplasmic reticulum membrane/plasma membrane	0	16939223
+R-HSA-2404131	3	LRPs transport extracellular CR:atREs:HSPG:apoE to cytosol	Reaction	Retinoid metabolism and transport	early endosome/plasma membrane	0	7683668
+R-HSA-2429643	3	NREH hydrolyses atREs (HSPG:apoE) to atROL and FAs	Reaction	Retinoid metabolism and transport	cytosol/early endosome/plasma membrane	0	1856611
+R-HSA-2404140	3	NREH hydrolyses atREs to atROL and FAs	Reaction	Retinoid metabolism and transport	cytosol/early endosome	0	1856611
+R-HSA-2395784	3	Nascent CMs transform into mature CMs	BlackBoxEvent	Retinoid metabolism and transport	extracellular region	0	4345202
+R-HSA-975594	2	PLB1 hydrolyses RPALM to atROL	Reaction	Retinoid metabolism and transport	extracellular region/plasma membrane	0	8017323
+R-HSA-975593	4	PNLIP:CLPS hydrolyses RPALM to atROL and PALM	Reaction	Retinoid metabolism and transport	extracellular region/plasma membrane	0	10769148
+R-HSA-2404144	3	Parenchymal atROL translocates to HSCs	BlackBoxEvent	Retinoid metabolism and transport	cytosol	0	6420172
+R-HSA-2404135	3	RBP4 binds atROL	Reaction	Retinoid metabolism and transport	extracellular region	0	5675424
+R-HSA-2404134	3	RBP4:atROL binds TTR	Reaction	Retinoid metabolism and transport	extracellular region	0	10052934
+R-HSA-975629	2	RDH11 reduces RBP2:atRAL to RBP2:atROL	Reaction	Retinoid metabolism and transport	cytosol/endoplasmic reticulum membrane	0	18295589
+R-HSA-8956427	3	RETSAT reduces atROL to at-13,14-dhROL	Reaction	Retinoid metabolism and transport	cytosol/endoplasmic reticulum membrane	1	15358783
+R-HSA-2399913	3	atRAL binds to RBP2	Reaction	Retinoid metabolism and transport	cytosol	0	18295589
+R-HSA-2395764	4	atREs binds to nascent CM	Reaction	Retinoid metabolism and transport	cytosol	0	11181758
+R-HSA-2404142	3	atROL binds RBP1	Reaction	Retinoid metabolism and transport	cytosol	0	11274389
+R-HSA-2855259	3	atROL binds RBP1 (parenchymal cell)	Reaction	Retinoid metabolism and transport	cytosol	0	11274389
+R-HSA-975633	3	atROL binds to RBP2	Reaction	Retinoid metabolism and transport	cytosol/plasma membrane	0	1542003
+R-HSA-9717392	2	CALHM1:CALHM3 transports ATP from the cytosol to the extracellular region	Reaction	Sensory perception of salty taste	plasma membrane	1	
+R-HSA-9729870	2	KCNJ2 (KIR2.1) transports K+ from the extracellular region to the cytosol	Reaction	Sensory perception of sour taste	plasma membrane	1	
+R-HSA-9729542	2	OTOP1 transports H+ from the extracellular region to the cytosol	Reaction	Sensory perception of sour taste	plasma membrane	1	29371428
+R-HSA-9737111	2	Protonated weak acid translocates across the plasma membrane	Reaction	Sensory perception of sour taste	plasma membrane	2	18787114
+R-HSA-9717202	2	GNAT3 exchanges GDP for GTP in L-Glu,L-Asp:GMP,IMP:TAS1R1:TAS1R3:GNAT3:GDP:GNB1,3:GNG13	Reaction	Sensory perception of sweet, bitter, and umami (glutamate) taste	plasma membrane	1	17506496
+R-HSA-9728697	2	GNAT3 exchanges GDP for GTP in TAS1R2:TAS1R3:sweet compound:GNAT3:GDP:GNB1,3:GNG13	Reaction	Sensory perception of sweet, bitter, and umami (glutamate) taste	plasma membrane	1	17506496
+R-HSA-9717193	2	GNB1,3:GNG13 binds PLCB2:Ca2+	Reaction	Sensory perception of sweet, bitter, and umami (glutamate) taste	plasma membrane	1	
+R-HSA-9717205	2	GNB1,3:GNG13:PLCB2:Ca2+ hydrolyzes PI(4,5)P2 to I(1,4,5)P3 and DAG	Reaction	Sensory perception of sweet, bitter, and umami (glutamate) taste	plasma membrane	1	
+R-HSA-9717214	2	I(1,4,5)P3 binds ITPR3 tetramer	Reaction	Sensory perception of sweet, bitter, and umami (glutamate) taste	endoplasmic reticulum membrane	0	30013099
+R-HSA-9717215	2	ITPR3 transports Ca2+ from the endoplasmic reticulum to the cytosol	Reaction	Sensory perception of sweet, bitter, and umami (glutamate) taste	endoplasmic reticulum membrane	0	30563861
+R-HSA-9717182	2	L-Glu,L-Asp:GMP,IMP:TAS1R1:TAS1R3:GNAT3:GTP:GNB1,3:GNG13 dissociates yielding TAS1R1:TAS1R3:L-Glu,L-Asp:GMP,IMP and GNAT3:GTP, and GNB1,3:GNG13	Reaction	Sensory perception of sweet, bitter, and umami (glutamate) taste	plasma membrane	1	
+R-HSA-9737035	2	L-Glutamate binds GRM1 (mGluR1)	Reaction	Sensory perception of sweet, bitter, and umami (glutamate) taste	plasma membrane	1	15738140
+R-HSA-9737046	2	L-Glutamate binds GRM4 (mGluR4)	Reaction	Sensory perception of sweet, bitter, and umami (glutamate) taste	plasma membrane	1	
+R-HSA-9717206	2	L-Glutamate or L-Aspartate and 5' nucleotide bind umami taste receptor (TAS1R1:TAS1R3)	Reaction	Sensory perception of sweet, bitter, and umami (glutamate) taste	plasma membrane	0	11917125
+R-HSA-9717396	2	SCN2A:SCN1B,2B,4B transports Na+ from the extracellular region to the cytosol	Reaction	Sensory perception of sweet, bitter, and umami (glutamate) taste	plasma membrane	1	1325650
+R-HSA-9717374	2	SCN3A:SCN2B,4B transports Na+ from the extracellular region to the cytosol	Reaction	Sensory perception of sweet, bitter, and umami (glutamate) taste	plasma membrane	1	24157691
+R-HSA-9717382	2	SCN9A:SCN1B,2B,4B transports Na+ from the extracellular region to the cytosol	Reaction	Sensory perception of sweet, bitter, and umami (glutamate) taste	plasma membrane	1	15385606
+R-HSA-9728723	2	Sweet compound binds sweet taste receptor (TAS1R2:TAS1R3)	Reaction	Sensory perception of sweet, bitter, and umami (glutamate) taste	plasma membrane	0	11917125
+R-HSA-9728729	2	TAS1R2:TAS1R3:sweet compound:GNAT3:GTP:GNB1,3:GNG13 dissociates yielding TAS1R2:TAS1R3:sweet compound, GNAT3:GTP, and GNB1,3:GNG13	Reaction	Sensory perception of sweet, bitter, and umami (glutamate) taste	plasma membrane	1	
+R-HSA-9717383	2	TRPM4 transports Na+ from the extracellular region to the cytosol	Reaction	Sensory perception of sweet, bitter, and umami (glutamate) taste	plasma membrane	1	12015988
+R-HSA-9717395	2	TRPM5 transports Na+ from the extracellular region to the cytosol	Reaction	Sensory perception of sweet, bitter, and umami (glutamate) taste	plasma membrane	1	14634208
+R-HSA-9664214	2	ATP2B1 (PMCA1) transports Ca2+ from the cytosol to the extracellular region	Reaction	Sensory processing of sound by inner hair cells of the cochlea	plasma membrane	1	
+R-HSA-9662114	2	ATP2B2-wa (PMCA2-wa) transports Ca2+ from the cytosol to the extracellular region	Reaction	Sensory processing of sound by inner hair cells of the cochlea	plasma membrane	2	17234811
+R-HSA-9659515	2	CACNA1D:CACNA2D2:CACNB2 (Cav1.3 channel) transports Ca2+ into the cytosol of an inner hair cell	Reaction	Sensory processing of sound by inner hair cells of the cochlea	plasma membrane	1	
+R-HSA-9662096	2	Exocytosis of glutamate from cochlear inner hair cell	BlackBoxEvent	Sensory processing of sound by inner hair cells of the cochlea	plasma membrane	1	11163272
+R-HSA-9667761	2	KCNMA1:KCNMB1:LRRC52 transports K+ from the cytosol to the extracellular region	Reaction	Sensory processing of sound by inner hair cells of the cochlea	plasma membrane	1	
+R-HSA-9659554	2	KCNQ4 transports K+ from the cytosol to the extracellular region	Reaction	Sensory processing of sound by inner hair cells of the cochlea	plasma membrane	1	10025409
+R-HSA-9659380	2	Mechanoelectrical transduction (MET) channel transports cations from the extracellular region into the cytosol of stereocilia of inner hair cell	Reaction	Sensory processing of sound by inner hair cells of the cochlea	plasma membrane	2	
+R-HSA-9663363	2	Mechanoelectrical transduction (MET) channel transports cations into the cytosol of stereocilia of cochlear outer hair cell	Reaction	Sensory processing of sound by outer hair cells of the cochlea	plasma membrane	1	
+R-HSA-9663354	2	SLC26A5 (prestin) changes conformation in response to depolarization	BlackBoxEvent	Sensory processing of sound by outer hair cells of the cochlea	plasma membrane	2	10821263
+R-HSA-2454118	2	11cRAL binds to opsin to form 11c-retinyl:RHO	Reaction	The canonical retinoid cycle in rods (twilight vision)	cytosol/photoreceptor outer segment membrane	0	12177057
+R-HSA-2454264	2	11cROL binds to RLBP1 to form RLBP1:11cROL	Reaction	The canonical retinoid cycle in rods (twilight vision)	cytosol	0	7929238
+R-HSA-1467466	2	ABCA4 mediates atRAL transport	Reaction	The canonical retinoid cycle in rods (twilight vision)	cytosol/photoreceptor outer segment membrane	0	10075733
+R-HSA-2466749	4	ABCA4 transports NRPE from photoreceptor outer segment membrane to cytosol	Reaction	The canonical retinoid cycle in rods (twilight vision)	cytosol/photoreceptor disc membrane/photoreceptor outer segment membrane	1	15471866
+R-HSA-6786239	3	CYP4V2 omega-hydroxylates DHA to HDoHE	Reaction	The canonical retinoid cycle in rods (twilight vision)	cytosol/endoplasmic reticulum membrane	0	15042513
+R-HSA-2453855	3	LRAT esterifies RBP1:atROL and FACYLs to atREs	Reaction	The canonical retinoid cycle in rods (twilight vision)	cytosol/endoplasmic reticulum membrane/lipid droplet/plasma membrane	0	15314061
+R-HSA-2466718	2	NRPE dissociates to atRAL and PE	Reaction	The canonical retinoid cycle in rods (twilight vision)	cytosol/photoreceptor outer segment membrane	0	20711710
+R-HSA-2464809	2	RBP3 regulates the transport of atROL from ROS to RPE	BlackBoxEvent	The canonical retinoid cycle in rods (twilight vision)	cytosol/extracellular region	0	2303470
+R-HSA-2454113	3	RBP3 transports 11cRAL to rod photoreceptor outer segment	BlackBoxEvent	The canonical retinoid cycle in rods (twilight vision)	cytosol/extracellular region	0	2542268
+R-HSA-74872	2	RDH10,11 oxidise 11cROL to 11cRAL	Reaction	The canonical retinoid cycle in rods (twilight vision)	cytosol/endoplasmic reticulum membrane	0	12036956
+R-HSA-2464822	2	RDH12 reduces atRAL to atROL	Reaction	The canonical retinoid cycle in rods (twilight vision)	cytosol/photoreceptor inner segment membrane	0	15865448
+R-HSA-2454081	2	RDH5 oxidises 11cROL to 11cRAL	Reaction	The canonical retinoid cycle in rods (twilight vision)	cytosol/endoplasmic reticulum membrane	0	10617778
+R-HSA-2464803	3	RDH8 reduces atRAL to atROL	Reaction	The canonical retinoid cycle in rods (twilight vision)	cytosol/photoreceptor outer segment membrane	1	10753906
+R-HSA-8960973	2	RLBP1:11cRAL dissociates	Reaction	The canonical retinoid cycle in rods (twilight vision)	cytosol	0	2542268
+R-HSA-2453833	5	RPE65 isomero-hydrolyses atREs to 11cROL	Reaction	The canonical retinoid cycle in rods (twilight vision)	cytosol/lipid droplet/plasma membrane	0	19049981
+R-HSA-2453863	2	STRA6 transports atROL from extracellular region to cytosol	Reaction	The canonical retinoid cycle in rods (twilight vision)	cytosol/extracellular region/plasma membrane	0	17255476
+R-HSA-2453876	2	TTR:RBP:atROL binds to STRA6 receptor	Reaction	The canonical retinoid cycle in rods (twilight vision)	extracellular region/plasma membrane	0	17255476
+R-HSA-2464810	2	atRAL(membrane) diffuses to atRAL(cytosol)	Reaction	The canonical retinoid cycle in rods (twilight vision)	cytosol/photoreceptor outer segment membrane	0	10852960
+R-HSA-74843	2	atROL binds RBP1 to form RBP1:atROL	Reaction	The canonical retinoid cycle in rods (twilight vision)	cytosol	0	11274389
+R-HSA-2465921	4	11cRDH oxidises 11cROL to 11cRAL	BlackBoxEvent	The retinoid cycle in cones (daylight vision)	cytosol/endoplasmic reticulum membrane	0	12367507
+R-HSA-2465934	2	11cROL translocates from Muller cells to cone photoreceptor cells	BlackBoxEvent	The retinoid cycle in cones (daylight vision)	cytosol/extracellular region	0	2542268
+R-HSA-2465941	3	A REH hydrolyses 11cRE to 11cROL	BlackBoxEvent	The retinoid cycle in cones (daylight vision)	cytosol/lipid droplet/plasma membrane	1	8594936
+R-HSA-2465919	4	AWAT2 transfers PALM to 11cROL forming 11cRPALM	Reaction	The retinoid cycle in cones (daylight vision)	cytosol/endoplasmic reticulum membrane	0	16106050
+R-HSA-2465926	3	An atROL isomerase isomerises atROL to 11cROL	BlackBoxEvent	The retinoid cycle in cones (daylight vision)	cytosol/endoplasmic reticulum membrane	1	12367507
+R-HSA-2465924	5	OPN1LW binds 11cRAL	Reaction	The retinoid cycle in cones (daylight vision)	cytosol/photoreceptor outer segment membrane	0	1742276
+R-HSA-9656893	2	OPN1MW binds 11cRAL	Reaction	The retinoid cycle in cones (daylight vision)	cytosol/photoreceptor outer segment membrane	0	1742276
+R-HSA-9656891	2	OPN1SW binds 11cRAL	Reaction	The retinoid cycle in cones (daylight vision)	cytosol/photoreceptor outer segment membrane	0	1742276
+R-HSA-2465917	5	Photons induce isomerisation of 11c-retinyl to at-retinyl	Reaction	The retinoid cycle in cones (daylight vision)	extracellular region/photoreceptor outer segment membrane	0	12177057
+R-HSA-2465938	2	RBP3 regulates atROL taken up by Muller cells	BlackBoxEvent	The retinoid cycle in cones (daylight vision)	cytosol/extracellular region	0	2303470
+R-HSA-2465971	3	RLBP1 binds atROL to form RLBP1:atROL	Reaction	The retinoid cycle in cones (daylight vision)	cytosol	0	12367507
+R-HSA-2466085	2	at-retinyl is hydrolysed from R* to release atRAL	Reaction	The retinoid cycle in cones (daylight vision)	cytosol/photoreceptor outer segment membrane	0	4772407
+R-HSA-2465940	2	atRAL is reduced to atROL	Reaction	The retinoid cycle in cones (daylight vision)	cytosol/photoreceptor outer segment membrane	0	9705317

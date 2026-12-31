@@ -1,0 +1,74 @@
+event_id	version	event	kind	parent	compartments	inferred_count	first_pmid
+R-HSA-68918	4	CDK and DDK associate with the Mcm10:pre-replicative complex	Reaction	Activation of the pre-replicative complex	nucleoplasm	0	10373557
+R-HSA-69299	4	CDT1 binds geminin	Reaction	Activation of the pre-replicative complex	nucleoplasm	0	11125146
+R-HSA-68917	4	Cdc45 associates with the pre-replicative complex at the origin	Reaction	Activation of the pre-replicative complex	nucleoplasm	0	10518787
+R-HSA-68940	4	Cdt1 is displaced from the pre-replicative complex	Reaction	Activation of the pre-replicative complex	nucleoplasm	0	12045100
+R-HSA-68916	3	DNA Replication Factor A (RPA) associates with the pre-replicative complex at the origin	Reaction	Activation of the pre-replicative complex	nucleoplasm	0	10757793
+R-HSA-68914	5	DNA polymerase alpha:primase binds at the origin	Reaction	Activation of the pre-replicative complex	nucleoplasm	0	10757793
+R-HSA-68960	4	DNA polymerase epsilon binds at the origin	Reaction	Activation of the pre-replicative complex	nucleoplasm	0	12045100
+R-HSA-68919	4	Mcm10 associates with the pre-replicative complex, stabilizing Mcm2-7	Reaction	Activation of the pre-replicative complex	nucleoplasm	0	11095689
+R-HSA-68954	3	Mcm2-7 is phosphorylated by DDK	Reaction	Activation of the pre-replicative complex	nucleoplasm	0	10846177
+R-HSA-68611	5	Formation of ORC(1-5) complex	Reaction	Assembly of the ORC complex at the origin of replication	nucleoplasm	0	16762929
+R-HSA-68615	4	Formation of ORC(1-6) complex	Reaction	Assembly of the ORC complex at the origin of replication	nucleoplasm	0	16762929
+R-HSA-68610	5	Formation of ORC(2-5) complex	Reaction	Assembly of the ORC complex at the origin of replication	nucleoplasm	0	12909626
+R-HSA-9749098	2	ORC1 binds to DNA at origin of replication sites	Reaction	Assembly of the ORC complex at the origin of replication	nucleoplasm	0	22398447
+R-HSA-9749197	2	ORC1 binds to H4K20me2	Reaction	Assembly of the ORC complex at the origin of replication	nucleoplasm	0	22398447
+R-HSA-9734730	2	ORC1 translocates to the nucleus	BlackBoxEvent	Assembly of the ORC complex at the origin of replication	cytosol/nucleoplasm	0	21555516
+R-HSA-68595	4	ORC2 binds ORC3	Reaction	Assembly of the ORC complex at the origin of replication	nucleoplasm	0	16549788
+R-HSA-68603	4	ORC5 binds ORC2:ORC3	Reaction	Assembly of the ORC complex at the origin of replication	nucleoplasm	0	16549788
+R-HSA-9734670	2	ORC6 binds KPNA1 or KPNA6	Reaction	Assembly of the ORC complex at the origin of replication	cytosol	0	21555516
+R-HSA-9734687	2	ORC6 is phosphorylated on T195	BlackBoxEvent	Assembly of the ORC complex at the origin of replication	cytosol	0	21555516
+R-HSA-9734713	2	ORC6 translocates to the nucleus	BlackBoxEvent	Assembly of the ORC complex at the origin of replication	cytosol/nucleoplasm	0	21555516
+R-HSA-9749350	2	ATP-dependent release of CDT1 from the OCCM complex	Reaction	Assembly of the pre-replicative complex	nucleoplasm	1	
+R-HSA-9749286	2	CDT1 binds MCM2-7	Reaction	Assembly of the pre-replicative complex	nucleoplasm	1	14672932
+R-HSA-9749351	2	CDT1-mediated formation of MCM2-7 double hexamer at the replication origin	Reaction	Assembly of the pre-replicative complex	nucleoplasm	1	
+R-HSA-9749320	2	CDT1-mediated loading of MCM2-7 to replication origins	Reaction	Assembly of the pre-replicative complex	nucleoplasm	1	11125146
+R-HSA-9749253	2	Formation of MCM2-7 complex	Reaction	Assembly of the pre-replicative complex	nucleoplasm	0	26222030
+R-HSA-9757258	2	MCM2 binds MCM4:MCM6:MCM7 heterotrimer	Reaction	Assembly of the pre-replicative complex	nucleoplasm	0	10884341
+R-HSA-9757256	2	MCM3 binds MCM5	Reaction	Assembly of the pre-replicative complex	nucleoplasm	0	10884341
+R-HSA-9757257	2	MCM4, MCM6 and MCM7 form a heterotrimer	Reaction	Assembly of the pre-replicative complex	nucleoplasm	0	10884341
+R-HSA-68712	4	The geminin component of geminin:Cdt1 complexes is ubiquitinated, releasing Cdt1	BlackBoxEvent	Assembly of the pre-replicative complex	cytosol	0	11562349
+R-HSA-68825	4	Ubiquitinated geminin is degraded by the proteasome	BlackBoxEvent	Assembly of the pre-replicative complex	cytosol	0	17234884
+R-HSA-68688	4	CDC6 association with ORC(1-6) at replication origins	Reaction	CDC6 association with the ORC:origin complex	nucleoplasm	0	15684404
+R-HSA-9749215	2	MCM8 binds CDC6	Reaction	CDC6 association with the ORC:origin complex	nucleoplasm	0	15684404
+R-HSA-69005	5	Cdc6 protein is phosphorylated by CDK	Reaction	CDK-mediated phosphorylation and removal of Cdc6	nucleoplasm	0	10339564
+R-HSA-69015	4	Cytoplasmic phosphorylated Cdc6 is ubiquitinated by the anaphase-promoting complex	Reaction	CDK-mediated phosphorylation and removal of Cdc6	cytosol	0	10995389
+R-HSA-69006	3	Phosphorylated Cdc6 is exported from the nucleus	Reaction	CDK-mediated phosphorylation and removal of Cdc6	cytosol/nucleoplasm	0	10339564
+R-HSA-69016	3	Ubiquitinated Cdc6 is degraded by the proteasome	BlackBoxEvent	CDK-mediated phosphorylation and removal of Cdc6	cytosol	0	11046155
+R-HSA-68950	4	The polymerase component of DNA polymerase alpha:primase synthesizes a 20-nucleotide primer at the origin	Reaction	DNA replication initiation	nucleoplasm	0	6094569
+R-HSA-68913	5	The primase component of DNA polymerase:primase synthesizes a 6-10 nucleotide RNA primer at the origin	Reaction	DNA replication initiation	nucleoplasm	0	6693436
+R-HSA-68944	4	Orc1 is phosphorylated by cyclin A/CDK2	Reaction	Orc1 removal from chromatin	nucleoplasm	0	11931757
+R-HSA-68946	4	Phosphorylated Orc1 is ubiquitinated while still associated with chromatin	Reaction	Orc1 removal from chromatin	nucleoplasm	0	11931757
+R-HSA-68947	4	Ubiquitinated Orc1 enters the cytosol	Reaction	Orc1 removal from chromatin	cytosol/nucleoplasm	0	11739726
+R-HSA-68948	4	Ubiquitinated Orc1 is degraded by the proteasome	BlackBoxEvent	Orc1 removal from chromatin	cytosol	0	11739726
+R-HSA-69074	4	Formation of Processive Complex	Reaction	Polymerase switching	nucleoplasm	0	10751307
+R-HSA-69063	3	Loading of PCNA - Sliding Clamp Formation	Reaction	Polymerase switching	nucleoplasm	0	2165567
+R-HSA-69053	3	RFC binding displaces Pol Alpha	Reaction	Polymerase switching	nucleoplasm	0	10656791
+R-HSA-69068	3	RFC dissociates after sliding clamp formation	Reaction	Polymerase switching	nucleoplasm	0	9822671
+R-HSA-69116	4	Formation of Okazaki fragments	Reaction	Processive synthesis on the lagging strand	nucleoplasm	0	1328683
+R-HSA-69127	3	Formation of the Flap Intermediate	Reaction	Processive synthesis on the lagging strand	nucleoplasm	0	11473323
+R-HSA-69173	4	Joining of adjacent Okazaki fragments	Reaction	Processive synthesis on the lagging strand	nucleoplasm	0	9081985
+R-HSA-69140	3	RPA binds to the Flap	Reaction	Removal of the Flap Intermediate	nucleoplasm	0	11473323
+R-HSA-69142	3	Recruitment of Dna2 endonuclease	Reaction	Removal of the Flap Intermediate	nucleoplasm	0	11473323
+R-HSA-69144	3	Removal of RNA primer and dissociation of RPA and Dna2	Reaction	Removal of the Flap Intermediate	nucleoplasm	0	11473323
+R-HSA-69152	3	Removal of remaining Flap	Reaction	Removal of the Flap Intermediate	nucleoplasm	0	7876218
+R-HSA-9915442	1	EXOG cleaves RNA dinucleotide from nascent mitochondrial DNA	Reaction	Strand-asynchronous mitochondrial DNA replication	mitochondrial matrix	0	18187503
+R-HSA-9914903	1	LIG3 (Ligase III) ligates nascent mitochondrial DNA strands	Reaction	Strand-asynchronous mitochondrial DNA replication	mitochondrial matrix	0	10207110
+R-HSA-9914870	1	MGME1 cleaves 5' DNA flap from nascent mitochondrial DNA	Reaction	Strand-asynchronous mitochondrial DNA replication	mitochondrial matrix	0	24986917
+R-HSA-9914364	1	POLG in the replisome polymerizes the H strand	BlackBoxEvent	Strand-asynchronous mitochondrial DNA replication	mitochondrial matrix	0	10608893
+R-HSA-9914498	1	POLG in the replisome polymerizes the L strand	BlackBoxEvent	Strand-asynchronous mitochondrial DNA replication	mitochondrial matrix	0	16574152
+R-HSA-9913634	1	POLG:POLG2 and TWNK (PEO1) bind mitochondrial DNA:RNA primer to form H strand replisome	Reaction	Strand-asynchronous mitochondrial DNA replication	mitochondrial matrix	0	12686611
+R-HSA-9914404	1	POLRMT and POLG bind the mitochondrial L strand replication origin (OriL)	Reaction	Strand-asynchronous mitochondrial DNA replication	mitochondrial matrix	0	20129056
+R-HSA-9915448	1	POLRMT polymerizes R-loop RNA	BlackBoxEvent	Strand-asynchronous mitochondrial DNA replication	mitochondrial matrix	0	16790426
+R-HSA-9914409	1	POLRMT polymerizes RNA primer for mitochondrial L strand replication	BlackBoxEvent	Strand-asynchronous mitochondrial DNA replication	mitochondrial matrix	0	18685103
+R-HSA-9913637	1	RNASEH1 cleaves R-loop RNA to yield RNA primer for H strand polymerization	Reaction	Strand-asynchronous mitochondrial DNA replication	mitochondrial matrix	0	16790426
+R-HSA-9914858	1	RNASEH1 cleaves RNA primer from nascent H strand, leaving RNA dinucleotides	BlackBoxEvent	Strand-asynchronous mitochondrial DNA replication	mitochondrial matrix	0	10497183
+R-HSA-9915449	1	RNASEH1 cleaves RNA primer from nascent L strand, leaving RNA dinucleotides	Reaction	Strand-asynchronous mitochondrial DNA replication	mitochondrial matrix	0	17028158
+R-HSA-9914478	1	SSBP1 binds the displaced parental H strand	Reaction	Strand-asynchronous mitochondrial DNA replication	mitochondrial matrix	0	21060847
+R-HSA-9914922	1	TOP3A (Topoisomerase 3a) decatenates mitochondrial DNA	Reaction	Strand-asynchronous mitochondrial DNA replication	mitochondrial matrix	0	20445207
+R-HSA-9914438	1	TWNK (PEO1) unwinds double-stranded mitochondrial DNA at the replication fork	Reaction	Strand-asynchronous mitochondrial DNA replication	mitochondrial matrix	0	15167897
+R-HSA-69019	4	Mcm4,6,7 trimer forms and associates with the replication fork	Reaction	Switching of origins to a post-replicative state	nucleoplasm	0	10884341
+R-HSA-176956	4	Formation of GINS complex	Reaction	Unwinding of DNA	nucleoplasm	0	17417653
+R-HSA-169468	4	MCM2-7 mediated fork unwinding	Reaction	Unwinding of DNA	nucleoplasm	1	
+R-HSA-169461	4	MCM8 mediated fork unwinding	Reaction	Unwinding of DNA	nucleoplasm	1	
+R-HSA-176942	4	Multiple proteins are localized at replication fork	Reaction	Unwinding of DNA	nucleoplasm	1	

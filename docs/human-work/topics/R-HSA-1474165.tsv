@@ -1,0 +1,45 @@
+event_id	version	event	kind	parent	compartments	inferred_count	first_pmid
+R-HSA-1297354	2	Acrosin Cleavage	Reaction	Acrosome Reaction and Sperm:Oocyte Membrane Binding	extracellular region	0	11080640
+R-HSA-1297333	2	Association of Acrosin Heavy and Light Chain	Reaction	Acrosome Reaction and Sperm:Oocyte Membrane Binding	extracellular region	0	11080640
+R-HSA-1297275	3	CD9:Izumo Binding	Reaction	Acrosome Reaction and Sperm:Oocyte Membrane Binding	extracellular region	0	19335925
+R-HSA-1297338	3	Association of ADAM and B4GALT1 With ZP3	Reaction	Interaction With Cumulus Cells And The Zona Pellucida	extracellular region	0	20364096
+R-HSA-2534346	2	SPAM1 Binds Hyaluronic Acid	Reaction	Interaction With Cumulus Cells And The Zona Pellucida	plasma membrane	0	8195297
+R-HSA-9853878	1	FIGNL1 binds DMC1, RAD51	Reaction	Meiotic recombination	nucleoplasm	0	29608566
+R-HSA-912458	5	Formation of meiotic heteroduplex	BlackBoxEvent	Meiotic recombination	nucleoplasm	1	10438626
+R-HSA-912496	3	Formation of meiotic holliday junction	BlackBoxEvent	Meiotic recombination	nucleoplasm	1	10029069
+R-HSA-912503	6	Formation of meiotic single-stranded DNA invasion complex	BlackBoxEvent	Meiotic recombination	nucleoplasm	1	10562567
+R-HSA-9023941	3	MRN:CtIP endonucleolytically cleaves single-strand DNA 3' to SPO11	BlackBoxEvent	Meiotic recombination	nucleoplasm	2	17965729
+R-HSA-9023943	3	MRN:CtIP exonucleolytically hydrolyzes DNA 3' to SPO11 and SPO11:double-strand break dissociates to SPO11:oligonucleotide and resected 5' end	BlackBoxEvent	Meiotic recombination	nucleoplasm	2	17965729
+R-HSA-912363	3	PRDM9 binds recombination hotspot motifs in DNA	Reaction	Meiotic recombination	nucleoplasm	1	20044539
+R-HSA-1214188	3	PRDM9 trimethylates histone H3	Reaction	Meiotic recombination	nucleoplasm	2	16292313
+R-HSA-912429	2	Resolution of meiotic holliday junction	BlackBoxEvent	Meiotic recombination	nucleoplasm	1	10928988
+R-HSA-912368	2	SPO11 hydrolyzes DNA forming double-strand breaks	Reaction	Meiotic recombination	nucleoplasm	1	
+R-HSA-912450	2	ATR Kinase is recruited to unsynapsed regions	Reaction	Meiotic synapsis	nucleoplasm	1	19146767
+R-HSA-912470	2	ATR phosphorylates Histone H2A.X at unsynapsed regions	Reaction	Meiotic synapsis	nucleoplasm	1	11673449
+R-HSA-912467	2	BRCA1 is recruited to unsynapsed regions	Reaction	Meiotic synapsis	nucleoplasm	1	19146767
+R-HSA-912389	2	Formation of axial/lateral elements of Synaptonemal Complex	BlackBoxEvent	Meiotic synapsis	nucleoplasm	1	15125634
+R-HSA-912505	3	Synapsis	BlackBoxEvent	Meiotic synapsis	nucleoplasm	1	15235794
+R-HSA-912408	2	Telomeres cluster at the nuclear membrane	BlackBoxEvent	Meiotic synapsis	nuclear envelope/nucleoplasm	1	8794855
+R-HSA-9827864	1	Expression of CBFA2T2 in primordial germ cells	BlackBoxEvent	Specification of primordial germ cells	nucleoplasm	0	35411086
+R-HSA-9828028	1	Expression of CXCR4 in primordial germ cells	BlackBoxEvent	Specification of primordial germ cells	nucleoplasm/plasma membrane	0	33470497
+R-HSA-9827997	1	Expression of NANOG in primordial germ cells	BlackBoxEvent	Specification of primordial germ cells	nucleoplasm	0	25543152
+R-HSA-9827995	1	Expression of NANOS3 in primordial germ cells	BlackBoxEvent	Specification of primordial germ cells	nucleoplasm	0	25543152
+R-HSA-9827993	1	Expression of PDPN in primordial germ cells	BlackBoxEvent	Specification of primordial germ cells	nucleoplasm/plasma membrane	0	26189426
+R-HSA-9828023	1	Expression of POU5F1 (OCT4) in primordial germ cells	BlackBoxEvent	Specification of primordial germ cells	nucleoplasm	0	25543152
+R-HSA-9827872	1	Expression of PRDM1 in primordial germ cells	BlackBoxEvent	Specification of primordial germ cells	nucleoplasm	0	25543152
+R-HSA-9828100	1	Expression of SOX17 in primordial germ cells	BlackBoxEvent	Specification of primordial germ cells	nucleoplasm	0	25543152
+R-HSA-9827992	1	Expression of TET2 in primordial germ cells	BlackBoxEvent	Specification of primordial germ cells	nucleoplasm	0	25543152
+R-HSA-9827867	1	Expression of TFAP2C in primordial germ cells	BlackBoxEvent	Specification of primordial germ cells	nucleoplasm	0	25543152
+R-HSA-9827862	1	SOX17 and TFAP2C bind the CBFA2T2 gene	Reaction	Specification of primordial germ cells	nucleoplasm	0	35411086
+R-HSA-9828024	1	SOX17 and TFAP2C bind the NANOG gene	Reaction	Specification of primordial germ cells	nucleoplasm	0	35411086
+R-HSA-9828032	1	SOX17 and TFAP2C bind the POU5F1 (OCT4) gene	Reaction	Specification of primordial germ cells	nucleoplasm	0	30590035
+R-HSA-9827882	1	SOX17 and TFAP2C bind the PRDM1 gene	Reaction	Specification of primordial germ cells	nucleoplasm	0	28985527
+R-HSA-9827870	1	SOX17 and TFAP2C bind the TFAP2C gene	Reaction	Specification of primordial germ cells	nucleoplasm	0	35411086
+R-HSA-9828034	1	SOX17 binds the CXCR4 gene	Reaction	Specification of primordial germ cells	nucleoplasm	0	35411086
+R-HSA-9827994	1	SOX17 binds the PDPN gene	Reaction	Specification of primordial germ cells	nucleoplasm	0	35411086
+R-HSA-9827999	1	SOX17 binds the TET2 gene	Reaction	Specification of primordial germ cells	nucleoplasm	0	35411086
+R-HSA-9828027	1	SOX17, TFAP2C, and PRDM1 (BLIMP1) bind the NANOS3 gene	Reaction	Specification of primordial germ cells	nucleoplasm	0	35411086
+R-HSA-2534359	2	CatSper Channel Mediated Calcium Transport	Reaction	Sperm Motility And Taxes	plasma membrane	0	11595941
+R-HSA-2534378	2	Hv1 Mediated H+ Permeability	Reaction	Sperm Motility And Taxes	plasma membrane	0	20144758
+R-HSA-2534388	2	Progesterone Activation Of CatSper	Reaction	Sperm Motility And Taxes	extracellular region	0	21412338
+R-HSA-2534365	2	Slo3 Potassium Transport	Reaction	Sperm Motility And Taxes	plasma membrane	0	17460039

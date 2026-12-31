@@ -1,0 +1,348 @@
+event_id	version	event	kind	parent	compartments	inferred_count	first_pmid
+R-HSA-5657649	3	ALKBH2 binds alkylated DNA containing 1-etA	Reaction	ALKBH2 mediated reversal of alkylation damage	nucleoplasm	0	12486230
+R-HSA-5657641	3	ALKBH2 binds alkylated DNA containing 1-meA	Reaction	ALKBH2 mediated reversal of alkylation damage	nucleoplasm	0	12486230
+R-HSA-5657665	3	ALKBH2 binds alkylated dsDNA containing 3-meC	Reaction	ALKBH2 mediated reversal of alkylation damage	nucleoplasm	0	12486230
+R-HSA-112121	2	Oxidative dealkylation of 1-etA damaged DNA By ALKBH2	Reaction	ALKBH2 mediated reversal of alkylation damage	nucleoplasm	0	12486230
+R-HSA-112118	2	Oxidative demethylation of 1-meA damaged DNA by ALKBH2	Reaction	ALKBH2 mediated reversal of alkylation damage	nucleoplasm	0	12486230
+R-HSA-112120	2	Oxidative demethylation of 3-meC damaged DNA by ALKBH2	Reaction	ALKBH2 mediated reversal of alkylation damage	nucleoplasm	0	12486230
+R-HSA-5657637	3	ALKBH3 associated with ASCC1:ASCC2:ASCC3 binds alkylated dsDNA containing 1-meA	Reaction	ALKBH3 mediated reversal of alkylation damage	nucleoplasm	0	12486230
+R-HSA-5657617	3	ALKBH3 associated with ASCC1:ASCC2:ASCC3 binds alkylated dsDNA containing 3-meC	Reaction	ALKBH3 mediated reversal of alkylation damage	nucleoplasm	0	12486230
+R-HSA-5657642	3	ALKBH3 in complex with ASCC1:ASCC2:ASCC3 binds alkylated DNA containing 1-etA	Reaction	ALKBH3 mediated reversal of alkylation damage	nucleoplasm	0	12486230
+R-HSA-112125	2	Oxidative dealkylation of 1-EtA damaged DNA by ABH3	Reaction	ALKBH3 mediated reversal of alkylation damage	nucleoplasm	0	12486230
+R-HSA-112123	2	Oxidative demethylation of 1-meA damaged DNA By ALKBH3	Reaction	ALKBH3 mediated reversal of alkylation damage	nucleoplasm	0	12226667
+R-HSA-112124	2	Oxidative demethylation of 3-meC damaged DNA By ALKBH3	Reaction	ALKBH3 mediated reversal of alkylation damage	nucleoplasm	0	12486230
+R-HSA-5649734	2	LIG3 ligates NEIL1,NEIL2-generated single strand break	Reaction	APEX1-Independent Resolution of AP Sites via the Single Nucleotide Replacement Pathway	nucleoplasm	0	15260972
+R-HSA-5649726	2	LIG3:XRCC1 and PNKP bind NEIL1,NEIL2:POLB:SSB(3'Pi)-gap-dsDNA	Reaction	APEX1-Independent Resolution of AP Sites via the Single Nucleotide Replacement Pathway	nucleoplasm	0	11163244
+R-HSA-5649724	2	LIG3:XRCC1, POLB, NEIL1,NEIL2 and PNKP dissociate from the BER site	Reaction	APEX1-Independent Resolution of AP Sites via the Single Nucleotide Replacement Pathway	nucleoplasm	0	15260972
+R-HSA-5649701	3	NEIL1,NEIL2 displace OGG1 from AP-dsDNA	Reaction	APEX1-Independent Resolution of AP Sites via the Single Nucleotide Replacement Pathway	nucleoplasm	0	11904416
+R-HSA-5649711	2	NEIL1,NEIL2 incises DNA strand 5' to the AP site	Reaction	APEX1-Independent Resolution of AP Sites via the Single Nucleotide Replacement Pathway	nucleoplasm	0	15260972
+R-HSA-5649708	2	NEIL1,NEIL2 recruits POLB to incised AP site	Reaction	APEX1-Independent Resolution of AP Sites via the Single Nucleotide Replacement Pathway	nucleoplasm	0	15260972
+R-HSA-5649705	2	PNKP hydrolyzes the terminal 3'Pi at the NEIL1,NEIL2-generated single strand break (SSB)	Reaction	APEX1-Independent Resolution of AP Sites via the Single Nucleotide Replacement Pathway	nucleoplasm	0	11163244
+R-HSA-5649725	2	POLB excises the NEIL1,NEIL2-bound AP site (5'dRP)	Reaction	APEX1-Independent Resolution of AP Sites via the Single Nucleotide Replacement Pathway	nucleoplasm	0	15260972
+R-HSA-5649723	2	POLB incorporates a single nucleotide in place of excised AP residue in NEIL1,NEIL2-mediated AP site resolution	Reaction	APEX1-Independent Resolution of AP Sites via the Single Nucleotide Replacement Pathway	nucleoplasm	0	15260972
+R-HSA-110375	3	Excision of the abasic sugar phosphate (5'dRP) residue at the single strand break	Reaction	Abasic sugar-phosphate removal via the single-nucleotide replacement pathway	nucleoplasm	0	9207062
+R-HSA-110360	2	Recruitment of POLB to the AP site	Reaction	Abasic sugar-phosphate removal via the single-nucleotide replacement pathway	nucleoplasm	0	9207062
+R-HSA-110248	2	Cleavage of 3-methyladenine by MPG glycosylase	Reaction	Cleavage of the damaged purine	nucleoplasm	0	1924375
+R-HSA-110246	4	Cleavage of adenine mispaired with 8-oxoguanine by MUTYH	Reaction	Cleavage of the damaged purine	nucleoplasm	0	10684930
+R-HSA-110250	2	Cleavage of ethenoadenine by MPG glycosylase	Reaction	Cleavage of the damaged purine	nucleoplasm	0	7479006
+R-HSA-110251	2	Cleavage of hypoxanthine by MPG glycosylase	Reaction	Cleavage of the damaged purine	nucleoplasm	0	8016081
+R-HSA-110243	3	Excision of 8-oxoguanine by OGG1 glycosylase	Reaction	Cleavage of the damaged purine	nucleoplasm	0	10706276
+R-HSA-9629470	2	NEIL3 cleaves 5-guanidinohydantoin	Reaction	Cleavage of the damaged purine	nucleoplasm	0	23755964
+R-HSA-9629216	2	NEIL3 cleaves 5-guanidinohydantoin (Gh) from damaged telomeric DNA	Reaction	Cleavage of the damaged purine	nucleoplasm	0	28854357
+R-HSA-9629492	3	NEIL3 cleaves spiroiminodihydantoin	Reaction	Cleavage of the damaged purine	nucleoplasm	0	23755964
+R-HSA-9629483	2	NEIL3 cleaves spiroiminodihydantoin from damaged telomeric DNA	Reaction	Cleavage of the damaged purine	nucleoplasm	1	
+R-HSA-110217	2	Cleavage of 5-hydroxyluracil by UNG glycosylase	Reaction	Cleavage of the damaged pyrimidine	nucleoplasm	0	8602352
+R-HSA-110226	2	Cleavage of cytosine glycol by NTHL1 glycosylase	Reaction	Cleavage of the damaged pyrimidine	nucleoplasm	0	9705289
+R-HSA-110227	2	Cleavage of dihydrouracil by NTHL1 glycosylase	Reaction	Cleavage of the damaged pyrimidine	nucleoplasm	0	8218289
+R-HSA-110234	2	Cleavage of ethenocytosine by TDG glycosylase	Reaction	Cleavage of the damaged pyrimidine	nucleoplasm	0	9811839
+R-HSA-110229	2	Cleavage of formamidopyrimidine (FapyA) by NTHL1 glycosylase	Reaction	Cleavage of the damaged pyrimidine	nucleoplasm	0	10882850
+R-HSA-110232	2	Cleavage of thymine by MBD4 glycosylase	Reaction	Cleavage of the damaged pyrimidine	nucleoplasm	0	10930409
+R-HSA-110219	2	Cleavage of thymine by TDG glycosylase	Reaction	Cleavage of the damaged pyrimidine	nucleoplasm	0	8407958
+R-HSA-110224	2	Cleavage of thymine glycol by NTHL1 glycosylase	Reaction	Cleavage of the damaged pyrimidine	nucleoplasm	0	12140329
+R-HSA-110231	2	Cleavage of uracil by MBD4 glycosylase	Reaction	Cleavage of the damaged pyrimidine	nucleoplasm	0	11056019
+R-HSA-110221	2	Cleavage of uracil by SMUG1 glycosylase	Reaction	Cleavage of the damaged pyrimidine	nucleoplasm	0	10074426
+R-HSA-110218	2	Cleavage of uracil by TDG glycosylase	Reaction	Cleavage of the damaged pyrimidine	nucleoplasm	0	22962365
+R-HSA-110215	2	Cleavage of uracil by UNG glycosylase	Reaction	Cleavage of the damaged pyrimidine	nucleoplasm	0	9724657
+R-HSA-110244	3	Excision of FapyG by OGG1 glycosylase	Reaction	Cleavage of the damaged pyrimidine	nucleoplasm	0	16221681
+R-HSA-5649658	3	NEIL1 cleaves DHU from damaged DNA	Reaction	Cleavage of the damaged pyrimidine	nucleoplasm	0	11904416
+R-HSA-5649673	3	NEIL1 cleaves FapyA from damaged DNA	Reaction	Cleavage of the damaged pyrimidine	nucleoplasm	0	11904416
+R-HSA-5649664	3	NEIL1 cleaves FapyG from damaged DNA	Reaction	Cleavage of the damaged pyrimidine	nucleoplasm	0	11904416
+R-HSA-9629149	2	NEIL1 cleaves thymine glycol from damaged DNA	Reaction	Cleavage of the damaged pyrimidine	nucleoplasm	0	27354518
+R-HSA-5649681	2	NEIL2 cleaves 5-OHU from damaged DNA	Reaction	Cleavage of the damaged pyrimidine	nucleoplasm	0	12097317
+R-HSA-9629499	3	NEIL3 cleaves thymine glycol	Reaction	Cleavage of the damaged pyrimidine	nucleoplasm	1	
+R-HSA-9629497	2	NEIL3 cleaves thymine glycol from telomeric DNA	Reaction	Cleavage of the damaged pyrimidine	nucleoplasm	1	
+R-HSA-5696655	2	PARP1 or PARP2 PARylates DDB2 and autoPARylates	Reaction	DNA Damage Recognition in GG-NER	nucleoplasm	0	23045548
+R-HSA-5696664	2	PARP1 or PARP2 binds DDB2 at GG-NER site	Reaction	DNA Damage Recognition in GG-NER	nucleoplasm	0	23045548
+R-HSA-6782943	2	UV-DDB ubiquitinates XPC	Reaction	DNA Damage Recognition in GG-NER	nucleoplasm	0	15882621
+R-HSA-5691004	2	XPC binds RAD23 and CETN2	Reaction	DNA Damage Recognition in GG-NER	nucleoplasm	0	11279143
+R-HSA-5691006	3	XPC:RAD23:CETN2 and UV-DDB bind distorted dsDNA site	Reaction	DNA Damage Recognition in GG-NER	nucleoplasm	0	10391953
+R-HSA-110353	2	Displacement of MBD4 glycosylase by APEX1 at the AP site	Reaction	Displacement of DNA glycosylase by APEX1	nucleoplasm	0	25086253
+R-HSA-110356	2	Displacement of MPG glycosylase by APEX1 at the AP site	Reaction	Displacement of DNA glycosylase by APEX1	nucleoplasm	0	15713479
+R-HSA-110355	3	Displacement of MUTYH glycosylase by APEX1 at the AP site	Reaction	Displacement of DNA glycosylase by APEX1	nucleoplasm	0	11160897
+R-HSA-110352	2	Displacement of NTHL1 glycosylase by APEX1 at the AP site	Reaction	Displacement of DNA glycosylase by APEX1	nucleoplasm	0	12519758
+R-HSA-110354	2	Displacement of OGG1 glycosylase by APEX1 at the AP site	Reaction	Displacement of DNA glycosylase by APEX1	nucleoplasm	0	11139613
+R-HSA-110351	2	Displacement of SMUG1 glycosylase by APEX1 at the AP site	Reaction	Displacement of DNA glycosylase by APEX1	nucleoplasm	0	17537817
+R-HSA-110350	2	Displacement of TDG glycosylase by APEX1 at the AP site	Reaction	Displacement of DNA glycosylase by APEX1	nucleoplasm	0	11889051
+R-HSA-110349	2	Displacement of UNG glycosylase by APEX1 at the AP site	Reaction	Displacement of DNA glycosylase by APEX1	nucleoplasm	0	15479784
+R-HSA-5690988	4	3'-incision of DNA by ERCC5 (XPG) in GG-NER	Reaction	Dual Incision in GG-NER	nucleoplasm	0	19279666
+R-HSA-5690990	4	5'- incision of DNA by ERCC1:ERCC4 in GG-NER	Reaction	Dual Incision in GG-NER	nucleoplasm	0	19279666
+R-HSA-5690213	2	DNA polymerases delta, epsilon or kappa bind the GG-NER site	Reaction	Dual Incision in GG-NER	nucleoplasm	0	18079701
+R-HSA-6782224	3	3' incision by ERCC5 (XPG) in TC-NER	Reaction	Dual incision in TC-NER	nucleoplasm	0	19279666
+R-HSA-6782204	3	5' incision of damaged DNA strand by ERCC1:ERCC4 in TC-NER	Reaction	Dual incision in TC-NER	nucleoplasm	0	19279666
+R-HSA-6782141	2	Binding of ERCC1:ERCC4 (ERCC1:XPF) to pre-incision complex in TC-NER	Reaction	Dual incision in TC-NER	nucleoplasm	0	14517266
+R-HSA-6782211	2	DNA polymerases delta, epsilon or kappa bind the TC-NER site	Reaction	Dual incision in TC-NER	nucleoplasm	0	18079701
+R-HSA-6782131	3	ERCC2-facilitated RNA Pol II backtracking in TC-NER	Reaction	Dual incision in TC-NER	nucleoplasm	0	16246722
+R-HSA-9684118	2	ERCC3-facilitated RNA Pol II backtracking in TC-NER	Reaction	Dual incision in TC-NER	nucleoplasm	0	16246722
+R-HSA-6782138	2	ERCC5 and RPA bind TC-NER site	Reaction	Dual incision in TC-NER	nucleoplasm	0	15590680
+R-HSA-6788392	3	ATR phosphorylates RPA2, FANCI, FANCD2 and FANCM at ICL-DNA	Reaction	Fanconi Anemia Pathway	nucleoplasm	0	16943440
+R-HSA-6785732	4	DNA nucleases bind monoubiquitinated ID2 complex	Reaction	Fanconi Anemia Pathway	nucleoplasm	0	15572677
+R-HSA-6785986	2	DNA nucleases unhook the interstrand crosslink (ICL)	BlackBoxEvent	Fanconi Anemia Pathway	nucleoplasm	0	15572677
+R-HSA-6785126	3	FA core complex assembles at DNA interstrand crosslinks (ICLs)	Reaction	Fanconi Anemia Pathway	nucleoplasm	0	18174376
+R-HSA-6785594	2	FANCD2 binds FANCI	Reaction	Fanconi Anemia Pathway	nucleoplasm	0	19561358
+R-HSA-6786171	3	FANCD2 deubiquitination by USP1:WDR48	Reaction	Fanconi Anemia Pathway	nucleoplasm	0	18082604
+R-HSA-6785342	2	FANCD2:FANCI complex and UBE2T bind ICL-DNA associated with the FA core complex	Reaction	Fanconi Anemia Pathway	nucleoplasm	0	16916645
+R-HSA-6785607	2	FANCM binds FAAP24	Reaction	Fanconi Anemia Pathway	nucleoplasm	0	17289582
+R-HSA-6785087	2	FANCM:FAAP24 and APITD1:STRA13 bind ICL-DNA	Reaction	Fanconi Anemia Pathway	nucleoplasm	0	17289582
+R-HSA-6785361	3	Monoubiquitination of FANCD2:FANCI	Reaction	Fanconi Anemia Pathway	nucleoplasm	0	11239454
+R-HSA-6786155	2	POLN binds ICL-DNA	Reaction	Fanconi Anemia Pathway	nucleoplasm	0	19995904
+R-HSA-6788385	2	The complex of ATR and ATRIP is recruited to ICL-DNA	Reaction	Fanconi Anemia Pathway	nucleoplasm	0	20670894
+R-HSA-6786166	2	Translesion synthesis across unhooked ICL by POLN	BlackBoxEvent	Fanconi Anemia Pathway	nucleoplasm	0	19995904
+R-HSA-5690991	3	Binding of ERCC1:ERCC4 (ERCC1:XPF) to pre-incision complex in GG-NER	Reaction	Formation of Incision Complex in GG-NER	nucleoplasm	0	14517266
+R-HSA-5696670	2	CHD1L is recruited to GG-NER site	Reaction	Formation of Incision Complex in GG-NER	nucleoplasm	0	19661379
+R-HSA-5690996	3	ERCC2 and ERCC3 DNA helicases form an open bubble structure in damaged DNA	Reaction	Formation of Incision Complex in GG-NER	nucleoplasm	0	11141066
+R-HSA-109955	3	Formation of ERCC1:XPF heterodimeric complex	Reaction	Formation of Incision Complex in GG-NER	nucleoplasm	0	7559382
+R-HSA-5689317	3	Formation of the pre-incision complex in GG-NER	Reaction	Formation of Incision Complex in GG-NER	nucleoplasm	0	15590680
+R-HSA-6790487	2	RNF111 ubiquitinates SUMOylated XPC	Reaction	Formation of Incision Complex in GG-NER	nucleoplasm	0	23751493
+R-HSA-5689861	2	Recruitment of XPA and release of CAK	Reaction	Formation of Incision Complex in GG-NER	nucleoplasm	0	11278856
+R-HSA-6790454	2	SUMOylation of XPC	Reaction	Formation of Incision Complex in GG-NER	nucleoplasm	0	16030353
+R-HSA-5691000	2	TFIIH binds GG-NER site to form a verification complex	Reaction	Formation of Incision Complex in GG-NER	nucleoplasm	0	10526214
+R-HSA-5696465	2	USP45 deubiquitinates ERCC1	Reaction	Formation of Incision Complex in GG-NER	nucleoplasm	0	25538220
+R-HSA-6781824	2	Active RNA Pol II complex transcribes lesion-containing DNA template	BlackBoxEvent	Formation of TC-NER Pre-Incision Complex	nucleoplasm	0	17290000
+R-HSA-6782004	5	Assembly of the pre-incision complex in TC-NER	Reaction	Formation of TC-NER Pre-Incision Complex	nucleoplasm	0	10944529
+R-HSA-6781840	3	ERCC6 binds stalled RNA Pol II	Reaction	Formation of TC-NER Pre-Incision Complex	nucleoplasm	0	11782547
+R-HSA-6781833	3	ERCC8 (CSA) binds stalled RNA Pol II	Reaction	Formation of TC-NER Pre-Incision Complex	nucleoplasm	0	11782547
+R-HSA-6781867	2	ERCC8:DDB1:CUL4:RBX1 ubiquitinates ERCC6 and RNA Pol II	Reaction	Formation of TC-NER Pre-Incision Complex	nucleoplasm	0	11904382
+R-HSA-6781818	2	RNA Pol II initiates transcription from damaged DNA template	BlackBoxEvent	Formation of TC-NER Pre-Incision Complex	nucleoplasm	0	17290000
+R-HSA-6782069	2	UVSSA:USP7 deubiquitinates ERCC6	Reaction	Formation of TC-NER Pre-Incision Complex	nucleoplasm	0	22466610
+R-HSA-5690997	3	Ligation of newly synthesized repair patch to incised DNA in GG-NER	Reaction	Gap-filling DNA repair synthesis and ligation in GG-NER	nucleoplasm	0	22127868
+R-HSA-5691001	2	Repair DNA synthesis of ~27-30 bases long patch by POLD, POLE or POLK in GG-NER	Reaction	Gap-filling DNA repair synthesis and ligation in GG-NER	nucleoplasm	0	19279666
+R-HSA-6782227	3	Ligation of newly synthesized repair patch to incised DNA in TC-NER	Reaction	Gap-filling DNA repair synthesis and ligation in TC-NER	nucleoplasm	0	22127868
+R-HSA-6782208	2	Repair DNA synthesis of ~27-30 bases long patch by POLD, POLE or POLK in TC-NER	Reaction	Gap-filling DNA repair synthesis and ligation in TC-NER	nucleoplasm	0	19279666
+R-HSA-5693593	4	D-loop extension by DNA polymerases	Reaction	HDR through Homologous Recombination (HRR)	nucleoplasm	0	10801132
+R-HSA-5687664	2	FEN1 cleaves displaced ssDNA flaps during MMEJ	Reaction	HDR through MMEJ (alt-NHEJ)	nucleoplasm	0	15561706
+R-HSA-5687675	2	LIG3 ligates remaining SSBs in MMEJ	Reaction	HDR through MMEJ (alt-NHEJ)	nucleoplasm	0	21816818
+R-HSA-5687464	2	MRN and RBBP8 resect DNA DSBs in MMEJ	Reaction	HDR through MMEJ (alt-NHEJ)	nucleoplasm	0	19357644
+R-HSA-5687465	2	MRN complex binds RBBP8	Reaction	HDR through MMEJ (alt-NHEJ)	nucleoplasm	0	16012167
+R-HSA-5687673	2	MRN recruits LIG3:XRCC1 to MMEJ sites	Reaction	HDR through MMEJ (alt-NHEJ)	nucleoplasm	0	21816818
+R-HSA-5687484	2	PARP1 or PARP2, FEN1 and POLQ are recruited to MMEJ site	Reaction	HDR through MMEJ (alt-NHEJ)	nucleoplasm	0	11340072
+R-HSA-5687653	2	PARP1,PARP2 dimers bound to MMEJ sites autoPARylate	Reaction	HDR through MMEJ (alt-NHEJ)	nucleoplasm	0	11440997
+R-HSA-5687640	3	POLQ extends annealed 3'-ssDNA overhangs in MMEJ	Reaction	HDR through MMEJ (alt-NHEJ)	nucleoplasm	0	25642960
+R-HSA-5686587	3	ABL1 phosphorylates RAD52	Reaction	HDR through Single Strand Annealing (SSA)	nucleoplasm	0	21804533
+R-HSA-5693564	3	Association of RAD51 with RAD52:DNA double-strand break ends	Reaction	HDR through Single Strand Annealing (SSA)	nucleoplasm	0	10212258
+R-HSA-5693580	3	Association of RAD52 with the RPA complex at resected DNA DSBs	Reaction	HDR through Single Strand Annealing (SSA)	nucleoplasm	0	10921897
+R-HSA-5686663	3	Completion of SSA	BlackBoxEvent	HDR through Single Strand Annealing (SSA)	nucleoplasm	0	11698410
+R-HSA-9980006	1	ERCC1:XPF binds DNA DSBs with annealed 3' ssDNA overhangs and displaced flaps generated by SSA	Reaction	HDR through Single Strand Annealing (SSA)	nucleoplasm	0	14734547
+R-HSA-5686657	4	ERCC1:XPF cleaves flaps generated by SSA	Reaction	HDR through Single Strand Annealing (SSA)	nucleoplasm	0	14734547
+R-HSA-75998	3	Formation of RAD52 heptameric ring structure complexes	Reaction	HDR through Single Strand Annealing (SSA)	nucleoplasm	0	10744977
+R-HSA-9980021	1	LIG1 binds SSA sites	BlackBoxEvent	HDR through Single Strand Annealing (SSA)	nucleoplasm	0	11698410
+R-HSA-5686642	2	RAD52 promotes single strand annealing at resected DNA DSBs	Reaction	HDR through Single Strand Annealing (SSA)	nucleoplasm	0	10921897
+R-HSA-5685838	3	CX3 complex binds D-loop structures	Reaction	Homologous DNA Pairing and Strand Exchange	nucleoplasm	0	11459987
+R-HSA-5685319	2	CX3 complex formation	Reaction	Homologous DNA Pairing and Strand Exchange	nucleoplasm	0	11751635
+R-HSA-5693620	6	D-loop formation mediated by PALB2, BRCA2 and RAD51	Reaction	Homologous DNA Pairing and Strand Exchange	chromosome/nucleoplasm	0	12912992
+R-HSA-5657651	3	MGMT binds alkylated DNA containing 6-O-methylguanine	Reaction	MGMT-mediated DNA damage reversal	nucleoplasm	0	10747039
+R-HSA-73892	2	MGMT/hAGT mediated DNA Damage Reversal	Reaction	MGMT-mediated DNA damage reversal	nucleoplasm	0	14691244
+R-HSA-5358592	2	DNA ligase I ligates single stranded nick in double stranded DNA	Reaction	Mismatch repair (MMR) directed by MSH2:MSH3 (MutSbeta)	nucleoplasm	0	11698410
+R-HSA-5358579	2	DNA polymerase delta polymerizes DNA across single stranded gap	Reaction	Mismatch repair (MMR) directed by MSH2:MSH3 (MutSbeta)	nucleoplasm	0	16143102
+R-HSA-5358619	3	EXO1 interacting with MSH2:MSH3 excises DNA strand containing an insertion/deletion loop (IDL)	BlackBoxEvent	Mismatch repair (MMR) directed by MSH2:MSH3 (MutSbeta)	nucleoplasm	1	10473346
+R-HSA-5358545	2	EXO1 interacts with MSH2:MSH3 (MutSbeta) and MLH1:PMS2 (MutLalpha)	Reaction	Mismatch repair (MMR) directed by MSH2:MSH3 (MutSbeta)	nucleoplasm	1	14676842
+R-HSA-5444511	3	Formation of MSH2:MSH3 Complex	Reaction	Mismatch repair (MMR) directed by MSH2:MSH3 (MutSbeta)	nucleoplasm	0	8128251
+R-HSA-5358512	2	MLH1:PMS2 makes single strand incision near insertion/deletion loop of 2 bases or more	Reaction	Mismatch repair (MMR) directed by MSH2:MSH3 (MutSbeta)	nucleoplasm	1	16143102
+R-HSA-5358513	2	MSH2:MSH3 binds insertion/deletion loop of 2 bases or more	Reaction	Mismatch repair (MMR) directed by MSH2:MSH3 (MutSbeta)	nucleoplasm	0	11274057
+R-HSA-5358919	2	MSH2:MSH3 exchanges ADP for ATP	Reaction	Mismatch repair (MMR) directed by MSH2:MSH3 (MutSbeta)	nucleoplasm	1	16143102
+R-HSA-5358519	2	MSH2:MSH3 recruits MLH1:PMS2 to mismatch and interacts with PCNA	Reaction	Mismatch repair (MMR) directed by MSH2:MSH3 (MutSbeta)	nucleoplasm	1	11274057
+R-HSA-5358599	3	EXO1 interacting with MSH2:MSH6 excises single strand DNA containing a mismatch	BlackBoxEvent	Mismatch repair (MMR) directed by MSH2:MSH6 (MutSalpha)	nucleoplasm	0	10473346
+R-HSA-5358597	2	EXO1 interacts with MSH2:MSH6 (MutSalpha) and MLH1:PMS2 (MutLalpha)	Reaction	Mismatch repair (MMR) directed by MSH2:MSH6 (MutSalpha)	nucleoplasm	0	14676842
+R-HSA-5444523	3	Formation of MSH1:PMS2 Complex	Reaction	Mismatch repair (MMR) directed by MSH2:MSH6 (MutSalpha)	nucleoplasm	0	8128251
+R-HSA-5444516	2	Formation of MSH2:MSH6 Complex	Reaction	Mismatch repair (MMR) directed by MSH2:MSH6 (MutSalpha)	nucleoplasm	0	8128251
+R-HSA-5358518	2	MLH1:PMS2 makes single strand incision near 1-2 base mismatch	Reaction	Mismatch repair (MMR) directed by MSH2:MSH6 (MutSalpha)	nucleoplasm	0	16143102
+R-HSA-5358525	2	MSH2:MSH6 binds 1 base mismatch or 1-2 base insertion/deletion loop	Reaction	Mismatch repair (MMR) directed by MSH2:MSH6 (MutSalpha)	nucleoplasm	0	10660545
+R-HSA-5358912	2	MSH2:MSH6 exchanges ADP for ATP	Reaction	Mismatch repair (MMR) directed by MSH2:MSH6 (MutSalpha)	nucleoplasm	0	10078208
+R-HSA-5358510	3	MSH2:MSH6 recruits MLH1:PMS2 to mismatch and interacts with PCNA	Reaction	Mismatch repair (MMR) directed by MSH2:MSH6 (MutSalpha)	nucleoplasm	0	11005803
+R-HSA-9636008	2	NEIL3 resolves abasic site-induced ICLs	Reaction	NEIL3-mediated resolution of ICLs	nucleoplasm	1	
+R-HSA-9635996	2	NEIL3 resolves psoralen-induced ICLs	Reaction	NEIL3-mediated resolution of ICLs	nucleoplasm	0	27693351
+R-HSA-9974400	1	26S Proteasome degrades polyubiquitinated BRCA1, BARD1	BlackBoxEvent	Negative Regulation of DNA Double Strand Break Response	nucleoplasm	0	35280675
+R-HSA-9974238	1	CRL4A-DCAF8L1 polyubiquitinates BRCA1	Reaction	Negative Regulation of DNA Double Strand Break Response	nucleoplasm	0	35280675
+R-HSA-9974220	1	CRL4A-DCAF8L1,CRL4-DCAF8L2 polyubiquitinates BARD1	Reaction	Negative Regulation of DNA Double Strand Break Response	nucleoplasm	0	35280675
+R-HSA-5686704	2	Activated ATM phosphorylates DCLRE1C	Reaction	Nonhomologous End-Joining (NHEJ)	nucleoplasm	0	15468306
+R-HSA-5693615	2	Association of DNA-PKcs with Ku-bound ends of DNA double-strand breaks - synapsis	Reaction	Nonhomologous End-Joining (NHEJ)	nucleoplasm	0	10572166
+R-HSA-5693599	3	Association of Ku heterodimer with ends of DNA double-strand break	Reaction	Nonhomologous End-Joining (NHEJ)	nucleoplasm	0	11493912
+R-HSA-5693533	2	DCLRE1C (ARTEMIS) processes DNA DSB ends	Reaction	Nonhomologous End-Joining (NHEJ)	nucleoplasm	0	11955432
+R-HSA-5686924	2	DCLRE1C binds PRKDC:XRCC5:XRCC6 at DNA DSBs	Reaction	Nonhomologous End-Joining (NHEJ)	nucleoplasm	0	11955432
+R-HSA-5693575	2	DNA-PKcs autophosphorylates	Reaction	Nonhomologous End-Joining (NHEJ)	nucleoplasm	0	12186630
+R-HSA-5687360	2	POLL or POLM extends aligned DNA DSB ends to fill gaps	Reaction	Nonhomologous End-Joining (NHEJ)	nucleoplasm	0	12077346
+R-HSA-5687183	2	PRKDC phosphorylates DCLRE1C at DNA DSBs	Reaction	Nonhomologous End-Joining (NHEJ)	nucleoplasm	0	11955432
+R-HSA-5686685	3	RIF1 and PAX1IP bind TP53BP1 at DNA DSBs	Reaction	Nonhomologous End-Joining (NHEJ)	nucleoplasm	0	23306437
+R-HSA-5693578	2	TDP1 and TDP2 process unligatable DSB ends	Reaction	Nonhomologous End-Joining (NHEJ)	nucleoplasm	0	12023295
+R-HSA-5686900	2	TP53BP1 recruits DCLRE1C to ATM	Reaction	Nonhomologous End-Joining (NHEJ)	nucleoplasm	0	15574327
+R-HSA-5693604	2	XRCC4:LIG4 ligates DNA DSB ends during NHEJ	Reaction	Nonhomologous End-Joining (NHEJ)	nucleoplasm	0	10757784
+R-HSA-5693574	2	XRCC4:LIG4, NHEJ1 and POLL or POLM bind DNA DSBs in NHEJ	Reaction	Nonhomologous End-Joining (NHEJ)	nucleoplasm	0	10757784
+R-HSA-110363	2	FEN1 bound to PCNA and APEX1 cleaves flap ssDNA	Reaction	PCNA-Dependent Long Patch Base Excision Repair	nucleoplasm	0	10460157
+R-HSA-110371	3	LIG1 binds APEX1 and PCNA at SSB	Reaction	PCNA-Dependent Long Patch Base Excision Repair	nucleoplasm	0	10959839
+R-HSA-5651805	2	LIG1 bound to APEX1 and PCNA ligates SSB	Reaction	PCNA-Dependent Long Patch Base Excision Repair	nucleoplasm	0	11698410
+R-HSA-5651809	3	LIG1, APEX1 and PCNA:POLD,POLE:RPA:RFC dissociate from repaired DNA	Reaction	PCNA-Dependent Long Patch Base Excision Repair	nucleoplasm	0	11698410
+R-HSA-110364	3	PCNA:POLD,POLE:RPA:RFC and FEN1 bind APEX1	Reaction	PCNA-Dependent Long Patch Base Excision Repair	nucleoplasm	0	10744741
+R-HSA-110368	2	POLD,POLE-mediated DNA strand displacement synthesis	Reaction	PCNA-Dependent Long Patch Base Excision Repair	nucleoplasm	0	10460157
+R-HSA-8952903	2	ADPRHL2 hydrolyses poly(ADP-ribose)	Depolymerisation	POLB-Dependent Long Patch Base Excision Repair	mitochondrial matrix	0	16278211
+R-HSA-5651782	2	FEN1 bound to POLB cleaves displaced DNA strand (flap)	Reaction	POLB-Dependent Long Patch Base Excision Repair	nucleoplasm	0	11440997
+R-HSA-5651792	2	LIG1 and POLB dissociate from repaired dsDNA	Reaction	POLB-Dependent Long Patch Base Excision Repair	nucleoplasm	0	12200445
+R-HSA-5651773	2	LIG1 binds POLB at long-patch BER site	Reaction	POLB-Dependent Long Patch Base Excision Repair	nucleoplasm	0	11554294
+R-HSA-5651789	2	LIG1 bound to POLB ligates SSB	Reaction	POLB-Dependent Long Patch Base Excision Repair	nucleoplasm	0	11554294
+R-HSA-5651739	3	PAR-PARP1,PAR-PARP2 dissociate from FEN1 and POLB	Reaction	POLB-Dependent Long Patch Base Excision Repair	nucleoplasm	0	15193131
+R-HSA-5651828	3	PARG dePARylates PARP1,PARP2	Reaction	POLB-Dependent Long Patch Base Excision Repair	nucleoplasm	0	15607977
+R-HSA-5649873	5	PARP1,PARP2 dimers and FEN1 bind POLB and displace APEX1 from damaged AP site	Reaction	POLB-Dependent Long Patch Base Excision Repair	nucleoplasm	0	10364231
+R-HSA-5651723	2	PARP1,PARP2 dimers bound to FEN1 and POLB autoPARylate	Reaction	POLB-Dependent Long Patch Base Excision Repair	nucleoplasm	0	11440997
+R-HSA-5649883	3	POLB-mediated DNA strand displacement synthesis	Reaction	POLB-Dependent Long Patch Base Excision Repair	nucleoplasm	0	11340072
+R-HSA-5685318	2	BCDX2 complex formation	Reaction	Presynaptic phase of homologous DNA pairing and strand exchange	nucleoplasm	0	11751635
+R-HSA-5685341	3	BCDX2 complex stabilizes RAD51 filament	Reaction	Presynaptic phase of homologous DNA pairing and strand exchange	nucleoplasm	0	11751635
+R-HSA-9763137	2	BRCA2 binds SEM1 (DSS1)	Reaction	Presynaptic phase of homologous DNA pairing and strand exchange	cytosol	0	10373512
+R-HSA-9709273	2	BRCA2 translocates to the nucleus	BlackBoxEvent	Presynaptic phase of homologous DNA pairing and strand exchange	cytosol/nucleoplasm	0	10570174
+R-HSA-5685242	4	CHEK1 phosphorylates BRCA2	Reaction	Presynaptic phase of homologous DNA pairing and strand exchange	nucleoplasm	0	18317453
+R-HSA-5685230	3	CHEK1 phosphorylates RAD51	Reaction	Presynaptic phase of homologous DNA pairing and strand exchange	nucleoplasm	0	15665856
+R-HSA-5693561	3	RAD51 binds BRCA2 at resected DNA DSBs	Reaction	Presynaptic phase of homologous DNA pairing and strand exchange	nucleoplasm	0	11832208
+R-HSA-5684140	2	ATM phosphorylates RBBP8	Reaction	Processing of DNA double-strand break ends	nucleoplasm	0	23468639
+R-HSA-5685011	4	ATR activation at DNA DSBs	Reaction	Processing of DNA double-strand break ends	nucleoplasm	0	12578958
+R-HSA-5685156	2	ATR phosphorylates RPA2	Reaction	Processing of DNA double-strand break ends	nucleoplasm	0	17928296
+R-HSA-5684887	2	Activation of CHEK1 at resected DNA DSBs	Reaction	Processing of DNA double-strand break ends	nucleoplasm	0	10859164
+R-HSA-5693542	2	Association of RPA complexes with ssDNA at resected DNA DSBs	Reaction	Processing of DNA double-strand break ends	nucleoplasm	0	11080452
+R-HSA-5684108	4	BRCA1 binds phosphorylated RBBP8	Reaction	Processing of DNA double-strand break ends	nucleoplasm	0	18171670
+R-HSA-5684875	3	Binding of ATR:ATRIP to RPA at resected DNA DSBs	Reaction	Processing of DNA double-strand break ends	nucleoplasm	0	12791985
+R-HSA-5684096	2	CDK2 phosphorylates RBBP8	Reaction	Processing of DNA double-strand break ends	nucleoplasm	0	22231403
+R-HSA-5684882	3	CHEK1 is recruited to resected DNA DSBs	Reaction	Processing of DNA double-strand break ends	nucleoplasm	0	12545175
+R-HSA-5685985	3	EXO1 or DNA2 in complex with BLM or WRN binds initially resected DNA DSBs along with BRIP1 recruitment	Reaction	Processing of DNA double-strand break ends	nucleoplasm	0	11301010
+R-HSA-5693608	2	Initial resection of double-strand break ends	Reaction	Processing of DNA double-strand break ends	nucleoplasm	0	11139606
+R-HSA-5685994	2	Long-range resection of DNA DSBs by EXO1 or DNA2	Reaction	Processing of DNA double-strand break ends	nucleoplasm	0	11301010
+R-HSA-5684081	3	MRN complex binds CDK2 and RBBP8	Reaction	Processing of DNA double-strand break ends	nucleoplasm	0	22231403
+R-HSA-5684052	3	PIAS4 SUMOylates MDC1	Reaction	Processing of DNA double-strand break ends	nucleoplasm	0	22635276
+R-HSA-5687758	3	PPP4C:PPP4R2 dephosphorylates RPA2	Reaction	Processing of DNA double-strand break ends	nucleoplasm	0	20154705
+R-HSA-5684071	5	RNF4 ubiquitinates MDC1	Reaction	Processing of DNA double-strand break ends	nucleoplasm	0	22635276
+R-HSA-5685953	3	SIRT6 deacetylates RBBP8	BlackBoxEvent	Processing of DNA double-strand break ends	nucleoplasm	0	26549451
+R-HSA-110238	3	MPG glycosylase mediated recognition and binding of 3-methyladenine	Reaction	Recognition and association of DNA glycosylase with site containing an affected purine	nucleoplasm	0	1924375
+R-HSA-110239	2	MPG glycosylase mediated recognition and binding of ethenoadenine	Reaction	Recognition and association of DNA glycosylase with site containing an affected purine	nucleoplasm	0	7479006
+R-HSA-110240	2	MPG glycosylase mediated recognition and binding of hypoxanthine	Reaction	Recognition and association of DNA glycosylase with site containing an affected purine	nucleoplasm	0	8016081
+R-HSA-110237	4	MUTYH mediated recognition and binding of an adenine opposite to an 8-oxoguanine	Reaction	Recognition and association of DNA glycosylase with site containing an affected purine	nucleoplasm	0	10684930
+R-HSA-9629358	2	NEIL3 recognizes and binds to 5-guanidinohydantoin	Reaction	Recognition and association of DNA glycosylase with site containing an affected purine	nucleoplasm	0	23755964
+R-HSA-9629195	2	NEIL3 recognizes and binds to 5-guanidinohydantoin (Gh) in telomeric DNA	Reaction	Recognition and association of DNA glycosylase with site containing an affected purine	nucleoplasm	0	28854357
+R-HSA-9629365	2	NEIL3 recognizes and binds to spiroiminodihydantoin	Reaction	Recognition and association of DNA glycosylase with site containing an affected purine	nucleoplasm	0	22569481
+R-HSA-9629373	2	NEIL3 recognizes and binds to spiroiminodihydantoin in telomeric DNA	Reaction	Recognition and association of DNA glycosylase with site containing an affected purine	nucleoplasm	1	
+R-HSA-110235	4	OGG1 glycosylase mediated recognition and binding of an 8-oxoguanine opposite to a cytosine	Reaction	Recognition and association of DNA glycosylase with site containing an affected purine	nucleoplasm	0	10706276
+R-HSA-9656947	2	OGG1beta translocates to mitochondria	BlackBoxEvent	Recognition and association of DNA glycosylase with site containing an affected purine	cytosol/nucleoplasm	0	10233168
+R-HSA-110172	2	MBD4 glycosylase mediated recognition and binding of a thymine opposite to a guanine at CpG sequences	Reaction	Recognition and association of DNA glycosylase with site containing an affected pyrimidine	nucleoplasm	0	10930409
+R-HSA-110171	2	MBD4 glycosylase mediated recognition and binding of an uracil opposite to a guanine at CpG sequences	Reaction	Recognition and association of DNA glycosylase with site containing an affected pyrimidine	nucleoplasm	0	11056019
+R-HSA-5649655	3	NEIL1 recognizes and binds DHU-dsDNA	Reaction	Recognition and association of DNA glycosylase with site containing an affected pyrimidine	nucleoplasm	0	11904416
+R-HSA-5649671	3	NEIL1 recognizes and binds FapyA-dsDNA	Reaction	Recognition and association of DNA glycosylase with site containing an affected pyrimidine	nucleoplasm	0	11904416
+R-HSA-5649657	3	NEIL1 recognizes and binds FapyG-dsDNA	Reaction	Recognition and association of DNA glycosylase with site containing an affected pyrimidine	nucleoplasm	0	11904416
+R-HSA-9629154	2	NEIL1 recognizes and binds thymine glycol	Reaction	Recognition and association of DNA glycosylase with site containing an affected pyrimidine	nucleoplasm	0	27354518
+R-HSA-9629918	2	NEIL1 translocates to the nucleus	BlackBoxEvent	Recognition and association of DNA glycosylase with site containing an affected pyrimidine	cytosol/nucleoplasm	0	26095805
+R-HSA-5649686	2	NEIL2 recognizes and binds 5-OHU-dsDNA	Reaction	Recognition and association of DNA glycosylase with site containing an affected pyrimidine	nucleoplasm	0	12097317
+R-HSA-9629369	2	NEIL3 recognizes and binds to thymine glycol	Reaction	Recognition and association of DNA glycosylase with site containing an affected pyrimidine	nucleoplasm	1	22569481
+R-HSA-9629372	2	NEIL3 recognizes and binds to thymine glycol in telomeric DNA	Reaction	Recognition and association of DNA glycosylase with site containing an affected pyrimidine	nucleoplasm	1	
+R-HSA-110208	2	NTHL1 glycosylase mediated recognition and binding of cytosine glycol	Reaction	Recognition and association of DNA glycosylase with site containing an affected pyrimidine	nucleoplasm	0	9890904
+R-HSA-110212	2	NTHL1 glycosylase mediated recognition and binding of dihydrouracil	Reaction	Recognition and association of DNA glycosylase with site containing an affected pyrimidine	nucleoplasm	0	8218289
+R-HSA-110213	2	NTHL1 glycosylase mediated recognition and binding of formamidopyrimidine (FapyA)	Reaction	Recognition and association of DNA glycosylase with site containing an affected pyrimidine	nucleoplasm	0	10882850
+R-HSA-110211	2	NTHL1 glycosylase mediated recognition and binding of thymine glycol	Reaction	Recognition and association of DNA glycosylase with site containing an affected pyrimidine	nucleoplasm	0	12140329
+R-HSA-110236	3	OGG1 glycosylase mediated recognition and binding of a formamidopyrimidine (FapyG)	Reaction	Recognition and association of DNA glycosylase with site containing an affected pyrimidine	nucleoplasm	0	15341901
+R-HSA-110164	2	SMUG1 glycosylase mediated recognition and binding of uracil in DNA	Reaction	Recognition and association of DNA glycosylase with site containing an affected pyrimidine	nucleoplasm	0	10074426
+R-HSA-110158	2	TDG glycosylase mediated recognition and binding of a thymine opposite to a guanine	Reaction	Recognition and association of DNA glycosylase with site containing an affected pyrimidine	nucleoplasm	0	21722948
+R-HSA-110210	2	TDG glycosylase mediated recognition and binding of an ethenocytosine	Reaction	Recognition and association of DNA glycosylase with site containing an affected pyrimidine	nucleoplasm	0	9811839
+R-HSA-110159	2	TDG glycosylase mediated recognition and binding of an uracil opposite to a guanine	Reaction	Recognition and association of DNA glycosylase with site containing an affected pyrimidine	nucleoplasm	0	22962365
+R-HSA-110157	2	UNG glycosylase mediated recognition and binding of a 5-hydroxyuracil opposite to a guanine	Reaction	Recognition and association of DNA glycosylase with site containing an affected pyrimidine	nucleoplasm	0	8602352
+R-HSA-110156	2	UNG glycosylase mediated recognition and binding of an uracil opposite to a guanine	Reaction	Recognition and association of DNA glycosylase with site containing an affected pyrimidine	nucleoplasm	0	9724657
+R-HSA-5652137	2	Damaged dsDNA becomes damaged DNA template	BlackBoxEvent	Recognition of DNA damage by PCNA-containing replication complex	nucleoplasm	0	11595180
+R-HSA-5651992	2	PCNA-containing replication complex binds damaged dsDNA	Reaction	Recognition of DNA damage by PCNA-containing replication complex	nucleoplasm	0	12226657
+R-HSA-5652009	3	RAD18:UBE2B or RBX1:CUL4:DDB1:DTL monoubiquitinates PCNA	Reaction	Recognition of DNA damage by PCNA-containing replication complex	nucleoplasm	0	12226657
+R-HSA-5652005	2	RAD18:UBE2B or RBX1:CUL4:DDB1:DTL ubiquitin ligase complex binds PCNA:POLD,POLE:RPA:RFC associated with damaged dsDNA	Reaction	Recognition of DNA damage by PCNA-containing replication complex	nucleoplasm	0	12226657
+R-HSA-5655483	3	USP1 autocleavage	Reaction	Recognition of DNA damage by PCNA-containing replication complex	nucleoplasm	0	16531995
+R-HSA-5655481	3	USP1:WDR48 binds monoUb:K164-PCNA	Reaction	Recognition of DNA damage by PCNA-containing replication complex	nucleoplasm	0	16531995
+R-HSA-5655466	4	USP1:WDR48 deubiquitinates monoUb:K164-PCNA	Reaction	Recognition of DNA damage by PCNA-containing replication complex	nucleoplasm	0	16531995
+R-HSA-5683986	2	APBB1 and MAPK8 bind diphosphorylated H2AFX	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	19234442
+R-HSA-5683964	2	ATM phosphorylates EYA1-4	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	19234442
+R-HSA-5682598	2	ATM phosphorylates HERC2	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	20023648
+R-HSA-5693536	3	ATM phosphorylates MDC1	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	12607003
+R-HSA-5693598	3	ATM phosphorylates NBN	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	10766245
+R-HSA-5693609	5	ATM phosphorylates TP53 at S15	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	9733514
+R-HSA-5683425	2	ATM phosphorylates TP53BP1 at DNA DSBs	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	12447390
+R-HSA-5682983	2	ATM phosphorylates WHSC1	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	17525332
+R-HSA-5693549	3	ATM phosphorylates histone H2AFX on S139 at DNA DSBs	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	10959836
+R-HSA-5693602	3	ATM recognizes H2AFX-Nucleosomes	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	10959836
+R-HSA-5686578	2	Activated ATM phosphorylates ABL1	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	9168116
+R-HSA-9988827	1	Activated ATM phosphorylates PHF6	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	17525332
+R-HSA-9701003	2	BAP1 binds BRCA1:BARD1 heterodimer	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	19117993
+R-HSA-9700998	2	BAP1 disrupts the BRCA1:BARD1 heterodimer	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	19117993
+R-HSA-5659781	4	BRCA1 forms a heterodimer with BARD1	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	11573085
+R-HSA-9701000	3	BRCA1:BARD1 heterodimer autoubiquitinates	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	11927591
+R-HSA-5683735	3	CHEK2 is recruited to DNA DSBs	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	12364621
+R-HSA-5683801	2	CHEK2 phosphorylates BRCA1	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	10724175
+R-HSA-5683967	2	EYA1-4 dephosphorylates tyrosine Y142 of H2AFX	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	19234442
+R-HSA-5683385	3	Formation of BRCA1-A complex at DNA DSBs	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	17525340
+R-HSA-5682586	2	HERC2 and PIAS4 are recruited to DNA DSBs	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	20016603
+R-HSA-5682629	2	HERC2 facilitates UBE2N:UBE2V2 binding to RNF8	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	18006705
+R-HSA-5682992	2	KDM4A,B bind H4K20Me2	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	22373579
+R-HSA-5693583	2	MDC1 associates with gamma-H2AFX at nuclear foci	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	12607003
+R-HSA-5682607	2	PIAS4 SUMOylates HERC2 with SUMO1 at DNA DSBs	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	20023648
+R-HSA-5683405	2	PPP5C dephosphorylates TP53BP1	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	19176521
+R-HSA-69891	2	Phosphorylation and activation of CHEK2 by ATM	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	10973490
+R-HSA-5693551	2	Phosphorylation of BRCA1-A complex at multiple sites by ATM	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	10550055
+R-HSA-5682863	2	RNF168 binds DNA DSBs	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	19203578
+R-HSA-5682858	2	RNF8 and RNF168 ubiquitinate H2AFX	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	18001824
+R-HSA-5683077	2	RNF8 and RNF168 ubiquitinate KDM4A,B	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	22373579
+R-HSA-5682588	2	RNF8 binds phosphorylated MDC1 at DNA DSBs	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	18006705
+R-HSA-5693566	2	TP53BP1 associates with H4K20Me2 at DNA DSBs	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	21293379
+R-HSA-9707051	2	UBXN1 binds BRCA1:BARD1 heterodimer	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	20351172
+R-HSA-5683384	2	UIMC1 and FAM175A bind DNA DSBs	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	17525340
+R-HSA-5682967	2	WHSC1 binds DNA DSBs	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	21293379
+R-HSA-5682965	2	WHSC1 dimethylates histone H4 on lysine K21 at DSBs	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	21293379
+R-HSA-5683930	2	WICH phosphorylates H2AFX on Y142	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	19092802
+R-HSA-9988829	1	p-PHF6 binds SMARCA5	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	20228800
+R-HSA-5683792	2	p-T68-CHEK2 autophosphorylates	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	11390408
+R-HSA-5683774	3	p-T68-CHEK2 dimerizes	Reaction	Recruitment and ATM-mediated phosphorylation of repair and signaling proteins at DNA double strand breaks	nucleoplasm	0	19782031
+R-HSA-5649856	3	Oxidative damage to the AP site	BlackBoxEvent	Resolution of AP sites via the multiple-nucleotide patch replacement pathway	nucleoplasm	0	7915006
+R-HSA-111253	4	POLB incorporates the first 3' dNMP and displaces 5'ddRP at SSB site	Reaction	Resolution of AP sites via the multiple-nucleotide patch replacement pathway	nucleoplasm	0	11250913
+R-HSA-5649854	2	Recruitment of POLB to oxidatively damaged AP site	Reaction	Resolution of AP sites via the multiple-nucleotide patch replacement pathway	nucleoplasm	0	7915006
+R-HSA-110380	2	Dissociation of LIG3:XRCC1 complex from the BER site	Reaction	Resolution of AP sites via the single-nucleotide replacement pathway	nucleoplasm	0	8978692
+R-HSA-73931	3	LIG3-mediated DNA ligation via the single-nucleotide replacement pathway	Reaction	Resolution of AP sites via the single-nucleotide replacement pathway	nucleoplasm	0	8978692
+R-HSA-110376	2	Recruitment of LIG3:XRCC1 complex to the site of repair by POLB	Reaction	Resolution of AP sites via the single-nucleotide replacement pathway	nucleoplasm	0	17118717
+R-HSA-73932	3	Resynthesis of excised residue by POLB	Reaction	Resolution of AP sites via the single-nucleotide replacement pathway	nucleoplasm	0	8978692
+R-HSA-110359	4	APEX1 mediates endonucleolytic cleavage at the 5' side of the AP site	Reaction	Resolution of Abasic Sites (AP sites)	nucleoplasm	0	7608159
+R-HSA-5686410	5	BLM mediates dissolution of double Holliday junction	Reaction	Resolution of D-loop Structures through Holliday Junction Intermediates	chromosome/nucleoplasm	0	23509288
+R-HSA-5693584	3	Cleavage of Holliday junctions by GEN1 or SLX1A:SLX4:MUS81:EME1,(MUS81:EME2)	Reaction	Resolution of D-loop Structures through Holliday Junction Intermediates	nucleoplasm	0	24076221
+R-HSA-9853389	1	FIGNL1 binds RAD51	Reaction	Resolution of D-loop Structures through Holliday Junction Intermediates	nucleoplasm	0	23754376
+R-HSA-9853376	1	FIGNL1 binds SPIDR	Reaction	Resolution of D-loop Structures through Holliday Junction Intermediates	nucleoplasm	0	23754376
+R-HSA-9853368	1	FIRRM binds FIGNL1	Reaction	Resolution of D-loop Structures through Holliday Junction Intermediates	nucleoplasm	0	23754376
+R-HSA-5693539	2	Ligation of DNA and formation of Holliday structures following repair synthesis	BlackBoxEvent	Resolution of D-loop Structures through Holliday Junction Intermediates	nucleoplasm	0	20965415
+R-HSA-5686430	3	MUS81 binds EME1, EME2	Reaction	Resolution of D-loop Structures through Holliday Junction Intermediates	nucleoplasm	0	12686547
+R-HSA-5686440	2	MUS81:EME1,EME2 cleaves D-loop	Reaction	Resolution of D-loop Structures through Holliday Junction Intermediates	nucleoplasm	0	14527420
+R-HSA-5686469	3	Resolution of D-loops cleaved by MUS81:EME1 or MUS81:EME2	BlackBoxEvent	Resolution of D-loop Structures through Holliday Junction Intermediates	nucleoplasm	0	14527420
+R-HSA-5686483	4	Resolution of Holliday junctions cleaved by GEN1 or SLX1A:SLX4:MUS81:EME1,(MUS81:EME2)	BlackBoxEvent	Resolution of D-loop Structures through Holliday Junction Intermediates	nucleoplasm	0	24076221
+R-HSA-5686475	3	SLX1A:SLX4 binds MUS81:EME1,(MUS81:EME2)	Reaction	Resolution of D-loop Structures through Holliday Junction Intermediates	nucleoplasm	0	19596236
+R-HSA-5686398	3	SPIDR binds BLM:TOP3A:RMI1:RMI2	Reaction	Resolution of D-loop Structures through Holliday Junction Intermediates	nucleoplasm	0	23509288
+R-HSA-5693589	3	D-loop dissociation and strand annealing	Reaction	Resolution of D-loop Structures through Synthesis-Dependent Strand Annealing (SDSA)	chromosome/nucleoplasm	0	18957201
+R-HSA-5693558	2	Gap-filling DNA synthesis in SDSA	BlackBoxEvent	Resolution of D-loop Structures through Synthesis-Dependent Strand Annealing (SDSA)	nucleoplasm	0	15107487
+R-HSA-8857692	3	RNA demethylases demethylate N6-methyladenosine RNA	Reaction	Reversal of alkylation damage by DNA dioxygenases	nucleoplasm	0	17434869
+R-HSA-75174	3	Association of RAD50:MRE11A complex with NBN (NBS1) via MRE11A interaction	Reaction	Sensing of DNA Double Strand Breaks	nucleoplasm	0	9705271
+R-HSA-3785704	3	DSB inducing agents induce double strand DNA breaks	BlackBoxEvent	Sensing of DNA Double Strand Breaks	nucleoplasm	0	23175119
+R-HSA-75172	3	Formation of RAD50:MRE11 complex	Reaction	Sensing of DNA Double Strand Breaks	nucleoplasm	0	8756642
+R-HSA-5682044	2	KAT5 acetylates ATM at DNA DSBs	Reaction	Sensing of DNA Double Strand Breaks	nucleoplasm	0	16141325
+R-HSA-5684006	2	KPNA2 translocates NBN to the nucleus	Reaction	Sensing of DNA Double Strand Breaks	cytosol/nucleoplasm	0	16188882
+R-HSA-5693540	2	MRN activates ATM	Reaction	Sensing of DNA Double Strand Breaks	nucleoplasm	0	11454856
+R-HSA-3785768	3	MRN complex binds DNA double strand breaks	Reaction	Sensing of DNA Double Strand Breaks	nucleoplasm	0	15369670
+R-HSA-5693612	2	MRN complex bound to DNA ends recruits ATM	Reaction	Sensing of DNA Double Strand Breaks	nucleoplasm	0	15790808
+R-HSA-5684008	2	NBN binds KPNA2	Reaction	Sensing of DNA Double Strand Breaks	cytosol	0	16188882
+R-HSA-5655193	2	KIAA0101 double monoubiquitination	BlackBoxEvent	Termination of translesion DNA synthesis	nucleoplasm	0	21628590
+R-HSA-5653838	4	POLD,POLE binds deISGylated PCNA after TLS	Reaction	Termination of translesion DNA synthesis	nucleoplasm	0	23000965
+R-HSA-5653840	2	POLD,POLE complete replication of damaged DNA after TLS	Reaction	Termination of translesion DNA synthesis	nucleoplasm	0	24768535
+R-HSA-5653756	2	TRIM25 binds monoUb:164-PCNA	Reaction	Termination of translesion DNA synthesis	nucleoplasm	0	24768535
+R-HSA-5653754	2	UBE2L6:TRIM25 ISGylates monoUb:K164-PCNA	Reaction	Termination of translesion DNA synthesis	nucleoplasm	0	24768535
+R-HSA-5653766	2	USP10 binds monoUb:K164,ISG:K164,ISG:K168-PCNA	Reaction	Termination of translesion DNA synthesis	nucleoplasm	0	24768535
+R-HSA-5653770	2	USP10 deubiquitinates monoUb:K164,ISG:K164,ISG:K168-PCNA	Reaction	Termination of translesion DNA synthesis	nucleoplasm	0	24768535
+R-HSA-5653780	2	USP43 binds ISG:K164,ISG:K168-PCNA	Reaction	Termination of translesion DNA synthesis	nucleoplasm	0	24768535
+R-HSA-5653786	2	USP43 deISGylates ISG:K164,ISG:K168-PCNA	Reaction	Termination of translesion DNA synthesis	nucleoplasm	0	24768535
+R-HSA-6782234	5	Recovery of RNA synthesis after TC-NER	BlackBoxEvent	Transcription-Coupled Nucleotide Excision Repair (TC-NER)	nucleoplasm	0	16751180
+R-HSA-110319	2	Elongation by POLH	Reaction	Translesion Synthesis by POLH	nucleoplasm	0	10801132
+R-HSA-110317	2	Insertion of correct bases opposite the lesion by POLH	Reaction	Translesion Synthesis by POLH	nucleoplasm	0	10801132
+R-HSA-110316	4	POLH binds monoUb:K164-PCNA at damaged TT-CPD-DNA template	Reaction	Translesion Synthesis by POLH	nucleoplasm	0	10856253
+R-HSA-5655142	2	RCHY1 binds POLH	Reaction	Translesion Synthesis by POLH	nucleoplasm	0	20008555
+R-HSA-5655170	2	RCHY1 monoubiquitinates POLH	Reaction	Translesion Synthesis by POLH	nucleoplasm	0	20159558
+R-HSA-5654986	2	SPRTN binds monoUb:K164-PCNA associated with POLH	Reaction	Translesion Synthesis by POLH	nucleoplasm	0	22681887
+R-HSA-5654985	2	SPRTN recruits VCP to monoUb:K164-PCNA associated with POLH	Reaction	Translesion Synthesis by POLH	nucleoplasm	0	22902628
+R-HSA-5654989	2	SPRTN:VCP-mediated release of POLH from monoUb:K164-PCNA	Reaction	Translesion Synthesis by POLH	nucleoplasm	0	16139798
+R-HSA-5656148	2	POLI incorporates dNMP opposite to damaged DNA base	Reaction	Translesion synthesis by POLI	nucleoplasm	0	15199127
+R-HSA-5656105	2	POLI simultaneously binds REV1 and monoUb:K164-PCNA at damaged DNA	Reaction	Translesion synthesis by POLI	nucleoplasm	0	10984059
+R-HSA-5656158	2	POLZ elongates POLI-incorporated dNMP	Reaction	Translesion synthesis by POLI	nucleoplasm	0	10984059
+R-HSA-5655965	2	POLK and POLZ cooperate in elongation of mispaired primer termini	Reaction	Translesion synthesis by POLK	nucleoplasm	0	11006276
+R-HSA-5655835	3	POLK forms a quaternary complex with REV1 and POLZ on damaged DNA template	Reaction	Translesion synthesis by POLK	nucleoplasm	0	11784855
+R-HSA-5655892	2	POLK incorporates dNMP opposite to damaged DNA base	Reaction	Translesion synthesis by POLK	nucleoplasm	0	10887153
+R-HSA-110322	3	Formation of Pol zeta complex	Reaction	Translesion synthesis by REV1	nucleoplasm	0	10660610
+R-HSA-110311	3	POLZ extends translesion synthesis	Reaction	Translesion synthesis by REV1	nucleoplasm	0	19153606
+R-HSA-110307	2	REV1 binds AP-dsDNA	Reaction	Translesion synthesis by REV1	nucleoplasm	0	10536157
+R-HSA-110308	2	REV1 inserts dCMP opposite to AP sites in DNA	Reaction	Translesion synthesis by REV1	nucleoplasm	0	10536157
+R-HSA-5652151	3	REV1 recruits POLZ to (AP:Cyt)-DNA Template	Reaction	Translesion synthesis by REV1	nucleoplasm	0	20164194

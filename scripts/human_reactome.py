@@ -235,6 +235,203 @@ def join(entries):
     return "|".join(sorted(set(entries)))
 
 
+def coefficient(ranks, known=True):
+    """Count source positions of one form in one relation, preserving omissions."""
+    positions = "|".join(map(str, sorted(ranks)))
+    if not known:
+        return "", "unresolved", positions
+    n = len(ranks)
+    return n, ("not_listed" if not n else "implicit_one" if n == 1 else "explicit_repeat"), positions
+
+
+def stoichiometry(events, roles, stable):
+    # One row per exact form. A catalyst or regulator link never adds copies.
+    for event in sorted(events, key=stable.__getitem__):
+        inputs, outputs = collections.defaultdict(list), collections.defaultdict(list)
+        for role, rank, key, _ in roles[event]:
+            if role == "input":
+                inputs[key].append(rank)
+            elif role == "output":
+                outputs[key].append(rank)
+        for key in sorted(inputs.keys() | outputs.keys(), key=stable.__getitem__):
+            before = coefficient(inputs.get(key, ()), bool(inputs))
+            after = coefficient(outputs.get(key, ()), bool(outputs))
+            delta = after[0] - before[0] if inputs and outputs else ""
+            yield stable[event], stable[key], *before, *after, delta
+
+
+def assemblies(forms, parts, stable, known):
+    # Alternatives already have their own member/candidate relations in parts.
+    for key in sorted(forms, key=stable.__getitem__):
+        counts = collections.defaultdict(list)
+        for role, rank, item in parts[key]:
+            if role in ("component", "repeat"):
+                counts[role, item].append(rank)
+        for (role, item), ranks in sorted(counts.items()):
+            certain = role == "component" and known.get(key) == "TRUE"
+            yield stable[key], role, stable[item], len(ranks), *coefficient(ranks, certain)
+
+
+def protein_span(kind, start, end, length):
+    # Raw boundaries may be absent, negative, or inconsistent with the reference.
+    if kind not in ("ReferenceGeneProduct", "ReferenceIsoform"):
+        return ""
+    if not all(x and int(x) > 0 for x in (start, end, length)):
+        return "unresolved"
+    if not int(start) <= int(end) <= int(length):
+        return "conflict"
+    return "full" if start == "1" and end == length else "segment"
+
+
+LOCATIONS = {cls + "_2_compartment": 4 for cls in (
+    "Complex", "EntitySet", "GenomeEncodedEntity", "OtherEntity", "Polymer", "SimpleEntity")}
+MOD_LINK = "EntityWithAccessionedSequence_2_hasModifiedResidue"
+FORM_TABLES = {
+    **LOCATIONS, "Complex_2_includedLocation": 4, "PhysicalEntity": 7,
+    "PhysicalEntity_2_disease": 4, "PhysicalEntity_2_name": 3,
+    "Complex": 3, "Polymer": 3, "EntitySet": 2, "EntityWithAccessionedSequence": 5, MOD_LINK: 4,
+}
+RESIDUE_TABLES = {
+    "AbstractModifiedResidue": 3, "TranslationalModification": 4,
+    "GroupModifiedResidue": 3, "ModifiedNucleotide": 4, "CrosslinkedResidue": 3,
+    "CrosslinkedResidue_2_secondCoordinate": 3, "InterChainCrosslinkedResidue_2_secondReferenceSequence": 4,
+}
+REF_NAMES = {"2": "UniProt", "114984": "ChEBI", "437354": "MOD", "9846591": "Ensembl",
+             "1606610": "miRBase", "9708210": "RNAcentral", "3": "EMBL",
+             "3209110": "NCBI_Nucleotide", "1598255": "NCBI_Gene"}
+# An alias can refer to another context even for an ordinary human protein.
+OMIT_ALIAS = re.compile(
+    r"toxin|toxoid|vaccin|infect|antibio|antibody|antagonist|therap|hepatitis|herpes|"
+    r"epstein|measles|corona|dengue|ebola|papilloma|adenovir|enterovir|hiv|hcmv|hcv|ebv|hbv|hpv|"
+    r"hsv|cov-?2|peptidoglycan|lipopolysaccharide|protozo|exogenous|parasit|mycobact|fungal|"
+    r"yeast|diseas|mutant|mutation|deficiency|syndrome|dysplasia|[acgt]{20}|[a-z]{40}", re.I)
+
+
+def form_extensions(archive, forms, parts, stable, terms):
+    """Join directly linked host forms only. Avoid sequence and free-text fields."""
+    known, polymer, ordered, sequence = {}, {}, {}, {}
+    withheld = set()
+    names, locations, mods = (collections.defaultdict(list) for _ in range(3))
+    wanted = {k.encode() for k in forms}
+    for t, raw in rows(archive, FORM_TABLES):
+        if raw[0] not in wanted:
+            continue
+        k = raw[0].decode()
+        if t == "PhysicalEntity_2_disease":
+            withheld.add(k)
+        elif t == "PhysicalEntity_2_name":
+            label = " ".join(decode(raw[2]).split())
+            if label and not terms.search(label) and not OMIT_ALIAS.search(label):
+                names[k].append((int(raw[1]), label))
+        elif t == "PhysicalEntity":
+            if raw[2] != b"NULL":
+                locations[k].append(("goCellularComponent", "", decode(raw[2])))
+        elif t in LOCATIONS or t == "Complex_2_includedLocation":
+            locations[k].append((t.split("_2_")[1], int(raw[1]), decode(raw[2])))
+        elif t == "Complex":
+            known[k] = decode(raw[2])
+        elif t == "Polymer":
+            polymer[k] = decode(raw[2]), decode(raw[1])
+        elif t == "EntitySet":
+            ordered[k] = decode(raw[1])
+        elif t == "EntityWithAccessionedSequence":
+            sequence[k] = tuple(decode(raw[i]) for i in (2, 3, 4, 1))
+        elif t == MOD_LINK:
+            mods[k].append((int(raw[1]), decode(raw[2]), decode(raw[3])))
+
+    native = forms - withheld
+    keys = sorted(native, key=stable.__getitem__)
+    wanted = {m.encode() for k in keys for _, m, kind in mods[k] if kind != "ReplacedResidue"}
+    ref, site, psi, group = {}, {}, {}, {}
+    second_site, second_ref = collections.defaultdict(list), collections.defaultdict(list)
+    for t, raw in rows(archive, RESIDUE_TABLES):
+        if raw[0] not in wanted:
+            continue
+        m, *fields = map(decode, raw)
+        if t == "AbstractModifiedResidue":
+            ref[m] = fields[0]
+        elif t == "TranslationalModification":
+            site[m], psi[m], _ = fields
+        elif t == "ModifiedNucleotide":
+            site[m] = fields[0]
+            group[m] = fields[1:]
+        elif t in ("GroupModifiedResidue", "CrosslinkedResidue"):
+            group[m] = fields
+        else:
+            target = second_site if t.endswith("secondCoordinate") else second_ref
+            target[m].append((int(fields[0]), fields[1]))
+
+    wanted = set(ref.values()) | set(psi.values()) | {v for v, _ in group.values()}
+    wanted.update(v for entries in second_ref.values() for _, v in entries)
+    wanted.update(s[0] for s in sequence.values())
+    wanted.update(v for k in keys for _, _, v in locations[k])
+    wanted = {k.encode() for k in wanted if k}
+    labels, go, mod_id, identifiers, isoforms, lengths = {}, {}, {}, {}, {}, {}
+    widths = {"DatabaseObject": 8, "GO_CellularComponent": 5, "ExternalOntology": 5,
+              "ReferenceEntity": 4, "ReferenceIsoform": 2, "ReferenceSequence": 6}
+    for t, raw in rows(archive, widths):
+        if raw[0] not in wanted:
+            continue
+        k = raw[0].decode()
+        if t == "DatabaseObject" and raw[1] in (b"'PsiMod'", b"'Compartment'", b"'GO_CellularComponent'"):
+            labels[k] = " ".join(decode(raw[2]).split())
+        elif t == "GO_CellularComponent":
+            go[k] = "GO:" + decode(raw[1])
+        elif t == "ExternalOntology" and raw[3] == b"437354":
+            mod_id[k] = "MOD:" + decode(raw[2])
+        elif t == "ReferenceEntity":
+            namespace = REF_NAMES.get(decode(raw[2]))
+            if namespace and (accession := decode(raw[1])):
+                identifiers[k] = namespace + ":" + accession
+        elif t == "ReferenceIsoform":
+            isoforms[k] = "UniProt:" + decode(raw[1])
+        elif t == "ReferenceSequence" and raw[1] == HUMAN.encode():
+            lengths[k] = decode(raw[3])
+    identifiers.update(isoforms)
+
+    def reference(k):
+        return identifiers.get(k, "") if k in lengths else ""
+
+    def states():
+        for k in keys:
+            seq, kind, left, right = sequence.get(k, ("", "", "", ""))
+            length = lengths.get(seq, "")
+            yield (stable[k], kind, reference(seq), length, left, right, protein_span(kind, left, right, length),
+                   len(mods[k]), known.get(k, ""), *polymer.get(k, ("", "")), ordered.get(k, ""))
+
+    def modifications():
+        for k in keys:
+            for rank, m, kind in sorted(mods[k]):
+                # Genetic replacements do not specify a post-translational state.
+                if kind == "ReplacedResidue":
+                    continue
+                primary, term = ref.get(m, ""), psi.get(m, "")
+                if primary not in lengths:  # Require a human modification reference.
+                    continue
+                g, gkind = group.get(m, ("", ""))
+                group_id = stable[g] if g in native else identifiers.get(g, "")
+                other_refs = [reference(r) for _, r in sorted(second_ref[m])]
+                other_positions = [s for _, s in sorted(second_site[m])]
+                match = int(primary == sequence[k][0])
+                yield (stable[k], rank, kind, reference(primary), match, site.get(m, ""),
+                       mod_id.get(term, ""), labels.get(term, ""), gkind, group_id,
+                       "|".join(other_refs), "|".join(other_positions))
+
+    export("reactome-states.tsv.gz", "form_id reference_kind reference_id reference_length "
+           "start_coordinate end_coordinate protein_span n_modification_links stoichiometry_known "
+           "min_units max_units is_ordered", states())
+    export("reactome-names.tsv.gz", "form_id source_rank name",
+           ((stable[k], rank, name) for k in keys for rank, name in sorted(names[k])))
+    export("reactome-locations.tsv.gz", "form_id relation source_rank go_id name",
+           ((stable[k], link, rank, go.get(loc, ""), labels.get(loc, ""))
+            for k in keys for link, rank, loc in sorted(locations[k])))
+    export("reactome-modifications.tsv.gz", "form_id source_rank kind reference_id matches_form_reference "
+           "coordinate psi_mod_id psi_mod_name group_kind group_id second_references second_coordinates",
+           modifications())
+    export("reactome-assembly.tsv.gz", "form_id relation part_id n_positions coefficient basis source_ranks",
+           assemblies(native, parts, stable, known))
+
+
 def build(archive):
     human = species_filter(archive)
     roles, parts, xref, external = participants(archive, human)
@@ -380,6 +577,9 @@ def build(archive):
     export("reactome-roles.tsv.gz", "event_id role source_rank form_id active_unit_ids", role_records())
     export("reactome-forms.tsv.gz", "form_id version kind name namespace accession n_parts", form_records())
     export("reactome-parts.tsv.gz", "form_id relation source_rank part_id", constituents())
+    export("reactome-stoichiometry.tsv.gz", "event_id form_id input_n input_basis input_ranks "
+           "output_n output_basis output_ranks formal_delta", stoichiometry(bridged, roles, stable))
+    form_extensions(archive, forms, parts, stable, terms)
     print(f"{len(roots)} roots, {len(paths)} pathways, {len(events - paths.keys())} reaction-like events")
     print(f"{len(events - only_context)} host labels, {len(only_context)} index-only IDs")
     print(f"{len(bridged)} of {len(normal_events)} eligible reactions linked to {len(forms)} forms")
