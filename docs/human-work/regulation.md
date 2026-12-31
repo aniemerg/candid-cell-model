@@ -11,6 +11,8 @@ There are **230,518 distinct pairs** across 3,267 regulator and 13,243 target la
 
 ## Find and extend a pair
 
+The [combined locus lookup](pairs.tsv.gz) keeps all 230,518 pairs. Use `python3 scripts/human_work.py pairs target=INS` to find both source summaries, their row counts, separate ExTRI2 and TRRUST reference lists and every exact [gene](genome.md) match. Follow a unique target into the [start table](sites.md) by versioned ID. Direction and reference lists are independent sorted sets. Recover individual claims from the source tables. A missing source leaves a blank list, while a reported conflict remains visible. This derivative table adds exact symbol joins and is shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) with source credits below. Rebuild with `python3 scripts/human_pairs.py docs/human-work` after building the regulatory and gene inventories.
+
 From the repository root, select one regulator across both data products with this command.
 
 ```sh

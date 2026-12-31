@@ -1,0 +1,94 @@
+class_id	label	n_references
+AEO:0000013	single-cell tissue	1
+AEO:0000078	lumen of tube	16
+AEO:0000079	lumen of epithelial sac	6
+AEO:0000080	foramen	18
+AEO:0000081	matrix-based tissue	4
+AEO:0000085	membrane bone	12
+AEO:0000087	cartilage	1
+AEO:0000093	non-connected functional system	1
+AEO:0000094	sense organ	2
+AEO:0000095	fluid-based anatomical entity	1
+AEO:0000096	gland	1
+AEO:0000097	ducted gland	12
+AEO:0000098	ductless gland	10
+AEO:0000103	body	19
+AEO:0000106	head	8
+AEO:0000108	neck	8
+AEO:0000111	mesothelium	20
+AEO:0000114	epithelial tube	62
+AEO:0000115	epithelial sac	34
+AEO:0000117	arborising epithelial duct system	30
+AEO:0000119	epithelial vesicle	5
+AEO:0000123	neural tissue	4
+AEO:0000125	developing anatomical structure	2
+AEO:0000127	apoptosing developing anatomical entity	1
+AEO:0000131	developing structure with stem cells	3
+AEO:0000132	transitional anatomical structure	156
+AEO:0000135	ganglion	31
+AEO:0000136	neuronal nucleus	44
+AEO:0000137	nerve	32
+AEO:0000138	nerve plexus	3
+AEO:0000139	nerve fiber tract	3
+AEO:0000140	striated muscle tissue	41
+AEO:0000142	cardiac muscle tissue	16
+AEO:0000145	mesenchymal tissue	85
+AEO:0000146	dense mesenchyme tissue	146
+AEO:0000147	cartilagenous condensation	78
+AEO:0000148	developing mesenchymal condensation	11
+AEO:0000149	pre-muscle condensation	21
+AEO:0000150	pre-cartilage condensation	110
+AEO:0000151	loose mesenchyme tissue	22
+AEO:0000152	migrating mesenchyme population	13
+AEO:0000161	groove	14
+AEO:0000169	embryo	1
+AEO:0000171	primordium	8
+AEO:0000172	limb	3
+AEO:0000175	male anatomical structure	14
+AEO:0000176	female anatomical structure	14
+AEO:0000180	non-joint-associated cartilage	1
+AEO:0000188	acellular fluid anatomical entity	4
+AEO:0000194	conceptus	1
+AEO:0000203	syncytium	4
+AEO:0000204	pit	11
+AEO:0000205	protuberance	9
+AEO:0000206	migrating epithelium	2
+AEO:0000207	blood vessel	9
+AEO:0000208	artery	73
+AEO:0000209	vein	84
+AEO:0000210	row	27
+AEO:0000212	sclerotome	2
+AEO:0000213	bone condensation	1
+AEO:0000214	dermomyotome	38
+AEO:0000215	open cavity	12
+AEO:0000216	epithelial cord	6
+AEO:0000217	migrating developing tissue	2
+AEO:0000218	developing epithelial placode	8
+AEO:0000220	tooth	4
+AEO:0000221	open anatomical space	38
+AEO:0000222	enclosed anatomical space	10
+AEO:0001008	neuroepithelium	55
+AEO:0001009	proliferating neuroepithelium	39
+AEO:0001010	differentiating neuroepithelium	38
+AEO:0001011	neuronal white matter	45
+AEO:0001012	neuronal grey matter	41
+AEO:0001015	somite	2
+AEO:0001016	developing mesenchymal structure	4
+AEO:0001017	dermatome	2
+AEO:0001018	myotome	2
+AEO:0001020	reproductive cell population	8
+AEO:0001021	stem cell population	3
+CARO:0000010	anatomical surface	2
+CARO:0000011	anatomical system	61
+CARO:0000012	multi-cellular organism	1
+CARO:0000024	compound organ	21
+CARO:0000040	acellular anatomical structure	6
+CARO:0000041	anatomical cluster	67
+CARO:0000042	extraembryonic structure	41
+CARO:0000043	simple tissue	6
+CARO:0000054	anatomical group	40
+CARO:0000055	multi-tissue structure	351
+CARO:0000068	columnar epithelium	72
+CARO:0000069	multilaminar epithelium	11
+CARO:0000070	simple squamous epithelium	6
+CARO:0000073	unilaminar epithelium	248

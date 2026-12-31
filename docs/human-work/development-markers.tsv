@@ -1,0 +1,63 @@
+stage_id	stage_label	marker_id	anatomy_label	starts_at	comparison
+HsapDv:0000007	Carnegie stage 03	GO:0001835			external_id
+HsapDv:0000009	Carnegie stage 05	GO:0007566			external_id
+HsapDv:0000032	Carnegie stage 05b	EHDAA2:0004715	trophoblastic lacunae	HsapDv:0000032	same_id
+HsapDv:0000011	Carnegie stage 06	EHDAA2:0000474	extraembryonic mesoderm	HsapDv:0000033	different_id
+HsapDv:0000011	Carnegie stage 06	EHDAA2:0001525	primitive streak	HsapDv:0000035	different_id
+HsapDv:0000034	Carnegie stage 06a	EHDAA2:0004717	chorionic villus	HsapDv:0000034	same_id
+HsapDv:0000035	Carnegie stage 06b	EHDAA2:0001525	primitive streak	HsapDv:0000035	same_id
+HsapDv:0000012	neurula stage	EHDAA2:0001254	neural tube	HsapDv:0000017	different_id
+HsapDv:0000013	Carnegie stage 07	EHDAA2:0001279	notochordal process	HsapDv:0000013	same_id
+HsapDv:0000014	Carnegie stage 08	EHDAA2:0001521	primitive pit	HsapDv:0000035	different_id
+HsapDv:0000014	Carnegie stage 08	UBERON:0013704			external_id
+HsapDv:0000016	Carnegie stage 09	EHDAA2:0001849	somite 01	HsapDv:0000016	same_id
+HsapDv:0000016	Carnegie stage 09	EHDAA2:0001850	somite 02	HsapDv:0000016	same_id
+HsapDv:0000016	Carnegie stage 09	EHDAA2:0001851	somite 03	HsapDv:0000017	different_id
+HsapDv:0000016	Carnegie stage 09	EHDAA2:0001249	neural fold	HsapDv:0000016	same_id
+HsapDv:0000016	Carnegie stage 09	EHDAA2:0000214	cardiogenic splanchnopleure	HsapDv:0000016	same_id
+HsapDv:0000017	Carnegie stage 10	EHDAA2:0001852	somite 04	HsapDv:0000017	same_id
+HsapDv:0000017	Carnegie stage 10	EHDAA2:0001853	somite 05	HsapDv:0000017	same_id
+HsapDv:0000017	Carnegie stage 10	EHDAA2:0001854	somite 06	HsapDv:0000017	same_id
+HsapDv:0000017	Carnegie stage 10	EHDAA2:0001855	somite 07	HsapDv:0000017	same_id
+HsapDv:0000017	Carnegie stage 10	EHDAA2:0001856	somite 08	HsapDv:0000017	same_id
+HsapDv:0000017	Carnegie stage 10	EHDAA2:0001857	somite 09	HsapDv:0000017	same_id
+HsapDv:0000017	Carnegie stage 10	EHDAA2:0001858	somite 10	HsapDv:0000017	same_id
+HsapDv:0000017	Carnegie stage 10	EHDAA2:0001859	somite 11	HsapDv:0000017	same_id
+HsapDv:0000017	Carnegie stage 10	EHDAA2:0001860	somite 12	HsapDv:0000017	same_id
+HsapDv:0000017	Carnegie stage 10	GO:0001843			external_id
+HsapDv:0000018	Carnegie stage 11	EHDAA2:0001861	somite 13	HsapDv:0000018	same_id
+HsapDv:0000018	Carnegie stage 11	EHDAA2:0001862	somite 14	HsapDv:0000018	same_id
+HsapDv:0000018	Carnegie stage 11	EHDAA2:0001863	somite 15	HsapDv:0000018	same_id
+HsapDv:0000018	Carnegie stage 11	EHDAA2:0001864	somite 16	HsapDv:0000018	same_id
+HsapDv:0000018	Carnegie stage 11	EHDAA2:0001865	somite 17	HsapDv:0000018	same_id
+HsapDv:0000018	Carnegie stage 11	EHDAA2:0001866	somite 18	HsapDv:0000018	same_id
+HsapDv:0000018	Carnegie stage 11	EHDAA2:0001867	somite 19	HsapDv:0000018	same_id
+HsapDv:0000018	Carnegie stage 11	EHDAA2:0001868	somite 20	HsapDv:0000018	same_id
+HsapDv:0000019	Carnegie stage 12	EHDAA2:0001869	somite 21	HsapDv:0000019	same_id
+HsapDv:0000019	Carnegie stage 12	EHDAA2:0001870	somite 22	HsapDv:0000019	same_id
+HsapDv:0000019	Carnegie stage 12	EHDAA2:0001871	somite 23	HsapDv:0000019	same_id
+HsapDv:0000019	Carnegie stage 12	EHDAA2:0001872	somite 24	HsapDv:0000019	same_id
+HsapDv:0000019	Carnegie stage 12	EHDAA2:0001873	somite 25	HsapDv:0000019	same_id
+HsapDv:0000019	Carnegie stage 12	EHDAA2:0001874	somite 26	HsapDv:0000019	same_id
+HsapDv:0000019	Carnegie stage 12	EHDAA2:0001875	somite 27	HsapDv:0000019	same_id
+HsapDv:0000019	Carnegie stage 12	EHDAA2:0001876	somite 28	HsapDv:0000019	same_id
+HsapDv:0000019	Carnegie stage 12	EHDAA2:0001877	somite 29	HsapDv:0000019	same_id
+HsapDv:0000019	Carnegie stage 12	GO:0021507			external_id
+HsapDv:0000020	Carnegie stage 13	EHDAA2:0001878	somite 30	HsapDv:0000020	same_id
+HsapDv:0000020	Carnegie stage 13	EHDAA2:0000982	lens placode	HsapDv:0000019	different_id
+HsapDv:0000020	Carnegie stage 13	EHDAA2:0001033	lower limb	HsapDv:0000020	same_id
+HsapDv:0000021	Carnegie stage 14	EHDAA2:0000981	lens pit	HsapDv:0000021	same_id
+HsapDv:0000021	Carnegie stage 14	EHDAA2:0001303	optic cup	HsapDv:0000020	different_id
+HsapDv:0000022	Carnegie stage 15	EHDAA2:0000983	lens	HsapDv:0000022	same_id
+HsapDv:0000022	Carnegie stage 15	UBERON:0005426			external_id
+HsapDv:0000022	Carnegie stage 15	UBERON:0005870			external_id
+HsapDv:0000022	Carnegie stage 15	UBERON:0006875			external_id
+HsapDv:0000022	Carnegie stage 15	EHDAA2:0000728	hand region	HsapDv:0000022	same_id
+HsapDv:0000023	Carnegie stage 16	EHDAA2:0000546	foot region	HsapDv:0000023	same_id
+HsapDv:0000023	Carnegie stage 16	UBERON:0006871			external_id
+HsapDv:0000023	Carnegie stage 16	EHDAA2:0000155	auditory hillocks	HsapDv:0000022	different_id
+HsapDv:0000025	Carnegie stage 18	GO:0001503			external_id
+HsapDv:0000029	Carnegie stage 22	EHDAA2:0000462	external ear	HsapDv:0000021	different_id
+HsapDv:0000029	Carnegie stage 22	UBERON:0001711			external_id
+HsapDv:0000048	11th week post-fertilization stage	UBERON:0001833			external_id
+HsapDv:0000048	11th week post-fertilization stage	UBERON:0007827			external_id
