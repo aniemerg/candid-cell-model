@@ -1,0 +1,185 @@
+cl_id	label	atlas_scope	direct_taxon_9606	state_words	is_a	develops_from	directly_develops_from	n_terminal	n_ancestor	atlas_tables
+CL:0000008	migratory cranial neural crest cell	unconfirmed	0	migratory	CL:0000333			0	0	
+CL:0000011	migratory trunk neural crest cell	unconfirmed	0	migratory	CL:0000333			0	0	
+CL:0000041	mature eosinophil	terminal	0	mature	CL:0000145|CL:0000771	CL:0000774		16	0	large-intestine
+CL:0000043	mature basophil	unconfirmed	0	mature	CL:0000767|CL:0002274	CL:0000770		0	0	
+CL:0000096	mature neutrophil	terminal	0	mature	CL:0000234|CL:0000775			11	0	large-intestine
+CL:0000333	migratory neural crest cell	unconfirmed	0	migratory	CL:0000219|CL:0000255|CL:0011012|CL:0011026	CL:0007004		0	0	
+CL:0000584	mature enterocyte	unconfirmed	0	mature	CL:0000239|CL:0002563|CL:0019033		CL:0019040	0	0	
+CL:0000768	immature basophil	unconfirmed	0	immature	CL:0000767	CL:0000830		0	0	
+CL:0000772	immature eosinophil	unconfirmed	0	immature	CL:0000771	CL:0000833		0	0	
+CL:0000776	immature neutrophil	unconfirmed	0	immature	CL:0000775	CL:0000564		0	0	
+CL:0000785	mature B cell	unconfirmed	0	mature	CL:0000145|CL:0001201	CL:0000818		0	0	
+CL:0000787	memory B cell	terminal	0	memory	CL:0000785			9	0	blood-pelvis|bone-marrow|lymph-node|spleen
+CL:0000788	naive B cell	terminal	0	naive	CL:0000785			9	0	blood-pelvis|bone-marrow|lymph-node|spleen|thymus
+CL:0000790	immature alpha-beta T cell	unconfirmed	0	immature	CL:0000789|CL:0002420			0	0	
+CL:0000791	mature alpha-beta T cell	unconfirmed	0	mature	CL:0000789|CL:0002419	CL:0000790		0	0	
+CL:0000799	immature gamma-delta T cell	unconfirmed	0	immature	CL:0000798|CL:0002420	CL:0000807		0	0	
+CL:0000800	mature gamma-delta T cell	unconfirmed	0	mature	CL:0000798|CL:0002419	CL:0000799		0	0	
+CL:0000805	immature single positive thymocyte	unconfirmed	0	immature	CL:0000893	CL:0000808		0	0	
+CL:0000813	memory T cell	unconfirmed	0	memory	CL:0002419			0	0	
+CL:0000814	mature NK T cell	terminal	0	mature	CL:0000791	CL:0000914		3	4	blood-pelvis|bone-marrow|kidney|lung|mouth
+CL:0000816	immature B cell	terminal	0	immature	CL:0001201	CL:0000954		2	0	blood-pelvis|bone-marrow
+CL:0000823	immature natural killer cell	unconfirmed	0	immature	CL:0000623|CL:0001082	CL:0000937		0	0	
+CL:0000824	mature natural killer cell	terminal	0	mature	CL:0000623	CL:0000823		2	0	blood-pelvis|bone-marrow
+CL:0000840	immature conventional dendritic cell	terminal	0	immature	CL:0000766|CL:0000990	CL:0001029		2	0	blood-pelvis|bone-marrow
+CL:0000841	mature conventional dendritic cell	unconfirmed	0	mature	CL:0000766|CL:0000990	CL:0000840		0	0	
+CL:0000895	naive thymus-derived CD4-positive, alpha-beta T cell	terminal	0	naive	CL:0000624|CL:0000898	CL:0002436		7	0	blood-pelvis|bone-marrow|lung|lymph-node|spleen
+CL:0000896	activated CD4-positive, alpha-beta T cell	unconfirmed	0	activated	CL:0000624	CL:0000895		0	0	
+CL:0000897	CD4-positive, alpha-beta memory T cell	terminal	0	memory	CL:0000624|CL:0000813			9	0	blood-pelvis|bone-marrow|lymph-node|spleen|thymus
+CL:0000898	naive T cell	unconfirmed	0	naive	CL:0002419			0	0	
+CL:0000900	naive thymus-derived CD8-positive, alpha-beta T cell	terminal	0	naive	CL:0000625|CL:0000898	CL:0002437		7	0	blood-pelvis|bone-marrow|lung|lymph-node|spleen
+CL:0000904	central memory CD4-positive, alpha-beta T cell	unconfirmed	0	memory	CL:0001204			0	0	
+CL:0000905	effector memory CD4-positive, alpha-beta T cell	terminal	0	effector|memory	CL:0001204			1	0	lung
+CL:0000906	activated CD8-positive, alpha-beta T cell	unconfirmed	0	activated	CL:0000625	CL:0000900		0	0	
+CL:0000907	central memory CD8-positive, alpha-beta T cell	unconfirmed	0	memory	CL:0001203			0	0	
+CL:0000908	CD8-positive, alpha-beta cytokine secreting effector T cell	unconfirmed	0	effector	CL:0000625	CL:0000906		0	0	
+CL:0000909	CD8-positive, alpha-beta memory T cell	terminal	0	memory	CL:0000625|CL:0000813			8	0	bone-marrow|liver|lymph-node|spleen|thymus
+CL:0000911	effector T cell	unconfirmed	0	effector	CL:0002419			0	0	
+CL:0000913	effector memory CD8-positive, alpha-beta T cell	terminal	0	effector|memory	CL:0001203			2	0	bone-marrow|lung
+CL:0000914	immature NK T cell	terminal	0	immature	CL:0000790	CL:0000809		1	0	thymus
+CL:0000925	activated CD4-positive type I NK T cell	unconfirmed	0	activated	CL:0000923	CL:0000923		0	0	
+CL:0000928	activated CD4-negative, CD8-negative type I NK T cell	unconfirmed	0	activated	CL:0000924	CL:0000924		0	0	
+CL:0000931	activated type II NK T cell	unconfirmed	0	activated	CL:0000922			0	0	
+CL:0000948	IgE memory B cell	unconfirmed	0	memory	CL:4052108			0	0	
+CL:0000970	unswitched memory B cell	terminal	0	memory	CL:0000787	CL:0000980		1	0	thymus
+CL:0000971	IgM memory B cell	unconfirmed	0	memory	CL:0001053			0	0	
+CL:0000972	class switched memory B cell	terminal	0	memory	CL:0000787	CL:0000970		4	0	spleen|thymus
+CL:0000973	IgA memory B cell	unconfirmed	0	memory	CL:4052108			0	0	
+CL:0000979	IgG memory B cell	unconfirmed	0	memory	CL:0000972			0	0	
+CL:0000981	double negative memory B cell	unconfirmed	0	memory	CL:0001053			0	0	
+CL:0000994	immature CD11c-negative plasmacytoid dendritic cell	unconfirmed	0	immature	CL:0000991	CL:0000995		0	0	
+CL:0000996	mature CD11c-negative plasmacytoid dendritic cell	unconfirmed	0	mature	CL:0000991	CL:0000994		0	0	
+CL:0000997	immature CD8-alpha-negative CD11b-positive dendritic cell	unconfirmed	0	immature	CL:0000840|CL:0000999			0	0	
+CL:0001001	immature CD8-alpha-negative CD11b-negative dendritic cell	unconfirmed	0	immature	CL:0000840|CL:0000998			0	0	
+CL:0001002	mature CD8-alpha-negative CD11b-negative dendritic cell	unconfirmed	0	mature	CL:0000841|CL:0000998	CL:0001001		0	0	
+CL:0001003	mature CD8-alpha-negative CD11b-positive dendritic cell	unconfirmed	0	mature	CL:0000841|CL:0000999	CL:0000997		0	0	
+CL:0001004	immature CD8-alpha-positive CD11b-negative dendritic cell	unconfirmed	0	immature	CL:0000840|CL:0001000			0	0	
+CL:0001005	mature CD8-alpha-positive CD11b-negative dendritic cell	unconfirmed	0	mature	CL:0000841|CL:0001000	CL:0001004		0	0	
+CL:0001009	immature dermal dendritic cell	unconfirmed	0	immature	CL:0000840|CL:0001006			0	0	
+CL:0001010	mature dermal dendritic cell	unconfirmed	0	mature	CL:0000841|CL:0001006	CL:0001009		0	0	
+CL:0001011	immature interstitial dendritic cell	unconfirmed	0	immature	CL:0000840|CL:0001007			0	0	
+CL:0001013	mature interstitial dendritic cell	unconfirmed	0	mature	CL:0000841|CL:0001007	CL:0001011		0	0	
+CL:0001016	immature CD1a-positive Langerhans cell	unconfirmed	0	immature	CL:0000840|CL:0001014			0	0	
+CL:0001017	mature CD1a-positive Langerhans cell	unconfirmed	0	mature	CL:0000841|CL:0001014	CL:0001016		0	0	
+CL:0001018	immature CD8-alpha-low Langerhans cell	unconfirmed	0	immature	CL:0000840|CL:0001015			0	0	
+CL:0001020	mature CD8-alpha-low Langerhans cell	unconfirmed	0	mature	CL:0000841|CL:0001015	CL:0001018		0	0	
+CL:0001039	terminally differentiated osteoblast	unconfirmed	0	terminally differentiated	CL:0000062			0	0	
+CL:0001040	non-terminally differentiated osteoblast	unconfirmed	0	non-terminally differentiated	CL:0000062|CL:0001035|CL:0011026			0	0	
+CL:0001043	activated CD4-positive, alpha-beta T cell, human	unconfirmed	1	activated	CL:0000896			0	0	
+CL:0001044	effector CD4-positive, alpha-beta T cell	unconfirmed	0	effector	CL:0000624|CL:0000911			0	0	
+CL:0001045	naive CCR4-positive regulatory T cell	unconfirmed	0	naive	CL:0001047|CL:0002677			0	0	
+CL:0001046	memory CCR4-positive regulatory T cell	unconfirmed	1	memory	CL:0001047|CL:0002678			0	0	
+CL:0001048	activated CD4-positive, CD25-positive, CCR4-positive, alpha-beta regulatory T cell, human	unconfirmed	1	activated	CL:0001047			0	0	
+CL:0001049	activated CD8-positive, alpha-beta T cell, human	unconfirmed	1	activated	CL:0000906			0	0	
+CL:0001050	effector CD8-positive, alpha-beta T cell	terminal	0	effector	CL:0000625|CL:0000911			3	0	blood-pelvis|spleen
+CL:0001053	IgD-negative memory B cell	unconfirmed	0	memory	CL:0000787			0	0	
+CL:0001062	effector memory CD8-positive, alpha-beta T cell, terminally differentiated	terminal	0	effector|memory|terminally differentiated	CL:0000909|CL:4030002	CL:0000913		2	0	blood-pelvis|bone-marrow
+CL:0001082	immature innate lymphoid cell	unconfirmed	0	immature	CL:0001065			0	0	
+CL:0001087	effector memory CD4-positive, alpha-beta T cell, terminally differentiated	terminal	0	effector|memory|terminally differentiated	CL:0000897|CL:4030002	CL:0000905		2	0	blood-pelvis|bone-marrow
+CL:0001203	CD8-positive, alpha-beta memory T cell, CD45RO-positive	terminal	1	memory	CL:0000909	CL:0000906		1	0	liver
+CL:0001204	CD4-positive, alpha-beta memory T cell, CD45RO-positive	unconfirmed	1	memory	CL:0000897	CL:0000896		0	0	
+CL:0002055	CD38-negative immature B cell	unconfirmed	0	immature	CL:0000816	CL:0002053		0	0	
+CL:0002101	CD38-positive naive B cell	unconfirmed	0	naive	CL:0000788			0	0	
+CL:0002102	CD38-negative naive B cell	unconfirmed	0	naive	CL:0000788			0	0	
+CL:0002103	IgG-positive double negative memory B cell	unconfirmed	0	memory	CL:0000981			0	0	
+CL:0002104	IgG-negative double negative memory B cell	unconfirmed	0	memory	CL:0000981			0	0	
+CL:0002105	CD38-positive IgG memory B cell	unconfirmed	0	memory	CL:0000979			0	0	
+CL:0002106	IgD-positive CD38-positive IgG memory B cell	unconfirmed	0	memory	CL:0002105			0	0	
+CL:0002107	IgD-negative CD38-positive IgG memory B cell	unconfirmed	0	memory	CL:0002105|CL:4052108			0	0	
+CL:0002108	CD38-negative IgG memory B cell	unconfirmed	0	memory	CL:0000979|CL:4052108			0	0	
+CL:0002109	B220-positive CD38-positive naive B cell	unconfirmed	0	naive	CL:0002101			0	0	
+CL:0002110	B220-low CD38-positive naive B cell	unconfirmed	0	naive	CL:0002109			0	0	
+CL:0002111	CD38-negative unswitched memory B cell	unconfirmed	0	memory	CL:0000970			0	0	
+CL:0002112	B220-positive CD38-negative unswitched memory B cell	unconfirmed	0	memory	CL:0002111			0	0	
+CL:0002113	B220-low CD38-negative unswitched memory B cell	unconfirmed	0	memory	CL:0002112			0	0	
+CL:0002114	CD38-positive unswitched memory B cell	unconfirmed	0	memory	CL:0000970			0	0	
+CL:0002115	B220-positive CD38-positive unswitched memory B cell	unconfirmed	0	memory	CL:0002114			0	0	
+CL:0002116	B220-low CD38-positive unswitched memory B cell	unconfirmed	0	memory	CL:0002115			0	0	
+CL:0002117	IgG-negative class switched memory B cell	unconfirmed	0	memory	CL:4052108			0	0	
+CL:0002118	CD38-negative IgG-negative class switched memory B cell	unconfirmed	0	memory	CL:0002117			0	0	
+CL:0002119	CD38-positive IgG-negative class switched memory B cell	unconfirmed	0	memory	CL:0002117			0	0	
+CL:0002120	CD24-positive CD38-negative IgG-negative class switched memory B cell	unconfirmed	0	memory	CL:0002118			0	0	
+CL:0002121	CD24-negative CD38-negative IgG-negative class switched memory B cell	unconfirmed	0	memory	CL:0002118			0	0	
+CL:0002122	B220-positive CD38-positive IgG-negative class switched memory B cell	unconfirmed	0	memory	CL:0002119			0	0	
+CL:0002123	B220-low CD38-positive IgG-negative class switched memory B cell	unconfirmed	0	memory	CL:0002122			0	0	
+CL:0002126	CD25-positive, CD27-positive immature gamma-delta T cell	unconfirmed	0	immature	CL:0000799|CL:0000893			0	0	
+CL:0002127	innate effector T cell	unconfirmed	0	effector	CL:0000911			0	0	
+CL:0002218	immature dendritic epithelial T cell precursor	unconfirmed	0	immature	CL:0002404			0	0	
+CL:0002338	CD56-positive, CD161-positive immature natural killer cell, human	unconfirmed	0	immature	CL:0000823	CL:0002344		0	0	
+CL:0002344	CD56-negative, CD161-positive immature natural killer cell, human	unconfirmed	1	immature	CL:0000823			0	0	
+CL:0002377	immature Schwann cell	unconfirmed	0	immature	CL:0002573	CL:0002375		0	0	
+CL:0002378	immature Vgamma2-positive fetal thymocyte	unconfirmed	0	immature	CL:0002404			0	0	
+CL:0002401	mature dendritic epithelial T cell precursor	unconfirmed	0	mature	CL:0002404	CL:0002218		0	0	
+CL:0002403	mature Vgamma2-positive fetal thymocyte	unconfirmed	0	mature	CL:0002404	CL:0002378		0	0	
+CL:0002406	immature Vgamma2-positive thymocyte	unconfirmed	0	immature	CL:0002405			0	0	
+CL:0002407	mature Vgamma2-positive thymocyte	unconfirmed	0	mature	CL:0002405	CL:0002406		0	0	
+CL:0002408	immature Vgamma2-negative thymocyte	unconfirmed	0	immature	CL:0002405			0	0	
+CL:0002409	mature Vgamma2-negative thymocyte	unconfirmed	0	mature	CL:0002405	CL:0002408		0	0	
+CL:0002419	mature T cell	unconfirmed	0	mature	CL:0000084			0	0	
+CL:0002420	immature T cell	unconfirmed	0	immature	CL:0000084			0	0	
+CL:0002427	resting double-positive thymocyte	unconfirmed	0	resting	CL:0000809			0	0	
+CL:0002436	mature CD4 single-positive thymocyte	terminal	0	mature	CL:0000624	CL:0002432		2	0	thymus
+CL:0002437	mature CD8 single-positive thymocyte	terminal	0	mature	CL:0000625	CL:0002434		3	0	blood-pelvis|thymus
+CL:0002527	immature CD14-positive dermal dendritic cell	unconfirmed	0	immature	CL:0001009|CL:0002526			0	0	
+CL:0002528	mature CD14-positive dermal dendritic cell	unconfirmed	0	mature	CL:0001010|CL:0002526	CL:0002527		0	0	
+CL:0002530	immature CD1a-positive dermal dendritic cell	unconfirmed	0	immature	CL:0001009|CL:0002529			0	0	
+CL:0002531	mature CD1a-positive dermal dendritic cell	unconfirmed	0	mature	CL:0001010|CL:0002529	CL:0002530		0	0	
+CL:0002533	immature CD16-positive myeloid dendritic cell	unconfirmed	0	immature	CL:0000840|CL:0002532			0	0	
+CL:0002534	mature CD16-positive myeloid dendritic cell	unconfirmed	0	mature	CL:0000841|CL:0002532	CL:0002533		0	0	
+CL:0002607	migratory enteric neural crest cell	unconfirmed	0	migratory	CL:0000333			0	0	
+CL:0002626	immature astrocyte	unconfirmed	0	immature	CL:0000127			0	0	
+CL:0002627	mature astrocyte	unconfirmed	0	mature	CL:0000127			0	0	
+CL:0002628	immature microglial cell	unconfirmed	0	immature	CL:0000129			0	0	
+CL:0002629	mature microglial cell	unconfirmed	0	mature	CL:0000129			0	0	
+CL:0002677	naive regulatory T cell	terminal	0	naive	CL:0000792|CL:0000898			1	0	thymus
+CL:0002678	memory regulatory T cell	unconfirmed	0	memory	CL:0000792|CL:0000897			0	0	
+CL:0007012	non-terminally differentiated odontoblast	unconfirmed	0	non-terminally differentiated	CL:0000060|CL:0011026			0	0	
+CL:0007013	terminally differentiated odontoblast	unconfirmed	0	terminally differentiated	CL:0000060			0	0	
+CL:0008012	quiescent skeletal muscle satellite cell	unconfirmed	0	quiescent	CL:0000594			0	0	
+CL:0008016	activated skeletal muscle satellite cell	unconfirmed	0	activated	CL:0000594	CL:0008012		0	0	
+CL:0011025	exhausted T cell	unconfirmed	0	exhausted	CL:0000911			0	0	
+CL:0019032	mature intestinal tuft cell	unconfirmed	0	mature	CL:0019046		CL:0019047	0	0	
+CL:0019034	immature enterocyte	unconfirmed	0	immature	CL:0019033		CL:0019037	0	0	
+CL:0019047	immature intestinal tuft cell	unconfirmed	0	immature	CL:0019046		CL:0019044	0	0	
+CL:0020023	effector chondrocyte	terminal	0	effector	CL:0000138			2	0	knee
+CL:0020030	CD4-positive exhausted alpha-beta T cell	unconfirmed	0	exhausted	CL:0000624|CL:0011025			0	0	
+CL:0020031	CD8-positive exhausted alpha-beta T cell	unconfirmed	0	exhausted	CL:0000625|CL:0011025			0	0	
+CL:0020033	stem cell memory CD4-positive, alpha-beta T cell	unconfirmed	0	memory	CL:0000897			0	0	
+CL:0020034	stem cell memory CD8-positive, alpha-beta T cell	unconfirmed	0	memory	CL:0000909			0	0	
+CL:0020044	migratory muscle precursor	unconfirmed	0	migratory	CL:0000680			0	0	
+CL:1000695	kidney interstitial alternatively activated macrophage	terminal	0	activated	CL:0000890|CL:1000500			1	0	kidney
+CL:2000073	migratory cardiac neural crest cell	unconfirmed	0	migratory	CL:0000333			0	0	
+CL:4030002	effector memory CD45RA-positive, alpha-beta T cell, terminally differentiated	unconfirmed	0	effector|memory|terminally differentiated	CL:0000791			0	0	
+CL:4033038	lung resident memory CD4-positive, alpha-beta T cell	terminal	0	memory	CL:0000897			1	0	lung
+CL:4033039	lung resident memory CD8-positive, alpha-beta T cell	terminal	0	memory	CL:0000909			1	0	lung
+CL:4033040	lung resident memory CD8-positive, CD103-positive, alpha-beta T cell	unconfirmed	0	memory	CL:4033039			0	0	
+CL:4033045	lung migratory dendritic cell	terminal	0	migratory	CL:0000451			1	0	lung
+CL:4033068	cycling B cell	terminal	0	cycling	CL:0000236			3	0	palatine-tonsil
+CL:4033069	cycling T cell	unconfirmed	0	cycling	CL:0000084			0	0	
+CL:4033070	cycling dendritic cell	unconfirmed	0	cycling	CL:0000451|CL:4033078			0	0	
+CL:4033071	cycling natural killer cell	unconfirmed	0	cycling	CL:0000623			0	0	
+CL:4033072	cycling gamma-delta T cell	unconfirmed	0	cycling	CL:0000798|CL:4033069			0	0	
+CL:4033073	cycling monocyte	unconfirmed	0	cycling	CL:0000576|CL:4033078|CL:4033081			0	0	
+CL:4033074	cycling CD8-positive, alpha-beta T cell	unconfirmed	0	cycling	CL:0000625|CL:4033069			0	0	
+CL:4033075	cycling CD4-positive, alpha-beta T cell	unconfirmed	0	cycling	CL:0000624|CL:4033069			0	0	
+CL:4033076	cycling macrophage	unconfirmed	0	cycling	CL:0000235|CL:4033078|CL:4033081			0	0	
+CL:4033077	cycling alveolar macrophage	terminal	0	cycling	CL:0000583|CL:4033076			1	0	lung
+CL:4033078	cycling mononuclear phagocyte	unconfirmed	0	cycling	CL:0000113			0	0	
+CL:4033079	cycling endothelial cell of lymphatic vessel	unconfirmed	0	cycling	CL:0002138			0	0	
+CL:4033080	cycling pulmonary alveolar type 2 cell	unconfirmed	0	cycling	CL:0002063			0	0	
+CL:4033081	cycling myeloid cell	unconfirmed	0	cycling	CL:0000763			0	0	
+CL:4033082	cycling basal cell	unconfirmed	0	cycling	CL:0000646			0	0	
+CL:4042028	immature neuron	unconfirmed	0	immature	CL:2000029			0	0	
+CL:4042029	cortical immature neuron	unconfirmed	0	immature	CL:0010012|CL:4042028			0	0	
+CL:4047001	cycling stromal cell	unconfirmed	0	cycling	CL:0000499			0	0	
+CL:4047002	cycling glial cell	unconfirmed	0	cycling	CL:0000125			0	0	
+CL:4047003	cycling plasma cell	unconfirmed	0	cycling	CL:0000786			0	0	
+CL:4047004	cycling type EC enteroendocrine cell	unconfirmed	0	cycling	CL:0000577			0	0	
+CL:4047005	cycling neuroblast (sensu Vertebrata)	unconfirmed	0	cycling	CL:0000031			0	0	
+CL:4047007	immature pericyte	unconfirmed	0	immature	CL:0000669			0	0	
+CL:4047054	migratory dendritic cell	unconfirmed	0	migratory	CL:0000451			0	0	
+CL:4052055	mature NK T cell, human	unconfirmed	0	mature	CL:0000814			0	0	
+CL:4052071	quiescent fibroblast	unconfirmed	0	quiescent	CL:0000057			0	0	
+CL:4052108	IgD-negative class switched memory B cell	unconfirmed	0	memory	CL:0000972|CL:0001053			0	0	
+CL:4072003	mature myelinating oligodendrocyte	unconfirmed	0	mature	CL:0000128		CL:4072002	0	0	

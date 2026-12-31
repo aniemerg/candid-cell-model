@@ -1,0 +1,25 @@
+key	phenomenon	amount_or_state	downstream_use
+physical.volume	Water and osmotic balance	volume by compartment	concentrations and membrane tension
+physical.voltage	Membrane potential	charge and ion gradients	channel currents and coupled transport
+physical.acidity	Buffering and proton transfer	pH by compartment	enzyme activity and organelle transport
+physical.mechanics	Cell shape and traction	cortical tension and forces	adhesion, migration and nuclear deformation
+physical.geometry	Organelle geometry	surface area and contact sites	membrane exchange and lipid transfer
+physical.diffusion	Spatial gradients	local free concentrations	association and signaling delays
+physical.crowding	Excluded volume	occupied and accessible volume	assembly and diffusion
+physical.condensates	Phase separation	dense and dilute material pools	local availability and release
+physical.order	Membrane organization	lipid distribution between leaflets	receptor localization and budding
+population.bursts	Transcriptional bursting	promoter switching state	transcript counts and variability
+population.fate	Cell identity and lineage	persistent regulatory state	differentiation and fate inheritance
+population.partition	Unequal partition	sister-specific stock allocation	daughter physiology
+population.age	Cellular aging	damage and aggregate burden	protein quality control and proliferative capacity
+genome.alleles	Allelic dosage and imprinting	per-allele template access	allele-specific expression
+genome.architecture	Nuclear organization	contacts and territory localization	promoter communication and repair
+genome.mtdna	Mitochondrial genomes	genome copy and heteroplasmy	respiratory complex assembly
+rna.editing	RNA editing and processing	sequence-specific mature products	translation and decay
+rna.localization	Local translation	RNA location and ribosome access	compartment-specific synthesis
+protein.proteoforms	Combinations of modifications	active and inactive pools by form	catalysis and recognition
+protein.assembly	Macromolecular assembly	limiting subunits and intermediates	active complex supply
+cell.polarity	Apical and basal domains	directional transporter pools	vectorial flux
+cell.environment	Local extracellular milieu	shared nutrients and secreted factors	receptor occupancy and transport
+cell.connectivity	Communication between neighboring cells	junction conductance and cargo	neighboring cell signals
+cell.specialization	Terminal differentiation	organelle retention and loss	which processes remain possible

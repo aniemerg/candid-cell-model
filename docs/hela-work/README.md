@@ -1,5 +1,7 @@
 # Work on the shared HeLa cell
 
+See the [human work lists](../human-work/) for all cell types and states. This page keeps the original HeLa examples.
+
 Choose a gene, regulator–target pair or biological step below. Each table gives a stable key for a branch or issue. To avoid overlap, name the key, the evidence you will add and the shared quantity that will change. A gene and its alternative starts can support several independent tasks. Use a versioned transcript or an assembly, chromosome, strand and coordinate to distinguish them.
 
 | Starting scope | Work to pick up |
@@ -10,7 +12,7 @@ Choose a gene, regulator–target pair or biological step below. Each table give
 | [Cell cycle](cycle.tsv) | Take one of six transitions, from cyclin-dependent commitment to partition. |
 | [Maintenance](maintenance.tsv) | Take one of six repair routes, including its unresolved intermediates. |
 
-These tables freeze the starting scope for implementation. They are independent of the [demonstrated behavior](../hela-goals.md) in the saved run. A proposed connection or an identifier alone earns no mechanistic coverage. Check current work before taking a row. Smaller tasks in the final columns remain useful even after a first rule exists.
+These tables freeze the original HeLa subset. They are independent of the [demonstrated behavior](../hela-goals.md) in the saved run. A proposed connection or an identifier alone earns no mechanistic coverage. Check current work before taking a row. Smaller tasks in the final columns remain useful even after a first rule exists.
 
 ## Where to start
 

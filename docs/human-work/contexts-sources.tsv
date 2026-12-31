@@ -1,0 +1,38 @@
+table	version	date	doi	title	authors
+allen-brain	v1.10	12/15/2026	https://doi.org/10.48539/HBM557.CQWB.632	Anatomical Structures, Cell Types and Biomarkers Table for Brain	Jeremy A. Miller | Kimberly Siletti | Richard H. Scheuermann
+anatomical-systems	v1.3	December 15, 2026	https://doi.org/10.48539/HBM756.FGZV.879	Anatomical Structures, Cell Types and Biomarkers Table for Anatomical Systems	Ellen M. Quardokus | Griffin Weber
+blood-pelvis	v1.4	15-Jun-24	https://doi.org/10.48539/HBM326.VLJC.467	Anatomical Structures, Cell Types and Biomarkers Table for Blood	Muzlifah A. Haniffa | Laura Jardine | Sarah A. Teichmann
+blood-vasculature	v1.11	12/15/2026	https://doi.org/10.48539/HBM837.SFMZ.439	Anatomical Structures, Cell Types and Biomarkers Table for Blood Vasculature	Griffin Weber | Sujin Lee | Rajeev Malhotra
+bone-marrow	v1.7	12/15/2026	https://doi.org/10.48539/HBM723.VJXT.964	Anatomical Structures, Cell Types and Biomarkers Table for Bone Marrow	Muzlifah A. Haniffa | Laura Jardine | Sarah A. Teichmann | Dongmei Li
+eye	v1.6	12/15/2026	https://doi.org/10.48539/HBM964.GNNS.876	Anatomical Structures, Cell Types and Biomarkers Table for Eye	Angela Kruse, Kevin Schey, Christine Curcio
+fallopian-tube	v1.6	12/15/2026	https://doi.org/10.48539/HBM963.WXPM.625	Anatomical Structures, Cell Types and Biomarkers Table for Fallopian Tube	Kathleen O'Neill, Stephen Fisher
+heart	v1.7	June 15, 2026	https://doi.org/10.48539/HBM662.RRDP.687	Anatomical Structures, Cell Types and Biomarkers Table for Heart	Shin Lin | Marc Halushka | Avinash Boppana
+kidney	v1.9	12/15/2026	https://doi.org/10.48539/HBM743.MJQV.789	Anatomical Structures, Cell Types and Biomarkers Table for Kidney	Sanjay Jain | M. Todd Valerius | Yongqun He | Tarek El-Achkar | Michael Eadon | Jeffrey Spraggins
+knee	v1.3	June 15, 2026	https://doi.org/10.48539/HBM354.DWML.238	Anatomical Structures Cell Types and Biomarkers Table for knee	David Rowe | Martin Lotz | Peter Maye | Dong-Guk Shin
+large-intestine	v1.5	December 15, 2025	https://doi.org/10.48539/HBM779.MRXG.925	Anatomical Structures, Cell Types and Biomarkers Table for Large Intestine	Teri A. Longacre | John Hickey | Yiing Lin
+liver	v1.6	12/15/2026	https://doi.org/10.48539/HBM836.NQLW.556	Anatomical Structures, Cell Types and Biomarkers Table for Liver	Anna Maria Masci, Tim Kendall, Ayako Suzuki
+lung	v1.6	June 15, 2026	https://doi.org/10.48539/HBM459.QMXK.379	Anatomical Structures, Cell Types and Biomarkers Table for Single Lobe Lung	Gloria Pryhuber
+lymph-node	v1.4	15-Jun-24	https://doi.org/10.48539/HBM653.DWLS.438	Anatomical Structures, Cell Types and Biomarkers Table for Lymph Node	Marda Jorgensen | Andrea J. Radtke | Natalie Rodriguez
+lymph-vasculature	v1.6	12/15/2026	https://doi.org/10.48539/HBM456.NQPQ.293	Anatomical Structures, Cell Types and Biomarkers Table for Lymph Vasculature 	Dhruv Singhal | Maxim Itkin | Avinash Boppana
+main-bronchus	v1.4	June 15, 2026	https://doi.org/10.48539/HBM295.WTKZ.986	Anatomical Structures, Cell Types and Biomarkers Table for Single Lobe main bronchus	Gloria Pryhuber
+mouth	v1.3	December 15, 2026	https://doi.org/10.48539/HBM432.DZSS.392	Anatomical Structures, Cell Types and Biomarkers Table for Oral Cavity	Kevin M. Byrd | Ellen M. Quardokus | Angelo Rosso Llantada | Quinn Easter
+muscular-system	v1.4	June 15, 2026	https://doi.org/10.48539/HBM556.MVMS.622	Anatomical Structures, Cell Types and Biomarkers Table for Muscular System	Katherine S Gustilo | Griffin Weber
+ovary	v1.5	12/15/2026	https://doi.org/10.48539/HBM856.RQZX.823	Anatomical Structures, Cell Types and Biomarkers Table for Ovary	Kathleen O'Neill | Monica M Laronda, Jacqueline Maher, Veronica Gomez-Lobo, Stephen Fisher
+palatine-tonsil	v1.2	June 15, 2026	https://doi.org/10.48539/HBM225.MFHR.293	Anatomical Structures Cell Types and Biomarkers Table for Palatine Tonsil	Werner Müller | Silvia Rüberg | Andreas Bosio
+pancreas	v1.5	December 15, 2026	https://doi.org/10.48539/HBM432.QVVS.288	Anatomical Structures, Cell Types and Biomarkers Table for Pancreas	Martha Campbell-Thompson, Adel Eskaros, Diane Saunders
+peripheral-nervous-system	v1.4	12/15/2026	https://doi.org/10.48539/HBM522.KSSW.474	Anatomical Structures, Cell Types and Biomarkers Table for Peripheral Nervous System	Ilias Ziogas | Fahim Imam | Nazanin Ebrahimi | Bernard de Bono
+placenta	v1.4	12/15/2026	https://doi.org/10.48539/HBM527.HMVD.247	Anatomical Structures, Cell Types and Biomarkers Table for Placenta	Mana M Parast | Valentina Stanley | Scott A Lindsay
+prostate	v1.2	12/15/2026	https://doi.org/10.48539/HBM588.GQZX.995	Anatomical Structures, Cell Types and Biomarkers Table for Male Prostate	Douglas Strand | Chad Vezina | Emily Paterson-Rees
+prostate-female	v1.0	12/15/2026	https://doi.org/10.48539/HBM347.LQPD.594	Anatomical Structures, Cell Types and Biomarkers Table for Female Prostate	Douglas Strand | Chad Vezina | Emily Paterson-Rees
+skeleton	v1.4	12/15/2026	https://doi.org/10.48539/HBM245.LZZW.537	Anatomical Structures, Cell Types and Biomarkers Table for Skeleton	Katherine S Gustilo | Griffin Weber | Jie Zheng
+skin	v1.7	June 15, 2026	https://doi.org/10.48539/HBM539.LSRX.978	Anatomical Structures, Cell Types and Biomarkers Table for Skin	Fiona Ginty | Jonhan Ho | Joel Sunshine | Arivarasan Karunamurthy
+small-intestine	v1.5	12/15/2026	https://doi.org/10.48539/HBM476.NBVL.432	Anatomical Strucures, Cell Types and Biomarkers Table for Small Intestine	Teri Longacre | John Hickey
+spinal-cord	v1.1	December 15, 2024	https://doi.org/10.48539/HBM943.HDLM.983	Anatomical Structures, Cell Types and Biomarkers Table for Spinal Cord	Vilas Menon
+spleen	v1.7	12/15/2026	https://doi.org/10.48539/HBM576.DRDG.669	Anatomical Structures, Cell Types and Biomarkers Table for Spleen	Marda Jorgensen | Andrea J. Radtke | Rebecca T. Beuschel
+thymus	v1.5	December 15, 2024	https://doi.org/10.48539/HBM682.DVWX.968	Anatomical Structures, Cell Types and Biomarkers Table for Thymus	Maigan Brusko | Rebecca T. Beuschel | Andrea J. Radtke
+trachea	v1.1	June 15, 2026	https://doi.org/10.48539/HBM862.ZQRC.294	Anatomical Structures, Cell Types and Biomarkers Table for Trachea	Gloria Pryhuber
+ureter	v1.1	12/15/2026	https://doi.org/10.48539/HBM549.WMDV.824	Anatomical Structures, Cell Types and Biomarkers Table for Ureter	Douglas Strand | Emily Paterson-Rees
+urethra-female	v1.0	12/15/2026	https://doi.org/10.48539/HBM322.QLLX.556	Anatomical Structures, Cell Types and Biomarkers Table for Female Urethra	Douglas Strand | Chad Vezina | Emily Paterson-Rees
+urethra-male	v1.0	12/15/2026	https://doi.org/10.48539/HBM626.ZGZQ.547	Anatomical Structures, Cell Types and Biomarkers Table for Male Urethra	Douglas Strand | Chad Vezina | Emily Paterson-Rees
+urinary-bladder	v1.1	12/15/2026	https://doi.org/10.48539/HBM654.HFWG.638	Anatomical Structures, Cell Types and Biomarkers Table for Urinary Bladder	Douglas Strand | Emily Paterson-Rees
+uterus	v1.4	12/15/2026	https://doi.org/10.48539/HBM654.KDKV.576	Anatomical Structures, Cell Types and Biomarkers Table for Uterus	Kathleen O'Neill

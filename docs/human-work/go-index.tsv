@@ -1,0 +1,141 @@
+term	aspect	name	terms_including_self	terms_with_positive_human_annotation
+GO:0006310	biological_process	DNA recombination	85	39
+GO:0006281	biological_process	DNA repair	75	49
+GO:0006260	biological_process	DNA replication	82	34
+GO:0006351	biological_process	DNA-templated transcription	67	45
+GO:0006520	biological_process	amino acid metabolic process	175	87
+GO:0048856	biological_process	anatomical structure development	3913	1493
+GO:0006914	biological_process	autophagy	46	33
+GO:1901135	biological_process	carbohydrate derivative metabolic process	615	265
+GO:0005975	biological_process	carbohydrate metabolic process	316	65
+GO:0007155	biological_process	cell adhesion	77	47
+GO:0030154	biological_process	cell differentiation	1344	578
+GO:0034330	biological_process	cell junction organization	108	86
+GO:0048870	biological_process	cell motility	284	138
+GO:0071554	biological_process	cell wall organization or biogenesis	106	0
+GO:0006325	biological_process	chromatin organization	64	44
+GO:0007059	biological_process	chromosome segregation	87	45
+GO:0044782	biological_process	cilium organization	29	23
+GO:0003013	biological_process	circulatory system process	195	76
+GO:0000910	biological_process	cytokinesis	63	16
+GO:0002181	biological_process	cytoplasmic translation	20	14
+GO:0007010	biological_process	cytoskeleton organization	217	125
+GO:0098542	biological_process	defense response to other organism	75	34
+GO:0098754	biological_process	detoxification	48	25
+GO:0022600	biological_process	digestive system process	29	17
+GO:0050886	biological_process	endocrine process	29	17
+GO:0007163	biological_process	establishment or maintenance of cell polarity	69	24
+GO:0030198	biological_process	extracellular matrix organization	24	12
+GO:0006091	biological_process	generation of precursor metabolites and energy	97	31
+GO:0009101	biological_process	glycoprotein biosynthetic process	35	25
+GO:0061007	biological_process	hepaticobiliary system process	1	0
+GO:0002376	biological_process	immune system process	662	379
+GO:0006954	biological_process	inflammatory response	71	41
+GO:0006886	biological_process	intracellular protein transport	67	38
+GO:0006629	biological_process	lipid metabolic process	579	273
+GO:0007040	biological_process	lysosome organization	7	5
+GO:0016071	biological_process	mRNA metabolic process	73	57
+GO:0140013	biological_process	meiotic nuclear division	83	36
+GO:0061024	biological_process	membrane organization	235	136
+GO:0007018	biological_process	microtubule-based movement	85	52
+GO:0140053	biological_process	mitochondrial gene expression	49	25
+GO:0007005	biological_process	mitochondrion organization	38	31
+GO:0000278	biological_process	mitotic cell cycle	121	57
+GO:0140014	biological_process	mitotic nuclear division	36	17
+GO:0006575	biological_process	modified amino acid metabolic process	75	41
+GO:0003012	biological_process	muscle system process	83	45
+GO:0050877	biological_process	nervous system process	166	85
+GO:0071941	biological_process	nitrogen cycle metabolic process	9	2
+GO:0055086	biological_process	nucleobase-containing small molecule metabolic process	556	248
+GO:0006913	biological_process	nucleocytoplasmic transport	24	21
+GO:0007031	biological_process	peroxisome organization	16	11
+GO:0015979	biological_process	photosynthesis	22	0
+GO:0012501	biological_process	programmed cell death	143	88
+GO:0030163	biological_process	protein catabolic process	66	48
+GO:0006457	biological_process	protein folding	6	6
+GO:0072659	biological_process	protein localization to plasma membrane	8	8
+GO:0051604	biological_process	protein maturation	73	51
+GO:0065003	biological_process	protein-containing complex assembly	241	137
+GO:0006355	biological_process	regulation of DNA-templated transcription	101	45
+GO:0031047	biological_process	regulatory ncRNA-mediated gene silencing	49	24
+GO:0003014	biological_process	renal system process	37	30
+GO:0022414	biological_process	reproductive process	771	208
+GO:0003016	biological_process	respiratory system process	3	3
+GO:0042254	biological_process	ribosome biogenesis	77	40
+GO:0023052	biological_process	signaling	772	490
+GO:0016073	biological_process	snRNA metabolic process	20	17
+GO:0006790	biological_process	sulfur compound metabolic process	178	73
+GO:0006399	biological_process	tRNA metabolic process	122	63
+GO:0032200	biological_process	telomere organization	23	21
+GO:0055085	biological_process	transmembrane transport	477	251
+GO:0016192	biological_process	vesicle-mediated transport	211	144
+GO:0006766	biological_process	vitamin metabolic process	50	20
+GO:0042060	biological_process	wound healing	22	16
+GO:0005794	cellular_component	Golgi apparatus	49	31
+GO:0005618	cellular_component	cell wall	45	0
+GO:0005694	cellular_component	chromosome	204	118
+GO:0005929	cellular_component	cilium	116	67
+GO:0031410	cellular_component	cytoplasmic vesicle	275	156
+GO:0005856	cellular_component	cytoskeleton	301	147
+GO:0005829	cellular_component	cytosol	74	37
+GO:0005783	cellular_component	endoplasmic reticulum	101	64
+GO:0005768	cellular_component	endosome	69	47
+GO:0030312	cellular_component	external encapsulating structure	185	71
+GO:0031012	cellular_component	extracellular matrix	104	68
+GO:0005576	cellular_component	extracellular region	276	125
+GO:0005811	cellular_component	lipid droplet	4	1
+GO:0005764	cellular_component	lysosome	39	27
+GO:0005815	cellular_component	microtubule organizing center	43	15
+GO:0005739	cellular_component	mitochondrion	71	46
+GO:0000228	cellular_component	nuclear chromosome	47	29
+GO:0005635	cellular_component	nuclear envelope	30	16
+GO:0005730	cellular_component	nucleolus	25	20
+GO:0005654	cellular_component	nucleoplasm	66	49
+GO:0005634	cellular_component	nucleus	469	297
+GO:0043226	cellular_component	organelle	1876	957
+GO:0005777	cellular_component	peroxisome	17	3
+GO:0005886	cellular_component	plasma membrane	416	202
+GO:0009536	cellular_component	plastid	125	0
+GO:0005840	cellular_component	ribosome	19	9
+GO:0009579	cellular_component	thylakoid	56	0
+GO:0005773	cellular_component	vacuole	79	45
+GO:0140657	molecular_function	ATP-dependent activity	206	120
+GO:0003677	molecular_function	DNA binding	131	97
+GO:0003924	molecular_function	GTPase activity	6	3
+GO:0003723	molecular_function	RNA binding	164	73
+GO:0016209	molecular_function	antioxidant activity	32	21
+GO:0038024	molecular_function	cargo receptor activity	19	15
+GO:0003824	molecular_function	catalytic activity	6406	2537
+GO:0140097	molecular_function	catalytic activity, acting on DNA	149	90
+GO:0140098	molecular_function	catalytic activity, acting on RNA	287	196
+GO:0140096	molecular_function	catalytic activity, acting on a protein	630	486
+GO:0098631	molecular_function	cell adhesion mediator activity	12	11
+GO:0009975	molecular_function	cyclase activity	24	7
+GO:0003774	molecular_function	cytoskeletal motor activity	11	7
+GO:0008092	molecular_function	cytoskeletal protein binding	54	43
+GO:0140223	molecular_function	general transcription initiation factor activity	5	4
+GO:0042393	molecular_function	histone binding	1	1
+GO:0016787	molecular_function	hydrolase activity	1284	614
+GO:0016853	molecular_function	isomerase activity	282	103
+GO:0016874	molecular_function	ligase activity	235	114
+GO:0008289	molecular_function	lipid binding	95	72
+GO:0016829	molecular_function	lyase activity	549	124
+GO:0060090	molecular_function	molecular adaptor activity	177	81
+GO:0140104	molecular_function	molecular carrier activity	79	68
+GO:0098772	molecular_function	molecular function regulator activity	285	205
+GO:0140299	molecular_function	molecular sensor activity	28	16
+GO:0140313	molecular_function	molecular sequestering activity	12	9
+GO:0060089	molecular_function	molecular transducer activity	395	297
+GO:0045735	molecular_function	nutrient reservoir activity	1	0
+GO:0016491	molecular_function	oxidoreductase activity	1811	597
+GO:0044183	molecular_function	protein folding chaperone	2	2
+GO:0031386	molecular_function	protein tag activity	1	1
+GO:0048018	molecular_function	receptor ligand activity	35	24
+GO:0005198	molecular_function	structural molecule activity	51	34
+GO:0090729	molecular_function	toxin activity	1	0
+GO:0140110	molecular_function	transcription regulator activity	28	17
+GO:0016740	molecular_function	transferase activity	2173	940
+GO:0045182	molecular_function	translation regulator activity	6	4
+GO:0005215	molecular_function	transporter activity	1042	561
+GO:0120274	molecular_function	virus coreceptor activity	1	1
+GO:0001618	molecular_function	virus receptor activity	1	1

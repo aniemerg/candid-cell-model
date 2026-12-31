@@ -1,5 +1,7 @@
 # Five goals for the shared HeLa model
 
+These measurements describe the HeLa example. Use the [human work lists](human-work/) to choose work across cell types.
+
 [Back to the model](../README.md) · [Saved 16-hour pulse](../calibration/hela/unified/README.md) · [Inventory and metabolism](cell.md#the-progress-count)
 
 ![Progress on five HeLa goals](hela-progress.svg)

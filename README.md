@@ -1,5 +1,7 @@
 # A model of the human cell
 
+[Find a human mechanism to contribute](docs/human-work/). The inventory spans cell types, tissues and states. HeLa is one application.
+
 An open attempt to put a whole human cell into one runnable model.
 
 <!-- progress -->

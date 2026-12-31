@@ -1,0 +1,605 @@
+cl_id	label	atlas_scope	direct_taxon_9606	state_words	is_a	develops_from	directly_develops_from	n_terminal	n_ancestor	atlas_tables
+CL:0000033	apocrine cell	terminal	0		CL:0000152			1	0	large-intestine
+CL:0000034	stem cell	terminal	0		CL:0011115			1	0	small-intestine
+CL:0000036	epithelial fate stem cell	terminal	0		CL:0000255|CL:0000723			2	1	eye|small-intestine
+CL:0000037	hematopoietic stem cell	terminal	0		CL:0000255|CL:0000723|CL:0008001|CL:0011026	CL:0000566		2	0	bone-marrow|spleen
+CL:0000041	mature eosinophil	terminal	0	mature	CL:0000145|CL:0000771	CL:0000774		16	0	large-intestine
+CL:0000049	common myeloid progenitor	terminal	0		CL:0002032			1	0	bone-marrow
+CL:0000050	megakaryocyte-erythroid progenitor cell	terminal	0		CL:0000763|CL:0002032|CL:0011026			1	0	bone-marrow
+CL:0000051	common lymphoid progenitor	terminal	0		CL:0002032|CL:0011026			1	0	bone-marrow
+CL:0000057	fibroblast	terminal	0		CL:0000499			812	10	allen-brain|blood-vasculature|fallopian-tube|heart|large-intestine|mouth|palatine-tonsil|pancreas|small-intestine
+CL:0000065	ependymal cell	terminal	0		CL:0000067|CL:0000125|CL:0000710		CL:0000681	1	10	allen-brain|spinal-cord
+CL:0000066	epithelial cell	terminal	0		CL:0000255			2	0	eye|fallopian-tube
+CL:0000067	ciliated epithelial cell	terminal	0		CL:0000064|CL:0000066			18	0	uterus
+CL:0000071	blood vessel endothelial cell	terminal	0		CL:0002139			1194	18	blood-vasculature|heart|lymph-node|palatine-tonsil|placenta|prostate|prostate-female|thymus|ureter|urethra-female|urethra-male|urinary-bladder
+CL:0000075	columnar/cuboidal epithelial cell	terminal	0		CL:0000066			2	0	liver|pancreas
+CL:0000076	squamous epithelial cell	terminal	0		CL:0000066			3	0	urethra-female
+CL:0000077	mesothelial cell	terminal	0		CL:0000076|CL:0002078			3	0	heart|small-intestine
+CL:0000084	T cell	terminal	0		CL:0000542	CL:0000827		31	20	allen-brain|blood-pelvis|bone-marrow|kidney|lymph-node|mouth|palatine-tonsil|pancreas|uterus
+CL:0000091	Kupffer cell	terminal	0		CL:0000864			1	0	liver
+CL:0000094	granulocyte	ancestor_only	0		CL:0000081|CL:0000766			0	6	blood-pelvis|bone-marrow|pancreas
+CL:0000096	mature neutrophil	terminal	0	mature	CL:0000234|CL:0000775			11	0	large-intestine
+CL:0000097	mast cell	terminal	0		CL:0000766|CL:0002274	CL:0000831		56	0	bone-marrow|fallopian-tube|heart|kidney|large-intestine|lymph-node|mouth|skin|small-intestine|thymus|uterus
+CL:0000099	interneuron (sensu lato)	ancestor_only	0		CL:0000540			0	8	eye
+CL:0000100	motor neuron	terminal	0		CL:0000527			1	0	spinal-cord
+CL:0000101	sensory neuron	ancestor_only	0		CL:0000526			0	56	peripheral-nervous-system
+CL:0000108	cholinergic neuron	ancestor_only	0		CL:0000151|CL:0000540			0	3	allen-brain
+CL:0000113	mononuclear phagocyte	ancestor_only	0		CL:0000518|CL:0000842			0	1	kidney
+CL:0000115	endothelial cell	terminal	0		CL:0000255	CL:0000222		62	3	allen-brain|fallopian-tube|kidney|mouth|skin|small-intestine|spinal-cord|uterus
+CL:0000125	glial cell	terminal	0		CL:0000095			4	2	bone-marrow|eye|peripheral-nervous-system
+CL:0000127	astrocyte	terminal	0		CL:0000126			4	7	allen-brain|spinal-cord
+CL:0000128	oligodendrocyte	terminal	0		CL:0000126|CL:4023154	CL:0002453		4	17	allen-brain|spinal-cord
+CL:0000129	microglial cell	terminal	0		CL:0000125|CL:0000878	CL:0000222		5	16	allen-brain|eye|spinal-cord
+CL:0000132	corneal endothelial cell	terminal	0		CL:0000115	CL:0000008		1	0	eye
+CL:0000136	adipocyte	terminal	0		CL:0000325|CL:0002320	CL:0000134		35	0	heart|large-intestine|mouth|pancreas
+CL:0000138	chondrocyte	terminal	0		CL:0000153|CL:0000667|CL:0007001	CL:0000058		1	0	bone-marrow
+CL:0000146	simple columnar epithelial cell	terminal	0		CL:0000075			4	0	large-intestine|pancreas
+CL:0000148	melanocyte	terminal	0		CL:0000147|CL:0000255	CL:0000541		3	0	large-intestine|mouth
+CL:0000158	club cell	terminal	0		CL:0000157|CL:0002202|CL:0008055|CL:0011026			5	0	lung
+CL:0000163	endocrine cell	terminal	0		CL:0000151|CL:0000255			3	0	small-intestine
+CL:0000165	neuroendocrine cell	terminal	0		CL:0000163|CL:0000527|CL:0000710|CL:1100001			2	0	large-intestine
+CL:0000169	type B pancreatic cell	terminal	0		CL:0000168|CL:0008024	CL:0002351		1	0	pancreas
+CL:0000171	pancreatic A cell	terminal	0		CL:0002067|CL:0008024	CL:0002351		1	0	pancreas
+CL:0000173	pancreatic D cell	terminal	0		CL:0000502|CL:0008024	CL:0002351		1	0	pancreas
+CL:0000175	luteal cell	terminal	0		CL:0000179			12	0	ovary
+CL:0000182	hepatocyte	terminal	0		CL:0000066|CL:0000417	CL:0005026		1	0	liver
+CL:0000186	myofibroblast cell	terminal	0		CL:0000183|CL:0002320			19	0	large-intestine|lymph-node|small-intestine|spleen
+CL:0000187	muscle cell	terminal	0		CL:0000183|CL:0000255|CL:0000393	CL:0000056		9	0	small-intestine
+CL:0000188	cell of skeletal muscle	terminal	0		CL:0000255			387	0	large-intestine|muscular-system
+CL:0000192	smooth muscle cell	terminal	0		CL:0008000|CL:0008007	CL:0000514		23	2	large-intestine|mouth|pancreas|spleen
+CL:0000232	erythrocyte	terminal	0		CL:0000081|CL:0000329|CL:0000764	CL:0000558		2	0	spleen
+CL:0000233	platelet	terminal	0		CL:0000081|CL:0000225|CL:0000458|CL:0000763	CL:0000556		1	0	spleen
+CL:0000235	macrophage	terminal	0		CL:0000113|CL:0000145|CL:0000766	CL:0000576		85	0	fallopian-tube|heart|large-intestine|lymph-node|mouth|palatine-tonsil|pancreas|skin|small-intestine|uterus
+CL:0000236	B cell	terminal	0		CL:0000945			53	5	allen-brain|fallopian-tube|heart|kidney|large-intestine|lung|lymph-node|mouth|palatine-tonsil|pancreas|placenta|skin|small-intestine|spleen|uterus
+CL:0000240	stratified squamous epithelial cell	terminal	0		CL:0000076|CL:0000079			2	0	large-intestine
+CL:0000241	stratified cuboidal epithelial cell	terminal	0		CL:0000075|CL:0000079			1	0	liver
+CL:0000242	Merkel cell	terminal	0		CL:0000123|CL:0000710|CL:1100001			5	0	large-intestine|mouth|skin
+CL:0000287	eye photoreceptor cell	ancestor_only	0		CL:0000006|CL:0000210			0	2	eye
+CL:0000312	keratinocyte	terminal	0		CL:0000237			5	1	large-intestine|mouth|skin
+CL:0000317	sebocyte	terminal	0		CL:0000150|CL:0000152|CL:0000362|CL:0002308|CL:2000021			2	0	large-intestine|skin
+CL:0000359	vascular associated smooth muscle cell	terminal	0		CL:0000192|CL:4033054			724	1	allen-brain|blood-vasculature|heart|large-intestine|mouth|placenta|prostate|prostate-female|skin|ureter|urethra-female|urethra-male|urinary-bladder
+CL:0000432	reticular cell	terminal	0		CL:0000057			1	0	palatine-tonsil
+CL:0000434	eccrine cell	terminal	0		CL:1100001			1	0	large-intestine
+CL:0000442	follicular dendritic cell	terminal	0		CL:0000451			7	0	lymph-node|spleen
+CL:0000451	dendritic cell	terminal	0		CL:0000113|CL:0000145			43	0	fallopian-tube|large-intestine|lymph-node|mouth|palatine-tonsil|pancreas|small-intestine
+CL:0000453	Langerhans cell	terminal	0		CL:0000766|CL:0000990	CL:0000763		8	0	fallopian-tube|large-intestine|mouth
+CL:0000484	connective tissue type mast cell	terminal	0		CL:0000097|CL:0002320			1	0	lung
+CL:0000485	mucosal type mast cell	terminal	0		CL:0000097			1	0	lung
+CL:0000492	CD4-positive helper T cell	terminal	0		CL:0000624	CL:0000896		3	0	spleen
+CL:0000499	stromal cell	terminal	0		CL:0002320	CL:0000134		37	10	kidney|spleen|uterus
+CL:0000503	theca cell	terminal	0		CL:0002132|CL:0002174			228	0	ovary
+CL:0000509	gastrin secreting cell	terminal	0		CL:0000167			1	0	pancreas
+CL:0000516	perineuronal satellite cell	terminal	0		CL:0000123	CL:0000339		1	0	peripheral-nervous-system
+CL:0000523	mononuclear cytotrophoblast cell	terminal	0		CL:0000351			8	0	placenta
+CL:0000525	syncytiotrophoblast cell	terminal	0		CL:0000351|CL:4052002			7	0	placenta
+CL:0000526	afferent neuron	terminal	0		CL:0000540			1	0	liver
+CL:0000540	neuron	terminal	0		CL:0000393|CL:0000404|CL:0002319			48	259	allen-brain|eye|peripheral-nervous-system|skin|small-intestine|spinal-cord
+CL:0000542	lymphocyte	terminal	0		CL:0000842	CL:0000051		24	5	allen-brain|heart|pancreas|uterus
+CL:0000545	T-helper 1 cell	terminal	0		CL:0000492			6	0	large-intestine|lymph-node|skin
+CL:0000546	T-helper 2 cell	terminal	0		CL:0000492|CL:0001051			2	0	lymph-node
+CL:0000553	megakaryocyte progenitor cell	terminal	0		CL:0000763|CL:0000839	CL:0000050		1	0	bone-marrow
+CL:0000556	megakaryocyte	terminal	0		CL:0000763	CL:0000553		1	2	bone-marrow
+CL:0000557	granulocyte monocyte progenitor cell	terminal	0		CL:0000763|CL:0001012|CL:1001610			1	0	bone-marrow
+CL:0000559	promonocyte	terminal	0		CL:0000763|CL:0002194	CL:0000040		1	0	bone-marrow
+CL:0000561	amacrine cell	terminal	0		CL:0004001|CL:0009004			8	0	eye
+CL:0000573	retinal cone cell	terminal	0		CL:0010009	CL:0002672		1	0	eye
+CL:0000575	corneal epithelial cell	terminal	0		CL:0002159			1	0	eye
+CL:0000576	monocyte	terminal	0		CL:0000113|CL:0000766|CL:0011026	CL:0000559		8	8	allen-brain|blood-pelvis|bone-marrow|fallopian-tube|kidney|thymus
+CL:0000577	type EC enteroendocrine cell	terminal	0		CL:0000164|CL:0000166|CL:0000458|CL:0000506			1	0	pancreas
+CL:0000583	alveolar macrophage	terminal	0		CL:0000864|CL:1001603			1	0	lung
+CL:0000604	retinal rod cell	terminal	0		CL:0010009	CL:0002672		1	0	eye
+CL:0000623	natural killer cell	terminal	0		CL:0001067	CL:0000825		25	2	allen-brain|fallopian-tube|heart|kidney|liver|lung|lymph-node|mouth|skin|small-intestine|spleen|thymus
+CL:0000624	CD4-positive, alpha-beta T cell	terminal	0		CL:0000791			10	0	fallopian-tube|liver|palatine-tonsil|small-intestine
+CL:0000625	CD8-positive, alpha-beta T cell	terminal	0		CL:0000791			11	0	bone-marrow|fallopian-tube|palatine-tonsil|small-intestine|spleen
+CL:0000632	hepatic stellate cell	terminal	0		CL:0000057|CL:0000327			1	0	liver
+CL:0000636	Mueller cell	terminal	0		CL:0000681|CL:0009004			1	0	eye
+CL:0000644	Bergmann glial cell	ancestor_only	0		CL:0002603			0	1	allen-brain
+CL:0000646	basal cell	terminal	0		CL:0000036			1	0	skin
+CL:0000653	podocyte	terminal	0		CL:0002522|CL:1000450			4	0	kidney
+CL:0000654	primary oocyte	terminal	0		CL:0000023	CL:0000024		168	0	ovary
+CL:0000669	pericyte	terminal	0		CL:0000183|CL:0000630|CL:0002320|CL:0008034			131	2	allen-brain|eye|heart|large-intestine|lymph-node|mouth|placenta|skin
+CL:0000679	glutamatergic neuron	ancestor_only	0		CL:0000151|CL:0000540			0	20	allen-brain
+CL:0000682	M cell of gut	terminal	0		CL:0002563			25	0	large-intestine|small-intestine
+CL:0000706	choroid plexus epithelial cell	ancestor_only	0		CL:0000065|CL:0000239			0	7	allen-brain
+CL:0000711	cumulus granulosa cell	terminal	0		CL:0000154|CL:0000501	CL:4033084		120	0	ovary
+CL:0000738	leukocyte	terminal	0		CL:0000219|CL:0000255|CL:0000988|CL:0002242	CL:0000037		2	1	kidney|liver|spleen
+CL:0000740	retinal ganglion cell	terminal	0		CL:0020139			2	2	eye
+CL:0000743	hypertrophic chondrocyte	terminal	0		CL:0000138|CL:0001035			2	0	knee
+CL:0000745	retina horizontal cell	terminal	0		CL:0004001			1	0	eye
+CL:0000746	cardiac muscle cell	terminal	0		CL:0000737|CL:0002494	CL:0000513		8	0	heart
+CL:0000748	retinal bipolar neuron	terminal	0		CL:0000679|CL:0004001|CL:0008028|CL:0009004			1	11	eye
+CL:0000749	ON-bipolar cell	terminal	0		CL:0000748			6	0	eye
+CL:0000750	OFF-bipolar cell	terminal	0		CL:0000748			5	0	eye
+CL:0000764	erythroid lineage cell	terminal	0		CL:0000763			5	3	bone-marrow|thymus
+CL:0000767	basophil	terminal	0		CL:0000094			3	0	blood-pelvis|bone-marrow|lung
+CL:0000771	eosinophil	terminal	0		CL:0000094			10	0	blood-pelvis|bone-marrow|skin|small-intestine|thymus
+CL:0000775	neutrophil	terminal	0		CL:0000094			18	4	blood-pelvis|bone-marrow|fallopian-tube|kidney|lung|mouth|pancreas|skin|small-intestine|spleen
+CL:0000784	plasmacytoid dendritic cell	terminal	0		CL:0000451			2	0	liver|lung
+CL:0000786	plasma cell	terminal	0		CL:0000946	CL:0000980		33	1	bone-marrow|fallopian-tube|kidney|large-intestine|lung|lymph-node|mouth|palatine-tonsil|skin|small-intestine|spleen|thymus
+CL:0000787	memory B cell	terminal	0	memory	CL:0000785			9	0	blood-pelvis|bone-marrow|lymph-node|spleen
+CL:0000788	naive B cell	terminal	0	naive	CL:0000785			9	0	blood-pelvis|bone-marrow|lymph-node|spleen|thymus
+CL:0000793	CD4-positive, alpha-beta intraepithelial T cell	terminal	0		CL:0000624|CL:0000797	CL:0000810		13	0	large-intestine
+CL:0000794	CD8-positive, alpha-beta cytotoxic T cell	terminal	0		CL:0000625	CL:0000906		2	0	spleen
+CL:0000796	CD8-alpha-beta-positive, alpha-beta intraepithelial T cell	terminal	0		CL:0000797			13	0	large-intestine
+CL:0000798	gamma-delta T cell	terminal	0		CL:0000084			4	0	liver|lymph-node|spleen|thymus
+CL:0000802	CD8-alpha alpha positive, gamma-delta intraepithelial T cell	terminal	0		CL:0000801			13	0	large-intestine
+CL:0000809	double-positive, alpha-beta thymocyte	terminal	0		CL:0000790|CL:0000893	CL:0000805		1	0	thymus
+CL:0000814	mature NK T cell	terminal	0	mature	CL:0000791	CL:0000914		3	4	blood-pelvis|bone-marrow|kidney|lung|mouth
+CL:0000815	regulatory T cell	terminal	0		CL:0002419			19	0	blood-pelvis|bone-marrow|kidney|large-intestine|lung|lymph-node|mouth|palatine-tonsil|placenta|skin|spleen
+CL:0000816	immature B cell	terminal	0	immature	CL:0001201	CL:0000954		2	0	blood-pelvis|bone-marrow
+CL:0000817	precursor B cell	terminal	0		CL:0001201			1	0	bone-marrow
+CL:0000818	transitional stage B cell	terminal	0		CL:0001201	CL:0000816		5	0	blood-pelvis|bone-marrow|spleen
+CL:0000824	mature natural killer cell	terminal	0	mature	CL:0000623	CL:0000823		2	0	blood-pelvis|bone-marrow
+CL:0000826	pro-B cell	terminal	0		CL:0000838	CL:0000051		1	0	bone-marrow
+CL:0000836	promyelocyte	terminal	0		CL:0000763|CL:0002191	CL:0000835		1	0	bone-marrow
+CL:0000837	hematopoietic multipotent progenitor cell	terminal	0		CL:0000255|CL:0008001	CL:0000037		1	7	bone-marrow
+CL:0000839	myeloid lineage restricted progenitor cell	terminal	0		CL:0002031|CL:0011026			1	0	bone-marrow
+CL:0000840	immature conventional dendritic cell	terminal	0	immature	CL:0000766|CL:0000990	CL:0001029		2	0	blood-pelvis|bone-marrow
+CL:0000844	germinal center B cell	terminal	0		CL:0000785	CL:0000843		3	2	palatine-tonsil|spleen
+CL:0000845	marginal zone B cell of spleen	terminal	0		CL:0000785|CL:2000074			1	0	spleen
+CL:0000860	classical monocyte	terminal	0		CL:0000576			1	0	lung
+CL:0000866	thymic macrophage	terminal	0		CL:0000864			3	0	thymus
+CL:0000872	splenic marginal zone macrophage	terminal	0		CL:0000871			1	0	spleen
+CL:0000874	splenic red pulp macrophage	terminal	0		CL:0000871			2	0	spleen
+CL:0000875	non-classical monocyte	terminal	0		CL:0000576	CL:0002393		2	0	kidney|lung
+CL:0000876	splenic white pulp macrophage	terminal	0		CL:0000871			2	0	spleen
+CL:0000877	splenic tingible body macrophage	terminal	0		CL:0000876			1	0	spleen
+CL:0000882	thymic medullary macrophage	terminal	0		CL:0000866			1	0	thymus
+CL:0000883	thymic cortical macrophage	terminal	0		CL:0000866			1	0	thymus
+CL:0000887	lymph node subcapsular sinus macrophage	terminal	0		CL:0000868			1	0	lymph-node
+CL:0000888	lymph node tingible body macrophage	terminal	0		CL:0000868			1	0	lymph-node
+CL:0000895	naive thymus-derived CD4-positive, alpha-beta T cell	terminal	0	naive	CL:0000624|CL:0000898	CL:0002436		7	0	blood-pelvis|bone-marrow|lung|lymph-node|spleen
+CL:0000897	CD4-positive, alpha-beta memory T cell	terminal	0	memory	CL:0000624|CL:0000813			9	0	blood-pelvis|bone-marrow|lymph-node|spleen|thymus
+CL:0000899	T-helper 17 cell	terminal	0		CL:0000492			4	0	lymph-node|mouth|thymus
+CL:0000900	naive thymus-derived CD8-positive, alpha-beta T cell	terminal	0	naive	CL:0000625|CL:0000898	CL:0002437		7	0	blood-pelvis|bone-marrow|lung|lymph-node|spleen
+CL:0000905	effector memory CD4-positive, alpha-beta T cell	terminal	0	effector|memory	CL:0001204			1	0	lung
+CL:0000909	CD8-positive, alpha-beta memory T cell	terminal	0	memory	CL:0000625|CL:0000813			8	0	bone-marrow|liver|lymph-node|spleen|thymus
+CL:0000910	cytotoxic T cell	terminal	0		CL:0000911			11	0	kidney|large-intestine|lymph-node|mouth|placenta|skin
+CL:0000912	helper T cell	terminal	0		CL:0000911			3	0	mouth
+CL:0000913	effector memory CD8-positive, alpha-beta T cell	terminal	0	effector|memory	CL:0001203			2	0	bone-marrow|lung
+CL:0000914	immature NK T cell	terminal	0	immature	CL:0000790	CL:0000809		1	0	thymus
+CL:0000915	CD8-alpha-alpha-positive, alpha-beta intraepithelial T cell	terminal	0		CL:0000797	CL:0000811		13	0	large-intestine
+CL:0000921	type I NK T cell	terminal	0		CL:0000814			1	0	liver
+CL:0000934	CD4-positive, alpha-beta cytotoxic T cell	terminal	0		CL:0000624	CL:0000896		1	0	thymus
+CL:0000935	CD4-negative, CD8-negative, alpha-beta intraepithelial T cell	terminal	0		CL:0000797			13	0	large-intestine
+CL:0000936	early lymphoid progenitor	terminal	0		CL:0000837|CL:0011026	CL:0002035		1	0	bone-marrow
+CL:0000938	CD16-negative, CD56-bright natural killer cell, human	terminal	1		CL:0000824			3	0	blood-pelvis|bone-marrow|lung
+CL:0000940	mucosal-associated invariant T cell	terminal	0		CL:0000791	CL:0000809		2	0	lung|thymus
+CL:0000942	thymic plasmacytoid dendritic cell	terminal	0		CL:0000784	CL:0000894		2	0	thymus
+CL:0000945	lymphocyte of B lineage	ancestor_only	0		CL:0000542	CL:0000826		0	11	blood-pelvis|bone-marrow
+CL:0000970	unswitched memory B cell	terminal	0	memory	CL:0000787	CL:0000980		1	0	thymus
+CL:0000972	class switched memory B cell	terminal	0	memory	CL:0000787	CL:0000970		4	0	spleen|thymus
+CL:0000980	plasmablast	terminal	0		CL:0000785|CL:0000946	CL:0000785		6	0	lymph-node|spleen|thymus
+CL:0000987	IgA plasma cell	terminal	0		CL:0000974			3	0	mouth
+CL:0000990	conventional dendritic cell	terminal	0		CL:0000451			5	5	bone-marrow|kidney|liver|spleen
+CL:0001006	dermal dendritic cell	terminal	0		CL:0002465			4	0	skin
+CL:0001035	bone cell	terminal	0		CL:0000255			1072	0	skeleton
+CL:0001050	effector CD8-positive, alpha-beta T cell	terminal	0	effector	CL:0000625|CL:0000911			3	0	blood-pelvis|spleen
+CL:0001054	CD14-positive monocyte	terminal	0		CL:0000576			2	0	blood-pelvis|bone-marrow
+CL:0001055	CD14-positive, CD16-low monocyte	terminal	0		CL:0002393|CL:0002397			2	0	spleen
+CL:0001056	dendritic cell, human	terminal	1		CL:0000451			10	10	blood-pelvis|bone-marrow|heart|kidney|liver|spleen
+CL:0001058	plasmacytoid dendritic cell, human	terminal	0		CL:0000784|CL:0001056			7	0	blood-pelvis|bone-marrow|kidney|lymph-node|spleen
+CL:0001062	effector memory CD8-positive, alpha-beta T cell, terminally differentiated	terminal	0	effector|memory|terminally differentiated	CL:0000909|CL:4030002	CL:0000913		2	0	blood-pelvis|bone-marrow
+CL:0001065	innate lymphoid cell	terminal	0		CL:0000542			28	0	heart|mouth|small-intestine|uterus
+CL:0001067	group 1 innate lymphoid cell	terminal	0		CL:0001065			1	0	skin
+CL:0001069	group 2 innate lymphoid cell	terminal	0		CL:0001065			1	0	skin
+CL:0001070	beige adipocyte	terminal	0		CL:0000136			2	0	thymus
+CL:0001071	group 3 innate lymphoid cell	terminal	0		CL:0001065			1	0	skin
+CL:0001078	group 3 innate lymphoid cell, human	terminal	0		CL:0001071			2	0	spleen|thymus
+CL:0001087	effector memory CD4-positive, alpha-beta T cell, terminally differentiated	terminal	0	effector|memory|terminally differentiated	CL:0000897|CL:4030002	CL:0000905		2	0	blood-pelvis|bone-marrow
+CL:0001203	CD8-positive, alpha-beta memory T cell, CD45RO-positive	terminal	1	memory	CL:0000909	CL:0000906		1	0	liver
+CL:0002038	T follicular helper cell	terminal	0		CL:0000492|CL:0000912|CL:0020030			3	0	lymph-node|spleen|thymus
+CL:0002062	pulmonary alveolar type 1 cell	terminal	0		CL:0000076|CL:0000322			3	0	lung
+CL:0002063	pulmonary alveolar type 2 cell	terminal	0		CL:0000322|CL:0020029	CL:4040003		3	0	lung
+CL:0002064	pancreatic acinar cell	terminal	0		CL:0000622|CL:1001599			1	0	pancreas
+CL:0002068	Purkinje myocyte	terminal	0		CL:0002086			5	0	heart
+CL:0002071	enterocyte of epithelium of large intestine	terminal	0		CL:0002253|CL:0019033			22	0	large-intestine
+CL:0002072	nodal myocyte	terminal	0		CL:0002086			1	0	heart
+CL:0002079	pancreatic ductal cell	terminal	0		CL:0000069|CL:1001433			1	9	pancreas
+CL:0002080	pancreatic centro-acinar cell	ancestor_only	0		CL:1001433			0	1	pancreas
+CL:0002088	interstitial cell of Cajal	terminal	0		CL:0000710			28	0	large-intestine|small-intestine
+CL:0002132	stromal cell of ovary	terminal	0		CL:0000499			60	0	ovary
+CL:0002138	endothelial cell of lymphatic vessel	terminal	0		CL:0002139	CL:0005022		259	6	heart|kidney|large-intestine|liver|lymph-node|lymph-vasculature|mouth|placenta|prostate|prostate-female|skin|spleen|thymus|ureter|urethra-female|urethra-male|urinary-bladder
+CL:0002144	capillary endothelial cell	terminal	0		CL:0002653|CL:2000008			94	0	blood-vasculature|heart|large-intestine|mouth|prostate|prostate-female|ureter|urethra-female|urethra-male|urinary-bladder
+CL:0002152	columnar cell of endocervix	terminal	0		CL:0000146|CL:0002535			1	0	uterus
+CL:0002153	corneocyte	terminal	0		CL:0000225|CL:0000255|CL:0000311	CL:0000312		1	0	skin
+CL:0002193	myelocyte	terminal	0		CL:0000763|CL:0002191	CL:0000836		1	0	bone-marrow
+CL:0002196	hepatic oval stem cell	terminal	0		CL:0000255|CL:0011026			2	0	liver
+CL:0002201	renal beta-intercalated cell	terminal	0		CL:0005010			1	0	kidney
+CL:0002207	brush cell of trachea	terminal	0		CL:0000307|CL:0002075			1	0	trachea
+CL:0002208	brush cell of bronchus	terminal	0		CL:0002075|CL:0002328			2	0	lung
+CL:0002224	lens epithelial cell	terminal	0		CL:0000075|CL:0002222			1	0	eye
+CL:0002225	secondary lens fiber	terminal	0		CL:0011004	CL:0002228		1	0	eye
+CL:0002228	primary lens fiber	terminal	0		CL:0011004	CL:0002223		1	0	eye
+CL:0002231	epithelial cell of prostate	ancestor_only	0		CL:0002076			0	9	prostate|prostate-female
+CL:0002237	luminal epithelial cell of prostatic duct	terminal	0		CL:0000068|CL:0002340			1	0	prostate-female
+CL:0002255	stromal cell of endometrium	terminal	0		CL:0000499			3	0	placenta
+CL:0002262	endothelial cell of sinusoid	terminal	0		CL:0000071			4	0	blood-vasculature
+CL:0002275	pancreatic PP cell	terminal	0		CL:0000696|CL:0008024			1	0	pancreas
+CL:0002292	type I cell of carotid body	terminal	0		CL:0000710			4	0	large-intestine|skin
+CL:0002303	pigmented ciliary epithelial cell	terminal	0		CL:0000529			1	0	eye
+CL:0002304	non-pigmented ciliary epithelial cell	terminal	0		CL:0000710			1	0	eye
+CL:0002306	epithelial cell of proximal tubule	terminal	0		CL:0002078|CL:1000494|CL:1000615			1	0	kidney
+CL:0002319	neural cell	terminal	0		CL:0000255			3	0	lung|main-bronchus|trachea
+CL:0002329	basal epithelial cell of tracheobronchial tree	terminal	0		CL:0002202			3	0	lung
+CL:0002332	multiciliated epithelial cell of the bronchus	terminal	0		CL:0002145|CL:0002328			1	0	main-bronchus
+CL:0002337	keratinocyte stem cell	terminal	0		CL:0000048|CL:0000312|CL:0011026			2	0	mouth|skin
+CL:0002340	luminal cell of prostate epithelium	terminal	0		CL:0002231			1	0	prostate-female
+CL:0002341	basal cell of prostate epithelium	terminal	0		CL:0002231			2	0	prostate|prostate-female
+CL:0002343	decidual natural killer cell, human	terminal	1		CL:0000349|CL:0000824|CL:4052028			3	0	placenta
+CL:0002350	endocardial cell	terminal	0		CL:0010008			10	0	heart
+CL:0002363	keratocyte	terminal	0		CL:0000005			1	0	eye
+CL:0002364	cortical thymic epithelial cell	terminal	0		CL:0002293			1	0	thymus
+CL:0002376	non-myelinating Schwann cell	terminal	0		CL:0002573	CL:0002377		3	0	lung|main-bronchus|trachea
+CL:0002394	CD141-positive myeloid dendritic cell	terminal	0		CL:0000782			5	0	blood-pelvis|lung|lymph-node|spleen
+CL:0002396	CD14-low, CD16-positive monocyte	terminal	0		CL:0000875|CL:0001054	CL:0002397		2	0	blood-pelvis|bone-marrow
+CL:0002399	CD1c-positive myeloid dendritic cell	terminal	0		CL:0000782			7	0	blood-pelvis|liver|lung|lymph-node|spleen
+CL:0002410	pancreatic stellate cell	terminal	0		CL:0000057|CL:0002574			2	0	pancreas
+CL:0002425	early T lineage precursor	terminal	0		CL:0000827			1	0	thymus
+CL:0002436	mature CD4 single-positive thymocyte	terminal	0	mature	CL:0000624	CL:0002432		2	0	thymus
+CL:0002437	mature CD8 single-positive thymocyte	terminal	0	mature	CL:0000625	CL:0002434		3	0	blood-pelvis|thymus
+CL:0002453	oligodendrocyte precursor cell	terminal	0		CL:0000123|CL:0011026	CL:0000047|CL:0000339		1	10	allen-brain|spinal-cord
+CL:0002457	epidermal Langerhans cell	terminal	0		CL:0000453|CL:0002465			3	0	skin
+CL:0002483	hair follicle melanocyte	terminal	0		CL:0002559|CL:2000000			1	0	skin
+CL:0002521	subcutaneous adipocyte	terminal	0		CL:0000136			1	0	skin
+CL:0002536	epithelial cell of amnion	terminal	0		CL:0000066			3	0	placenta
+CL:0002543	vein endothelial cell	terminal	0		CL:0000071			379	1	blood-vasculature|large-intestine|liver|prostate|prostate-female|spleen|ureter|urethra-female|urethra-male|urinary-bladder
+CL:0002557	fibroblast of pulmonary artery	terminal	0		CL:0000057			1	0	lung
+CL:0002558	fibroblast of villous mesenchyme	terminal	0		CL:0000057			8	0	placenta
+CL:0002562	hair germinal matrix cell	terminal	0		CL:0000362|CL:0002559			1	0	skin
+CL:0002565	iris pigment epithelial cell	terminal	0		CL:0000066|CL:0000342			1	0	eye
+CL:0002568	mesenchymal stem cell of Wharton's jelly	terminal	0		CL:0002569			1	0	placenta
+CL:0002573	Schwann cell	terminal	0		CL:0000125			138	0	bone-marrow|heart|large-intestine|mouth|peripheral-nervous-system|skin
+CL:0002574	stromal cell of pancreas	ancestor_only	0		CL:0000499			0	2	pancreas
+CL:0002576	perineurial cell	terminal	0		CL:0000125|CL:0002320			4	0	large-intestine|skin
+CL:0002585	retinal blood vessel endothelial cell	terminal	0		CL:0000071|CL:0009004			1	0	eye
+CL:0002586	retinal pigment epithelial cell	terminal	0		CL:0000066|CL:0000149|CL:0009004			1	0	eye
+CL:0002591	smooth muscle cell of the pulmonary artery	terminal	0		CL:0019018			1	0	lung
+CL:0002592	smooth muscle cell of the coronary artery	terminal	0		CL:0002494|CL:0019018			6	0	heart
+CL:0002597	smooth muscle cell of bladder	terminal	0		CL:0000192|CL:1001319			1	0	urinary-bladder
+CL:0002598	bronchial smooth muscle cell	terminal	0		CL:0019019			4	0	lung|main-bronchus
+CL:0002604	hippocampal astrocyte	ancestor_only	0		CL:0002605|CL:1001580			0	1	allen-brain
+CL:0002605	astrocyte of the cerebral cortex	ancestor_only	0		CL:0012000|CL:1001579			0	11	allen-brain
+CL:0002619	adult endothelial progenitor cell	terminal	0		CL:0000566			1	0	lung
+CL:0002620	skin fibroblast	terminal	0		CL:0000057			2	0	skin
+CL:0002621	gingival epithelial cell	terminal	0		CL:0000240|CL:1001576			1	0	mouth
+CL:0002652	endothelial cell of high endothelial venule	terminal	0		CL:1000414			22	0	large-intestine
+CL:0002677	naive regulatory T cell	terminal	0	naive	CL:0000792|CL:0000898			1	0	thymus
+CL:0005006	ionocyte	terminal	0		CL:0000066			1	0	prostate
+CL:0005019	pancreatic epsilon cell	terminal	0		CL:0005018|CL:0008024			1	0	pancreas
+CL:0008019	mesenchymal cell	ancestor_only	0		CL:0000219			0	5	fallopian-tube
+CL:0008024	pancreatic endocrine cell	ancestor_only	0		CL:0000083|CL:0000164			0	6	pancreas
+CL:0008034	mural cell	ancestor_only	0		CL:4033054			0	4	eye|spleen
+CL:0008036	extravillous trophoblast	terminal	0		CL:0000351			9	0	placenta
+CL:0009009	paneth cell of colon	terminal	0		CL:0000510|CL:1001588			1	0	large-intestine
+CL:0009011	transit amplifying cell of colon	terminal	0		CL:0002253|CL:4047017		CL:0009043	11	0	large-intestine
+CL:0009016	intestinal crypt stem cell of large intestine	terminal	0		CL:0002250|CL:0002253			11	0	large-intestine
+CL:0009018	lymphocyte of large intestine lamina propria	terminal	0		CL:0000542			170	0	large-intestine
+CL:0009068	CD8aa(I) thymocyte	terminal	0		CL:0000893			1	0	thymus
+CL:0009069	CD8aa(II) thymocyte	terminal	0		CL:0000893			1	0	thymus
+CL:0009070	corticomedullary thymic epithelial cell	terminal	0		CL:0002293			1	0	thymus
+CL:0009071	medullary thymic epithelial cell type 1	terminal	0		CL:0002365			1	0	thymus
+CL:0009072	medullary thymic epithelial cell type 2	terminal	0		CL:0002365			1	0	thymus
+CL:0009073	medullary thymic epithelial cell type 3	terminal	0		CL:0002365			2	0	thymus
+CL:0009074	medullary thymic epithelial cell type 4	terminal	0		CL:0002365			1	0	thymus
+CL:0009075	myo-medullary thymic epithelial cell	terminal	0		CL:0002365			1	0	thymus
+CL:0009076	neuro-medullary thymic epithelial cell	terminal	0		CL:0002365			1	0	thymus
+CL:0009077	subcapsular thymic epithelial cell	terminal	0		CL:0002364			1	0	thymus
+CL:0009078	thymic fibroblast type 1	terminal	0		CL:0000057|CL:4030001			1	0	thymus
+CL:0009079	thymic fibroblast type 2	terminal	0		CL:0000057|CL:4030001			1	0	thymus
+CL:0009080	tuft cell of small intestine	terminal	0		CL:0002254|CL:0019046			3	0	small-intestine
+CL:0009081	specified double negative thymocyte (Homo sapiens)	terminal	1		CL:0002489			1	0	thymus
+CL:0009082	committed double negative thymocyte (Homo sapiens)	terminal	1		CL:0002489			1	0	thymus
+CL:0009083	rearranging double negative thymocyte (Homo sapiens)	terminal	1		CL:0002489			1	0	thymus
+CL:0009084	glandular epithelial cell of endometrium	terminal	0		CL:0002149			3	0	placenta
+CL:0009086	endothelial cell of respiratory system lymphatic vessel	terminal	0		CL:0002138			1	0	lung
+CL:0009089	lung pericyte	terminal	0		CL:0000669			3	0	lung
+CL:0009100	hepatic portal fibroblast	terminal	0		CL:0000057			1	0	liver
+CL:0009103	lymph node marginal reticular cell	terminal	0		CL:0009102			1	0	lymph-node
+CL:0009104	B cell zone reticular cell	terminal	0		CL:0009102			1	0	lymph-node
+CL:0009105	T cell zone reticular cell	terminal	0		CL:0009102			2	0	lymph-node
+CL:0009106	medullary reticular cell	terminal	0		CL:0009102			1	0	lymph-node
+CL:0009107	lymphatic endothelial cell of subcapsular sinus ceiling	terminal	0		CL:0009115			1	0	lymph-node
+CL:0009108	lymphatic endothelial cell of subcapsular sinus floor	terminal	0		CL:0009115			1	0	lymph-node
+CL:0009109	lymphatic endothelial cell of trabecula	terminal	0		CL:0009115			1	0	lymph-node
+CL:0009110	lymphatic endothelial cell of medulla ceiling	terminal	0		CL:0009115			1	0	lymph-node
+CL:0009111	centrocyte	terminal	0		CL:0000844			1	0	lymph-node
+CL:0009112	centroblast	terminal	0		CL:0000844			2	0	lymph-node|palatine-tonsil
+CL:0009113	T follicular regulatory cell	terminal	0		CL:0000815			3	0	lymph-node|spleen
+CL:0009114	monocytoid B cell	terminal	0		CL:0000236			1	0	lymph-node
+CL:0009115	lymph node lymphatic vessel endothelial cell	terminal	0		CL:0002138			6	0	prostate|prostate-female|ureter|urethra-female|urethra-male|urinary-bladder
+CL:0010008	cardiac endothelial cell	terminal	0		CL:0000115|CL:0002494			5	0	blood-vasculature|heart
+CL:0010012	cerebral cortex neuron	ancestor_only	0		CL:0000099|CL:0012001			0	7	allen-brain
+CL:0011004	lens fiber cell	terminal	0		CL:0002222			5	2	eye
+CL:0011005	GABAergic interneuron	ancestor_only	0		CL:0000498|CL:0000617|CL:0004001			0	24	allen-brain
+CL:0011031	monocyte-derived dendritic cell	terminal	0		CL:0000782	CL:0000576		1	0	spleen
+CL:0011103	sympathetic neuron	terminal	0		CL:0000107			1	36	lymph-node|peripheral-nervous-system
+CL:0012000	astrocyte of the forebrain	ancestor_only	0		CL:0000127|CL:2000005			0	3	allen-brain
+CL:0012001	neuron of the forebrain	ancestor_only	0		CL:2000029			0	4	allen-brain
+CL:0017000	pulmonary ionocyte	terminal	0		CL:0000082|CL:0005006			4	0	lung|main-bronchus
+CL:0017002	prostate neuroendocrine cell	terminal	0		CL:0000150|CL:0000165			1	0	prostate
+CL:0017003	epithelial cell of prostatic urethra	ancestor_only	0		CL:1000296			0	6	urethra-male
+CL:0017004	telocyte	terminal	0		CL:0002320			7	0	eye|heart
+CL:0017011	hillock cell of prostatic urethral epithelium	terminal	0		CL:0017003|CL:0017010			2	0	urethra-female|urethra-male
+CL:0019002	tracheobronchial chondrocyte	terminal	0		CL:0000138			5	0	lung|main-bronchus|trachea
+CL:0019003	tracheobronchial goblet cell	terminal	0		CL:0002202|CL:0002370			2	0	lung
+CL:0019015	lung parenchyma resident eosinophil	terminal	0		CL:0000774			1	0	lung
+CL:0019017	lymphatic vessel smooth muscle cell	terminal	0		CL:0000359			2	0	lymph-node
+CL:0019018	blood vessel smooth muscle cell	terminal	0		CL:0000359			9	0	kidney|liver|lung|main-bronchus|trachea
+CL:0019019	tracheobronchial smooth muscle cell	terminal	0		CL:0000192			3	0	lung|trachea
+CL:0019026	periportal region hepatocyte	terminal	0		CL:0000182			1	0	liver
+CL:0019028	midzonal region hepatocyte	terminal	0		CL:0000182			1	0	liver
+CL:0019029	centrilobular region hepatocyte	terminal	0		CL:0000182			1	0	liver
+CL:0020002	mucosal-associated invariant T cell, human	terminal	0		CL:0000814|CL:0000940			1	0	mouth
+CL:0020022	prehypertrophic chondrocyte	terminal	0		CL:0000138		CL:0000743	2	0	knee
+CL:0020023	effector chondrocyte	terminal	0	effector	CL:0000138			2	0	knee
+CL:0020062	junctional epithelial cell	terminal	0		CL:0000079|CL:0002077|CL:0002251			1	0	mouth
+CL:1000223	pulmonary neuroendocrine cell	terminal	0		CL:0000006|CL:0000098|CL:0000165|CL:0000206|CL:0000458|CL:1000272			3	0	lung|trachea
+CL:1000279	smooth muscle cell of large intestine	terminal	0		CL:0002504			26	0	large-intestine
+CL:1000287	myocyte of anterior internodal tract	terminal	0		CL:0002096			1	0	heart
+CL:1000290	myocyte of middle internodal tract	terminal	0		CL:0002096			1	0	heart
+CL:1000291	myocyte of posterior internodal tract	terminal	0		CL:0002096			1	0	heart
+CL:1000299	fibroblast of connective tissue of prostate	terminal	0		CL:0000057|CL:0002622			1	0	prostate
+CL:1000301	fibroblast of subepithelial connective tissue of prostatic gland	terminal	0		CL:0000057|CL:0002622			2	0	prostate|prostate-female
+CL:1000309	epicardial adipocyte	terminal	0		CL:0000136|CL:0002494			1	0	heart
+CL:1000317	intestinal villus goblet cell	ancestor_only	0		CL:1000495			0	3	small-intestine
+CL:1000321	large intestine crypt goblet cell	terminal	0		CL:0002658|CL:1000320			22	0	large-intestine
+CL:1000322	pancreatic goblet cell	terminal	0		CL:0000069|CL:0000160|CL:1001599			1	0	pancreas
+CL:1000324	duodenal goblet cell	terminal	0		CL:1000495|CL:1001589			1	0	small-intestine
+CL:1000325	jejunal goblet cell	terminal	0		CL:1000495			1	0	small-intestine
+CL:1000326	ileal goblet cell	terminal	0		CL:1000495			1	0	small-intestine
+CL:1000329	tracheal goblet cell	terminal	0		CL:0000307|CL:0019003			1	0	trachea
+CL:1000330	serous cell of epithelium of trachea	terminal	0		CL:0000307|CL:0008055|CL:0019001			1	0	trachea
+CL:1000331	serous cell of epithelium of bronchus	terminal	0		CL:0002328|CL:0008055|CL:0019001			1	0	main-bronchus
+CL:1000344	paneth cell of epithelium proper of small intestine	terminal	0		CL:1000343			3	0	small-intestine
+CL:1000348	basal cell of epithelium of trachea	terminal	0		CL:0002633			1	0	trachea
+CL:1000349	basal cell of epithelium of bronchus	terminal	0		CL:0002328|CL:0002329|CL:0002633			1	0	main-bronchus
+CL:1000350	basal cell of epithelium of terminal bronchiole	terminal	0		CL:0002633			1	0	lung
+CL:1000351	basal cell of epithelium of respiratory bronchiole	terminal	0		CL:0002633			1	0	lung
+CL:1000352	basal cell of epithelium of lobular bronchiole	terminal	0		CL:0002633			1	0	lung
+CL:1000398	endothelial cell of hepatic sinusoid	terminal	0		CL:0000666|CL:0002262			1	0	liver
+CL:1000412	endothelial cell of arteriole	terminal	0		CL:0000071			104	0	blood-vasculature|large-intestine
+CL:1000413	endothelial cell of artery	terminal	0		CL:0000071			676	0	blood-vasculature|heart|liver|lung|main-bronchus|mouth|prostate|prostate-female|spleen|trachea|ureter|urethra-female|urethra-male|urinary-bladder
+CL:1000414	endothelial cell of venule	terminal	0		CL:0000071			95	0	blood-vasculature|large-intestine|mouth
+CL:1000417	myoepithelial cell of sweat gland	terminal	0		CL:0000185|CL:1000448			5	0	large-intestine|skin
+CL:1000452	parietal epithelial cell	terminal	0		CL:1000450			1	0	kidney
+CL:1000454	kidney collecting duct epithelial cell	terminal	0		CL:0000072|CL:1000449|CL:1001225			1	1	kidney
+CL:1000457	mesothelial cell of visceral peritoneum	terminal	0		CL:1000490			10	0	large-intestine
+CL:1000458	melanocyte of skin	terminal	0		CL:0000148			1	0	skin
+CL:1000477	cardiac pacemaker cell of sinoatrial node	terminal	0		CL:1000409			3	0	heart
+CL:1000486	basal cell of urothelium	terminal	0		CL:0000646|CL:0000731|CL:0011026			2	0	ureter|urinary-bladder
+CL:1000489	reticular cell of splenic cord	terminal	0		CL:0000432|CL:2000051			4	0	spleen
+CL:1000493	mesothelial cell of visceral pleura	terminal	0		CL:1000491			1	0	lung
+CL:1000597	papillary tips cell	terminal	0		CL:1000505|CL:1000617			1	0	kidney
+CL:1000691	kidney interstitial myofibroblast	terminal	0		CL:0000186|CL:1000500			1	0	kidney
+CL:1000692	kidney interstitial fibroblast	terminal	0		CL:0000057|CL:1000500			1	0	kidney
+CL:1000695	kidney interstitial alternatively activated macrophage	terminal	0	activated	CL:0000890|CL:1000500			1	0	kidney
+CL:1000714	kidney cortex collecting duct principal cell	terminal	0		CL:1000549|CL:1001431			2	0	kidney
+CL:1000715	kidney cortex collecting duct intercalated cell	terminal	0		CL:1000549|CL:1001432			2	0	kidney
+CL:1000716	kidney outer medulla collecting duct principal cell	terminal	0		CL:1000548|CL:1001431			1	0	kidney
+CL:1000717	kidney outer medulla collecting duct intercalated cell	terminal	0		CL:1000548|CL:1001432			1	0	kidney
+CL:1000718	kidney inner medulla collecting duct principal cell	terminal	0		CL:1000547|CL:1001431			2	0	kidney
+CL:1000742	glomerular mesangial cell	terminal	0		CL:0000234|CL:0000650|CL:1000746			1	0	kidney
+CL:1000768	kidney connecting tubule epithelial cell	terminal	0		CL:1000494|CL:1000615			1	0	kidney
+CL:1000849	kidney distal convoluted tubule epithelial cell	terminal	0		CL:0002305			1	0	kidney
+CL:1000850	macula densa epithelial cell	terminal	0		CL:0000067|CL:0002305|CL:1000618			1	0	kidney
+CL:1001005	glomerular capillary endothelial cell	terminal	0		CL:0002188|CL:1000892			1	0	kidney
+CL:1001033	peritubular capillary endothelial cell	terminal	0		CL:0000666|CL:1000892			1	0	kidney
+CL:1001096	kidney afferent arteriole endothelial cell	terminal	0		CL:1000412|CL:1001006			1	0	kidney
+CL:1001099	kidney efferent arteriole endothelial cell	terminal	0		CL:1000412|CL:1001009			1	0	kidney
+CL:1001106	kidney loop of Henle thick ascending limb epithelial cell	terminal	0		CL:1000504|CL:1001016			1	0	kidney
+CL:1001107	kidney loop of Henle thin ascending limb epithelial cell	terminal	0		CL:1000617|CL:1001016			1	0	kidney
+CL:1001108	kidney loop of Henle medullary thick ascending limb epithelial cell	terminal	0		CL:1000616|CL:1001106			2	0	kidney
+CL:1001109	kidney loop of Henle cortical thick ascending limb epithelial cell	terminal	0		CL:1001106			1	0	kidney
+CL:1001111	kidney loop of Henle thin descending limb epithelial cell	terminal	0		CL:1000453|CL:1000616|CL:1001021			1	0	kidney
+CL:1001131	vasa recta ascending limb cell	terminal	0		CL:1001036			1	0	kidney
+CL:1001285	vasa recta descending limb cell	terminal	0		CL:1001036			3	0	kidney
+CL:1001318	renal interstitial pericyte	terminal	0		CL:0000669|CL:1000500			1	0	kidney
+CL:1001431	kidney collecting duct principal cell	terminal	0		CL:0005009|CL:1000454			1	0	kidney
+CL:1001432	kidney collecting duct intercalated cell	terminal	0		CL:0005010|CL:1000454			1	0	kidney
+CL:1001433	epithelial cell of exocrine pancreas	ancestor_only	0		CL:0000083			0	6	pancreas
+CL:1001474	medium spiny neuron	ancestor_only	0		CL:0020107|CL:0020126|CL:0020140			0	41	allen-brain
+CL:1001568	pulmonary artery endothelial cell	terminal	0		CL:1000413			1	0	lung
+CL:1001577	tonsil squamous cell	terminal	0		CL:0000076|CL:0002251			1	0	palatine-tonsil
+CL:1001599	pancreas exocrine glandular cell	ancestor_only	0		CL:0000150|CL:0000152|CL:1001433			0	1	pancreas
+CL:1001607	articular chondrocyte	ancestor_only	0		CL:0000138			0	20	knee
+CL:2000029	central nervous system neuron	ancestor_only	0		CL:0000540			0	2	allen-brain
+CL:2000032	peripheral nervous system neuron	ancestor_only	0		CL:0000540			0	120	peripheral-nervous-system
+CL:2000053	splenic endothelial cell	terminal	0		CL:0000115			13	0	spleen
+CL:2000054	hepatic pit cell	terminal	0		CL:4047101			1	0	liver
+CL:2000061	placental amniotic mesenchymal stromal cell	terminal	0		CL:0000134			3	0	placenta
+CL:2000062	placental villus capillary endothelial cell	terminal	0		CL:0002144|CL:0009092			3	0	placenta
+CL:2000066	cardiac ventricle fibroblast	terminal	0		CL:0002548			3	0	heart
+CL:2000067	cardiac atrium fibroblast	terminal	0		CL:0002548			9	0	heart
+CL:2000091	endometrial microvascular endothelial cell	terminal	0		CL:0009095|CL:2000008			3	0	placenta
+CL:2000097	midbrain dopaminergic neuron	ancestor_only	0		CL:0000700|CL:0020139|CL:2000029			0	3	allen-brain
+CL:3000001	Hofbauer cell	terminal	0		CL:4033087			5	0	placenta
+CL:3000002	sympathetic noradrenergic neuron	terminal	0		CL:0008025|CL:0011103			8	0	thymus
+CL:4023008	intratelencephalic-projecting glutamatergic cortical neuron	ancestor_only	0		CL:0020103|CL:0020141			0	81	allen-brain
+CL:4023009	extratelencephalic-projecting glutamatergic cortical neuron	ancestor_only	0		CL:0020103|CL:0020141			0	8	allen-brain
+CL:4023012	near-projecting glutamatergic cortical neuron	ancestor_only	0		CL:0020103			0	23	allen-brain
+CL:4023013	corticothalamic-projecting glutamatergic cortical neuron	ancestor_only	0		CL:0020103|CL:0020141			0	10	allen-brain
+CL:4023038	L6b glutamatergic cortical neuron	ancestor_only	0		CL:0020104			0	12	allen-brain
+CL:4023039	amygdala excitatory neuron	ancestor_only	0		CL:0020111			0	20	allen-brain
+CL:4023057	cerebellar inhibitory GABAergic interneuron	ancestor_only	0		CL:0011005|CL:0020116			0	10	allen-brain
+CL:4023059	committed oligodendrocyte precursor	ancestor_only	0		CL:0000123	CL:0002453		0	7	allen-brain
+CL:4023060	hippocampal CA1-3 neuron	ancestor_only	0		CL:0002608			0	15	allen-brain
+CL:4023061	hippocampal CA4 neuron	ancestor_only	0		CL:0000099|CL:2000029			0	9	allen-brain
+CL:4023062	dentate gyrus neuron	ancestor_only	0		CL:0002608			0	7	allen-brain
+CL:4023063	medial ganglionic eminence derived interneuron	ancestor_only	0		CL:0011005|CL:0020124			0	93	allen-brain
+CL:4023068	thalamic excitatory neuron	ancestor_only	0		CL:0020132|CL:0020141			0	17	allen-brain
+CL:4023072	brain vascular cell	ancestor_only	0		CL:0002319			0	14	allen-brain
+CL:4023074	mammillary body neuron	ancestor_only	0		CL:0012001|CL:0020139			0	11	allen-brain
+CL:4023079	midbrain-derived inhibitory neuron	ancestor_only	0		CL:0000099|CL:2000029			0	12	allen-brain
+CL:4023154	myelinating glial cell	terminal	0		CL:0000125			3	0	lung|main-bronchus|trachea
+CL:4023188	midget ganglion cell of retina	terminal	0		CL:0000740			1	0	eye
+CL:4023189	parasol ganglion cell of retina	terminal	0		CL:0000740			1	0	eye
+CL:4028002	alveolar capillary type 1 endothelial cell	terminal	0		CL:4028001			3	0	lung
+CL:4028003	alveolar capillary type 2 endothelial cell	terminal	0		CL:4028001			3	0	lung
+CL:4028004	alveolar type 1 fibroblast cell	terminal	0		CL:0002241			3	0	lung
+CL:4028006	alveolar adventitial fibroblast	terminal	0		CL:0002241			3	0	lung
+CL:4030006	fallopian tube secretory epithelial cell	terminal	0		CL:1001591|CL:4052019			5	0	fallopian-tube
+CL:4030007	fallopian tube multiciliated epithelial cell	terminal	0		CL:0005012|CL:4052018			5	0	fallopian-tube
+CL:4030009	epithelial cell of proximal tubule segment 1	terminal	0		CL:1000838			1	0	kidney
+CL:4030010	epithelial cell of proximal tubule segment 2	terminal	0		CL:1000838			1	0	kidney
+CL:4030011	epithelial cell of proximal tubule segment 3	terminal	0		CL:0002307|CL:1000839			1	0	kidney
+CL:4030012	kidney loop of Henle short descending thin limb epithelial cell	terminal	0		CL:0000076|CL:1001111			1	0	kidney
+CL:4030013	kidney loop of Henle long descending thin limb outer medulla epithelial cell	terminal	0		CL:1001111			2	0	kidney
+CL:4030014	kidney loop of Henle long descending thin limb inner medulla epithelial cell	terminal	0		CL:1001111			1	0	kidney
+CL:4030015	kidney collecting duct alpha-intercalated cell	terminal	0		CL:0005011|CL:1001432			1	0	kidney
+CL:4030016	epithelial cell of early distal convoluted tubule	terminal	0		CL:1000849			1	0	kidney
+CL:4030017	epithelial cell of late distal convoluted tubule	terminal	0		CL:1000849			1	0	kidney
+CL:4030018	kidney connecting tubule principal cell	terminal	0		CL:0005009|CL:1000768			1	0	kidney
+CL:4030019	kidney connecting tubule intercalated cell	terminal	0		CL:0005010|CL:1000768			1	0	kidney
+CL:4030020	kidney connecting tubule alpha-intercalated cell	terminal	0		CL:0005011|CL:4030019			1	0	kidney
+CL:4030021	kidney connecting tubule beta-intercalated cell	terminal	0		CL:0002201|CL:4030019			1	0	kidney
+CL:4030022	renal medullary fibroblast	terminal	0		CL:1000682|CL:1000692			1	0	kidney
+CL:4030032	valve interstitial cell	terminal	0		CL:0000151|CL:1000147|CL:4030031			5	0	heart
+CL:4030055	intermediate cell of urothelium	terminal	0		CL:0000731			2	0	ureter|urinary-bladder
+CL:4030056	umbrella cell of urothelium	terminal	0		CL:0000731			2	0	ureter|urinary-bladder
+CL:4032000	club-like cell of the urethral epithelium	terminal	0		CL:1000296			2	0	urethra-female|urethra-male
+CL:4033003	myoepithelial cell of bronchus submucosal gland	terminal	0		CL:0000185|CL:0002328			4	0	lung|main-bronchus
+CL:4033005	serous secreting cell of bronchus submucosal gland	terminal	0		CL:0000150|CL:0000152|CL:1000331			3	0	lung
+CL:4033007	brush cell of epithelium of lobar bronchus	terminal	0		CL:0000082|CL:0002208			2	0	lung|main-bronchus
+CL:4033008	vein endothelial cell of respiratory system	terminal	0		CL:0002543			5	0	lung|main-bronchus|trachea
+CL:4033009	goblet cell of epithelium of lobar bronchus	terminal	0		CL:1000143|CL:1000312			2	0	lung|main-bronchus
+CL:4033010	neuroendocrine cell of epithelium of lobar bronchus	terminal	0		CL:0000082|CL:0002328|CL:0008055|CL:1000223			2	0	lung|main-bronchus
+CL:4033013	suprabasal keratinocyte	terminal	0		CL:4052061|CL:7770004			1	0	mouth
+CL:4033014	peg cell	terminal	0		CL:4052019			5	0	fallopian-tube
+CL:4033016	secondary crest myofibroblast	terminal	0		CL:0000186			1	0	lung
+CL:4033017	bronchiolar smooth muscle cell	terminal	0		CL:0019019			3	0	lung
+CL:4033018	lung megakaryocyte	terminal	0		CL:0000556|CL:0002320			1	0	lung
+CL:4033020	mucus secreting cell of trachea gland	terminal	0		CL:0000307|CL:4033037			1	0	trachea
+CL:4033021	myoepithelial cell of trachea gland	terminal	0		CL:0000185|CL:0000307			1	0	trachea
+CL:4033022	mucus secreting cell of bronchus submucosal gland	terminal	0		CL:0002328|CL:4033037			4	0	lung|main-bronchus
+CL:4033023	airway submucosal gland collecting duct epithelial cell	terminal	0		CL:0000066			5	0	lung|main-bronchus|trachea
+CL:4033024	airway submucosal gland duct basal cell	terminal	0		CL:0000646			5	0	lung|main-bronchus|trachea
+CL:4033025	perichondrial fibroblast	terminal	0		CL:0000057			1	0	trachea
+CL:4033026	lung perichondrial fibroblast	terminal	0		CL:0002553|CL:4033025			2	0	lung|main-bronchus
+CL:4033038	lung resident memory CD4-positive, alpha-beta T cell	terminal	0	memory	CL:0000897			1	0	lung
+CL:4033039	lung resident memory CD8-positive, alpha-beta T cell	terminal	0	memory	CL:0000909			1	0	lung
+CL:4033041	CCL3-positive alveolar macrophage	terminal	0		CL:0000583			1	0	lung
+CL:4033042	metallothionein-positive alveolar macrophage	terminal	0		CL:0000583			1	0	lung
+CL:4033043	lung interstitial macrophage	terminal	0		CL:0000864|CL:0002320|CL:1001603			1	0	lung
+CL:4033044	deuterosomal cell	terminal	0		CL:0002368			5	0	lung|main-bronchus
+CL:4033045	lung migratory dendritic cell	terminal	0	migratory	CL:0000451			1	0	lung
+CL:4033048	respiratory tract suprabasal cell	terminal	0		CL:0002368|CL:0011026|CL:7770004	CL:0002633		4	0	lung|main-bronchus
+CL:4033050	catecholaminergic neuron	terminal	0		CL:0000151|CL:0000540			6	0	spleen
+CL:4033055	airway submucosal gland duct multiciliated cell	terminal	0		CL:0000068|CL:0005012			5	0	lung|main-bronchus|trachea
+CL:4033056	onychocyte	terminal	0		CL:0000240|CL:4052061			1	0	skin
+CL:4033062	interstitial extravillous trophoblast cell	terminal	0		CL:0000351	CL:0008036		1	0	placenta
+CL:4033063	endovascular extravillous trophoblast cell	terminal	0		CL:0000351	CL:0008036		3	0	placenta
+CL:4033064	uterine resident macrophage	terminal	0		CL:0000864			3	0	placenta
+CL:4033067	mural granulosa cell	terminal	0		CL:0000501	CL:4033084		72	0	ovary
+CL:4033068	cycling B cell	terminal	0	cycling	CL:0000236			3	0	palatine-tonsil
+CL:4033077	cycling alveolar macrophage	terminal	0	cycling	CL:0000583|CL:4033076			1	0	lung
+CL:4033093	limbal epithelial stem cell of cornea	terminal	0		CL:0000036|CL:0011026|CL:0020149			1	0	eye
+CL:4033101	superior cervical ganglion TH/DBH neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033102	superior cervical ganglion TH neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033103	superior cervical ganglion NPY neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033104	superior cervical ganglion TH/NPY neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033105	superior cervical ganglion SST neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033106	superior cervical ganglion VIP neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033107	superior cervical ganglion CGRP neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033108	middle cervical ganglion DBH neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033109	middle cervical ganglion TH neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033110	middle cervical ganglion TH/NPY neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033111	middle cervical ganglion NPY neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033112	middle cervical ganglion VIP neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033113	cervicothoracic ganglion enkephalin neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033114	cervicothoracic ganglion TH neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033115	cervicothoracic ganglion TH/NPY neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033116	cervicothoracic ganglion VIP neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033117	cervicothoracic ganglion VAChT neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033118	thoracic ganglion enkephalin neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033119	thoracic ganglion TH neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033120	thoracic ganglion TH/NPY neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033121	lumbar ganglion VIP neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033122	lumbar ganglion SST/TH neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033123	lumbar ganglion TH/NPY neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033124	lumbar ganglion TH neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033125	lumbar ganglion NPY neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033126	sacral ganglion TH neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033127	lower airway ganglion ChAT/VIP neuron	terminal	0		CL:0011102			1	0	peripheral-nervous-system
+CL:4033128	celiac ganglion VIP neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033129	celiac ganglion PHI neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033130	celiac ganglion CGRP neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033131	celiac ganglion SP neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033132	celiac ganglion SOM neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033133	celiac ganglion SOM/CGRP neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033134	superior mesenteric ganglion SP neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033135	inferior mesenteric ganglion TH neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033136	inferior mesenteric ganglion SP neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033137	otic ganglion nNOS neuron	terminal	0		CL:0011102			1	0	peripheral-nervous-system
+CL:4033138	otic ganglion VIP neuron	terminal	0		CL:0011102			1	0	peripheral-nervous-system
+CL:4033139	ciliary ganglion VIP/PHI neuron	terminal	0		CL:0011102			1	0	peripheral-nervous-system
+CL:4033140	ciliary ganglion TH neuron	terminal	0		CL:0011102			1	0	peripheral-nervous-system
+CL:4033141	submandibular ganglion TH cholinergic neuron	terminal	0		CL:0011102			1	0	peripheral-nervous-system
+CL:4033142	submandibular ganglion VIP/PHI neuron	terminal	0		CL:0011102			1	0	peripheral-nervous-system
+CL:4033143	submandibular ganglion nNOS neuron	terminal	0		CL:0011102			1	0	peripheral-nervous-system
+CL:4033144	pterygopalatine ganglion VIP/PHI neuron	terminal	0		CL:0011102			1	0	peripheral-nervous-system
+CL:4033145	pterygopalatine ganglion VIP neuron	terminal	0		CL:0011102			1	0	peripheral-nervous-system
+CL:4033146	pterygopalatine ganglion nNOS neuron	terminal	0		CL:0011102			1	0	peripheral-nervous-system
+CL:4033147	vestibular ganglion SP neuron	terminal	0		CL:0000101			1	0	peripheral-nervous-system
+CL:4033148	nodose ganglion TRPV1 neuron	terminal	0		CL:0000101			1	0	peripheral-nervous-system
+CL:4033149	nodose ganglion P2X3 neuron	terminal	0		CL:0000101			1	0	peripheral-nervous-system
+CL:4033150	nodose ganglion TRPV2 neuron	terminal	0		CL:0000101			1	0	peripheral-nervous-system
+CL:4033151	nodose ganglion PVALB neuron	terminal	0		CL:0000101			1	0	peripheral-nervous-system
+CL:4033152	jugular ganglion TRPV1 neuron	terminal	0		CL:0000101			1	0	peripheral-nervous-system
+CL:4033153	jugular ganglion TRPV2 neuron	terminal	0		CL:0000101			1	0	peripheral-nervous-system
+CL:4033154	jugular ganglion SP neuron	terminal	0		CL:0000101			1	0	peripheral-nervous-system
+CL:4033155	jugular ganglion CGRP neuron	terminal	0		CL:0000101			1	0	peripheral-nervous-system
+CL:4033156	jugular ganglion SPARCL1 neuron	terminal	0		CL:0000101			1	0	peripheral-nervous-system
+CL:4033157	geniculate ganglion TRPV1 neuron	terminal	0		CL:0000101			1	0	peripheral-nervous-system
+CL:4033158	geniculate ganglion SPARCL1 neuron	terminal	0		CL:0000101			1	0	peripheral-nervous-system
+CL:4033159	geniculate ganglion VGLUT2 neuron	terminal	0		CL:0000101			1	0	peripheral-nervous-system
+CL:4033167	pelvic ganglion TH neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033168	pelvic ganglion TH/DBH neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033169	pelvic ganglion VAChT neuron	terminal	0		CL:0011102			1	0	peripheral-nervous-system
+CL:4033170	pelvic ganglion nNOS neuron	terminal	0		CL:0011102			1	0	peripheral-nervous-system
+CL:4033171	pelvic ganglion nNOS/VIP neuron	terminal	0		CL:0011102			1	0	peripheral-nervous-system
+CL:4033172	pelvic ganglion NPY/VAChT neuron	terminal	0		CL:0011102			1	0	peripheral-nervous-system
+CL:4033173	pelvic ganglion nNOS/VAChT neuron	terminal	0		CL:0011102			1	0	peripheral-nervous-system
+CL:4033174	ovarian nerve plexus ganglion TH neuron	terminal	0		CL:0011103			1	0	peripheral-nervous-system
+CL:4033175	dorsal root ganglion BRN3A neuron	terminal	0		CL:1001451			4	0	peripheral-nervous-system
+CL:4052028	uterine natural killer cell	terminal	0		CL:0000623			18	0	uterus
+CL:4052048	intercalated cell of salivary gland	terminal	0		CL:0000068|CL:1001596			3	0	mouth
+CL:4052049	striated cell of salivary gland	terminal	0		CL:0000068|CL:0000075|CL:1001596			2	0	mouth
+CL:4052065	serous acinar cell of salivary gland	terminal	0		CL:0000313|CL:0002623			1	0	mouth
+CL:4052067	seromucous acinar cell of salivary gland	terminal	0		CL:0000159|CL:0002623			2	0	mouth
+CL:4079000	cervical dorsal root ganglion CGRP neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079001	cervical dorsal root ganglion endothelin-1 neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079002	cervical dorsal root ganglion Nav1.7 neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079003	cervical dorsal root ganglion Nav1.9 neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079004	cervical dorsal root ganglion peripherin neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079005	cervical dorsal root ganglion Piezo2 neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079006	cervical dorsal root ganglion RET neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079007	cervical dorsal root ganglion substance P neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079008	cervical dorsal root ganglion TRPV1 neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079011	lumbar dorsal root ganglion CGRP neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079012	lumbar dorsal root ganglion endothelin-1 neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079013	lumbar dorsal root ganglion Nav1.7 neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079014	lumbar dorsal root ganglion Nav1.9 neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079015	lumbar dorsal root ganglion peripherin neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079016	lumbar dorsal root ganglion Piezo2 neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079017	lumbar dorsal root ganglion RET neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079018	lumbar dorsal root ganglion substance P neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079019	lumbar dorsal root ganglion TRPV1 neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079020	sacral dorsal root ganglion CGRP neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079021	sacral dorsal root ganglion endothelin-1 neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079022	sacral dorsal root ganglion Nav1.7 neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079023	sacral dorsal root ganglion Nav1.9 neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079024	sacral dorsal root ganglion peripherin neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079025	sacral dorsal root ganglion Piezo2 neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079026	sacral dorsal root ganglion RET neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079027	sacral dorsal root ganglion substance P neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079028	sacral dorsal root ganglion TRPV1 neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079029	thoracic dorsal root ganglion CGRP neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079030	thoracic dorsal root ganglion endothelin-1 neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079031	thoracic dorsal root ganglion Nav1.7 neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079032	thoracic dorsal root ganglion Nav1.9 neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079033	thoracic dorsal root ganglion peripherin neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079034	thoracic dorsal root ganglion Piezo2 neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079035	thoracic dorsal root ganglion RET neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079036	thoracic dorsal root ganglion substance P neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system
+CL:4079037	thoracic dorsal root ganglion TRPV1 neuron	terminal	0		CL:1001451			1	0	peripheral-nervous-system

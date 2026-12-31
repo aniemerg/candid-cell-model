@@ -1,0 +1,30 @@
+root_id	name	pathways	reaction_like	host_reaction_like	linked
+R-HSA-9612973	Autophagy	11	117	117	117
+R-HSA-1640170	Cell Cycle	124	474	469	469
+R-HSA-1500931	Cell-Cell communication	32	208	206	206
+R-HSA-8953897	Cellular responses to stimuli	57	613	599	599
+R-HSA-4839726	Chromatin organization	21	150	145	144
+R-HSA-9909396	Circadian clock	13	112	112	112
+R-HSA-73894	DNA Repair	65	352	347	347
+R-HSA-69306	DNA Replication	19	73	73	73
+R-HSA-1266738	Developmental Biology	123	1015	1012	1012
+R-HSA-8963743	Digestion and absorption	7	30	28	28
+R-HSA-1643685	Disease	789	2175	883	45
+R-HSA-9748784	Drug ADME	11	126	2	2
+R-HSA-1474244	Extracellular matrix organization	20	330	327	327
+R-HSA-74160	Gene expression (Transcription)	137	1150	1147	1147
+R-HSA-109582	Hemostasis	41	367	338	338
+R-HSA-168256	Immune System	232	1947	1622	1621
+R-HSA-1430728	Metabolism	336	2380	2331	2329
+R-HSA-8953854	Metabolism of RNA	56	246	245	245
+R-HSA-392499	Metabolism of proteins	130	923	909	907
+R-HSA-397014	Muscle contraction	11	53	35	35
+R-HSA-112316	Neuronal System	78	221	211	211
+R-HSA-1852241	Organelle biogenesis and maintenance	21	182	182	182
+R-HSA-5357801	Programmed Cell Death	42	194	184	184
+R-HSA-9609507	Protein localization	7	65	65	65
+R-HSA-1474165	Reproduction	9	44	44	44
+R-HSA-9709957	Sensory Perception	18	138	134	134
+R-HSA-162582	Signal Transduction	416	2641	2541	2541
+R-HSA-382551	Transport of small molecules	72	463	438	438
+R-HSA-5653656	Vesicle-mediated transport	38	254	247	247
