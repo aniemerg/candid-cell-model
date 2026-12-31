@@ -1,0 +1,13 @@
+type	accessions	retained	omitted	isoform	nonexact	with_evidence	evidence_records
+Initiator methionine	1929	1958	18	69	0	1889	3417
+Signal	3585	3585	31	0	11	3409	3822
+Transit peptide	569	570	1	0	55	545	600
+Propeptide	739	833	9	0	10	625	707
+Chain	20198	21055	182	0	208	845	982
+Peptide	166	429	0	0	4	170	191
+Non-standard residue	25	36	0	0	0	13	14
+Modified residue	9463	55905	426	793	0	55889	83846
+Lipidation	787	1179	35	24	0	1179	1351
+Glycosylation	4566	18058	215	24	0	17952	22705
+Disulfide bond	3794	18918	38	9	7	18255	30052
+Cross-link	1894	6999	68	96	0	6853	9077

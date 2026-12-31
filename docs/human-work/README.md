@@ -5,8 +5,11 @@ Choose a process in **any human cell type or state**. Start with a row below. Ke
 | Work list | What to pick up | What should change in the cell |
 | --- | --- | --- |
 | [Genome](genome.md) | 78,941 versioned loci and 646,577 transcripts, including noncoding and mitochondrial products | The available template, start, processing path or mature product |
+| [Capped RNA starts](promoters.md) | 209,911 FANTOM5 peaks across 1,829 human sample columns | An evidence-backed start with the right transcript and context |
 | [Chromatin](elements.md) | 2,348,854 candidate elements across human biosamples | The accessibility of a supported site or the recruitment of a specific regulator |
 | [Transcription](regulation.md) | 230,518 distinct regulator–target label pairs across two sources | An initiation request after accounting for partners, conflicting evidence and release |
+| [MicroRNA targets](mirna.md) | 1,835 candidate pairs with binding or silencing claims, plus 258 broader associations | A change in message stability or translation through the appropriate RNA complex |
+| [Processing and modifications](modifications.md) | 129,525 protein features, including cleavage products, modifications and covalent links | A precursor to product transition or a change in activity or location |
 | [Pathways and physical forms](reactome.md) | 19,235 human entries across [29 branches](branches.tsv), including 16,332 reaction-like events | A change of state with a shared input and a downstream consumer |
 | [Metabolism](metabolism.md) | 12,677 reaction columns, including transport and exchange | Joint substrate use and product formation in the right compartments |
 | [Molecular identities](functions.md) | 45,633 HGNC records and 20,429 reviewed human protein accessions | An identified RNA, chain, processed product or assembly with one owner |
@@ -30,6 +33,7 @@ Run `python3 scripts/human_work.py` to list the available tables and columns. Us
 python3 scripts/human_work.py genes symbol=INS
 python3 scripts/human_work.py transcripts symbol=INS --select transcript_id,start_id,protein_id
 python3 scripts/human_work.py regulation_trrust target=INS
+python3 scripts/human_work.py modifications accession=P01308
 python3 scripts/human_work.py contexts --contains 'label=pancreatic'
 python3 scripts/human_work.py reactome --contains 'name=proinsulin' --select event_id,name,compartments
 python3 scripts/human_work.py reactome-roles event_id=R-HSA-264997

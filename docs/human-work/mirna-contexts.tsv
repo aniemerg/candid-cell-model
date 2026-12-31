@@ -1,0 +1,111 @@
+cl_id	label	atlas_scope	n_mirnas	n_binding_or_silencing	n_expression_only	n_references	n_lines	n_claims
+			329	1510	83	800	2765	3305
+CL:0000031	neuroblast (sensu Vertebrata)	unconfirmed	7	8	0	5	7	8
+CL:0000034	stem cell	terminal	2	4	0	1	4	8
+CL:0000047	neural stem cell	unconfirmed	2	0	5	1	4	5
+CL:0000056	myoblast	unconfirmed	1	5	2	1	10	16
+CL:0000057	fibroblast	terminal	6	4	2	4	8	8
+CL:0000066	epithelial cell	terminal	4	6	0	3	16	16
+CL:0000071	blood vessel endothelial cell	terminal	15	24	28	11	25	55
+CL:0000077	mesothelial cell	terminal	2	4	0	2	5	6
+CL:0000082	epithelial cell of lung	unconfirmed	1	1	0	1	2	2
+CL:0000084	T cell	terminal	8	11	0	6	14	20
+CL:0000115	endothelial cell	terminal	6	8	3	7	15	18
+CL:0000122	stellate neuron	unconfirmed	2	4	0	1	4	4
+CL:0000125	glial cell	terminal	1	1	0	1	3	3
+CL:0000127	astrocyte	terminal	5	4	2	5	6	6
+CL:0000129	microglial cell	terminal	4	3	1	4	4	4
+CL:0000134	mesenchymal stem cell	unconfirmed	11	13	13	10	30	41
+CL:0000138	chondrocyte	terminal	4	6	0	3	7	9
+CL:0000148	melanocyte	terminal	1	5	0	1	3	15
+CL:0000182	hepatocyte	terminal	26	45	8	24	71	79
+CL:0000192	smooth muscle cell	terminal	1	1	0	1	1	1
+CL:0000214	synovial cell	unconfirmed	3	4	0	3	6	7
+CL:0000235	macrophage	terminal	23	27	6	27	59	65
+CL:0000236	B cell	terminal	3	3	0	3	7	7
+CL:0000312	keratinocyte	terminal	6	9	0	7	13	15
+CL:0000351	trophoblast cell	unconfirmed	2	5	0	2	8	13
+CL:0000359	vascular associated smooth muscle cell	terminal	10	42	3	13	24	59
+CL:0000449	brown adipocyte	unconfirmed	1	3	0	1	2	6
+CL:0000451	dendritic cell	terminal	1	7	8	2	7	15
+CL:0000499	stromal cell	terminal	2	4	0	1	4	4
+CL:0000501	granulosa cell	unconfirmed	4	4	8	3	11	17
+CL:0000517	macrophage derived foam cell	unconfirmed	4	8	0	4	7	15
+CL:0000540	neuron	terminal	17	25	0	14	31	42
+CL:0000546	T-helper 2 cell	terminal	5	5	0	1	10	10
+CL:0000553	megakaryocyte progenitor cell	terminal	1	1	0	1	1	1
+CL:0000576	monocyte	terminal	14	17	0	12	33	34
+CL:0000583	alveolar macrophage	terminal	1	1	0	1	2	2
+CL:0000623	natural killer cell	terminal	3	3	0	3	4	4
+CL:0000632	hepatic stellate cell	terminal	2	2	0	2	5	5
+CL:0000650	mesangial cell	unconfirmed	4	4	0	3	5	5
+CL:0000653	podocyte	terminal	1	1	0	1	1	1
+CL:0000669	pericyte	terminal	2	3	0	2	2	3
+CL:0000737	striated muscle cell	unconfirmed	2	2	0	1	2	2
+CL:0000738	leukocyte	terminal	1	3	0	1	2	6
+CL:0000746	cardiac muscle cell	terminal	7	7	0	5	14	14
+CL:0000813	memory T cell	unconfirmed	1	1	0	1	1	1
+CL:0000840	immature conventional dendritic cell	terminal	1	1	2	1	3	4
+CL:0000863	M1 macrophage	unconfirmed	1	1	0	1	2	2
+CL:0001059	common myeloid progenitor, CD34-positive	unconfirmed	1	1	0	1	2	2
+CL:0002079	pancreatic ductal cell	terminal	1	2	0	1	2	4
+CL:0002129	regular atrial cardiac myocyte	unconfirmed	4	7	0	3	17	17
+CL:0002138	endothelial cell of lymphatic vessel	terminal	3	3	1	2	6	6
+CL:0002139	endothelial cell of vascular tree	unconfirmed	1	1	0	1	1	1
+CL:0002224	lens epithelial cell	terminal	1	1	0	1	2	2
+CL:0002255	stromal cell of endometrium	terminal	2	3	0	2	5	6
+CL:0002306	epithelial cell of proximal tubule	terminal	1	1	0	1	3	3
+CL:0002319	neural cell	terminal	1	2	0	2	4	4
+CL:0002321|CL:1000497	embryonic cell (metazoa)|kidney cell	unconfirmed|unconfirmed	1	1	0	1	1	1
+CL:0002322	embryonic stem cell	unconfirmed	5	10	0	4	10	20
+CL:0002328	bronchial epithelial cell	unconfirmed	2	2	0	2	4	4
+CL:0002366	myometrial cell	unconfirmed	2	4	8	1	20	20
+CL:0002367	trabecular meshwork cell	unconfirmed	3	11	8	3	24	24
+CL:0002538	intrahepatic cholangiocyte	unconfirmed	1	1	0	1	2	2
+CL:0002539	aortic smooth muscle cell	unconfirmed	14	18	0	13	25	35
+CL:0002540	mesenchymal stem cell of the bone marrow	unconfirmed	10	10	8	10	28	34
+CL:0002543	vein endothelial cell	terminal	4	8	0	3	6	10
+CL:0002544	aortic endothelial cell	unconfirmed	5	12	4	3	23	23
+CL:0002546	embryonic blood vessel endothelial progenitor cell	unconfirmed	2	3	0	2	3	4
+CL:0002547	fibroblast of the aortic adventitia	unconfirmed	1	2	2	1	3	6
+CL:0002548	fibroblast of cardiac tissue	unconfirmed	3	3	0	2	6	6
+CL:0002551	fibroblast of dermis	unconfirmed	1	2	2	1	8	8
+CL:0002553	fibroblast of lung	unconfirmed	4	6	0	3	12	14
+CL:0002557	fibroblast of pulmonary artery	terminal	1	2	1	1	2	3
+CL:0002563	intestinal epithelial cell	unconfirmed	4	4	0	2	6	6
+CL:0002570	mesenchymal stem cell of adipose tissue	unconfirmed	5	5	13	4	22	26
+CL:0002585	retinal blood vessel endothelial cell	terminal	1	1	0	1	1	1
+CL:0002586	retinal pigment epithelial cell	terminal	5	5	0	2	7	7
+CL:0002591	smooth muscle cell of the pulmonary artery	terminal	16	27	11	20	36	46
+CL:0002596	smooth muscle cell of the carotid artery	unconfirmed	4	4	0	1	12	12
+CL:0002608	hippocampal neuron	unconfirmed	2	3	0	2	9	9
+CL:0002618	endothelial cell of umbilical vein	unconfirmed	59	107	18	64	130	177
+CL:0002619	adult endothelial progenitor cell	terminal	13	13	2	10	14	16
+CL:0002620	skin fibroblast	terminal	1	2	0	1	2	2
+CL:0002621	gingival epithelial cell	terminal	1	1	0	1	2	2
+CL:0002622	prostate stromal cell	unconfirmed	3	3	0	1	6	6
+CL:0002664	cardioblast	unconfirmed	2	2	0	1	2	2
+CL:0010004	mononuclear cell of bone marrow	unconfirmed	1	3	0	1	3	3
+CL:0010008	cardiac endothelial cell	terminal	1	2	0	2	2	2
+CL:0010012	cerebral cortex neuron	ancestor_only	2	4	0	2	12	12
+CL:0010021	cardiac myoblast	unconfirmed	3	3	0	2	3	3
+CL:0011107		unplaced	1	1	0	1	1	1
+CL:0011108	colon epithelial cell	unconfirmed	1	1	0	1	2	2
+CL:1000306	fibroblast of tunica adventitia of artery	unconfirmed	2	4	0	1	2	4
+CL:1000413	endothelial cell of artery	terminal	1	0	2	1	2	2
+CL:1000488	cholangiocyte	unconfirmed	2	2	0	2	4	4
+CL:1000491	mesothelial cell of pleura	unconfirmed	1	1	0	1	2	2
+CL:1000497	kidney cell	unconfirmed	3	3	0	2	7	7
+CL:1001568	pulmonary artery endothelial cell	terminal	8	11	0	7	13	15
+CL:1001573	nasopharyngeal epithelial cell	unconfirmed	1	1	0	1	2	2
+CL:2000000	epidermal melanocyte	unconfirmed	2	4	0	1	12	12
+CL:2000001	peripheral blood mononuclear cell	unconfirmed	10	10	4	10	23	23
+CL:2000008	microvascular endothelial cell	unconfirmed	9	13	4	10	20	23
+CL:2000018	endothelial cell of coronary artery	unconfirmed	2	2	0	1	2	4
+CL:2000044	brain microvascular endothelial cell	unconfirmed	8	11	3	6	14	17
+CL:2000046	ventricular cardiac muscle cell	unconfirmed	2	1	2	2	4	5
+CL:2000060		unplaced	1	1	0	1	2	2
+CL:2000067	cardiac atrium fibroblast	terminal	2	2	0	1	4	4
+CL:2000079	mesenchymal stem cell of femoral bone marrow	unconfirmed	1	1	2	1	4	5
+CL:4028003	alveolar capillary type 2 endothelial cell	terminal	4	4	0	1	8	8
+CL:4030032	valve interstitial cell	terminal	1	3	0	1	6	6
