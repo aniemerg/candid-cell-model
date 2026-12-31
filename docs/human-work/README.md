@@ -11,6 +11,7 @@ Choose a process in **any human cell type or state**. [Start with a specific ext
 | [Enhancer predictions](distal.md) | 621,859 distinct prediction keys from six primary-cell contexts | Seek evidence for which target, if any, responds to a distal site |
 | [Chromatin](elements.md) | 2,348,854 candidate elements across human biosamples | The accessibility of a supported site or the recruitment of a specific regulator |
 | [Transcription](regulation.md) | 230,518 distinct regulator–target label pairs across two sources | An initiation request after accounting for partners, conflicting evidence and release |
+| [Human protein hormones](ligands.md) | 92 hormone records and 213 directed gene pairs listed by two sources | Resolve the mature product, receptor subunits, receiving tissue and downstream signal |
 | [MicroRNA targets](mirna.md) | 1,835 candidate pairs with binding or silencing claims, plus 258 broader associations | A change in message stability or translation through the appropriate RNA complex |
 | [Processing and modifications](modifications.md) | 129,525 protein features, including cleavage products, modifications and covalent links | A precursor to product transition or a change in activity or location |
 | [DNA replication](replication.md) | 320,748 candidate origins, 3,141 initiation zones and 172,527 cell-specific timing profiles | How template dosage and exposed DNA change as forks progress |
@@ -37,6 +38,8 @@ Counts overlap. One process can appear in multiple pathways and one gene can pro
 4. In a contribution, state the key, what changed and whether it ran. A missing connection is different from an unknown value. A source entry does not reserve the work. If the key is absent, extend the inventory with its source and the missing behavior.
 
 ## Find work offline
+
+[Look up one gene](gene.md) with `python3 scripts/human_gene.py INS` to see its alternative starts, RNA and protein evidence, hormone roles and candidate source files together.
 
 Run `python3 scripts/human_work.py` to list the available tables and columns. Use exact field matches by default, `--contains` for discovery and `--limit 0` for all matches. Search results preserve ambiguous and unresolved records. Source pages above describe provenance, licenses, filters and rebuilds.
 
