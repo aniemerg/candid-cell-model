@@ -13,6 +13,7 @@ Choose a process in **any human cell type or state**. [Start with a specific ext
 | [Transcription](regulation.md) | 230,518 distinct regulator–target label pairs across two sources | An initiation request after accounting for partners, conflicting evidence and release |
 | [MicroRNA targets](mirna.md) | 1,835 candidate pairs with binding or silencing claims, plus 258 broader associations | A change in message stability or translation through the appropriate RNA complex |
 | [Processing and modifications](modifications.md) | 129,525 protein features, including cleavage products, modifications and covalent links | A precursor to product transition or a change in activity or location |
+| [DNA replication](replication.md) | 320,748 candidate origins, 3,141 initiation zones and 172,527 cell-specific timing profiles | How template dosage and exposed DNA change as forks progress |
 | [Pathways and physical forms](reactome.md) | 19,235 human entries across [29 branches](topics.md), including 16,332 reaction-like events | A change of state with a shared input and a downstream consumer |
 | [Metabolism](metabolism.md) | 12,677 reaction columns, including transport and exchange | Joint substrate use and product formation in the right compartments |
 | [Molecular identities](functions.md) | 45,633 HGNC records and 20,429 reviewed human protein accessions | An identified RNA, chain, processed product or assembly with one owner |

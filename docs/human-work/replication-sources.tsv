@@ -1,0 +1,10 @@
+source	sha256	url
+core	bed602b1315df0d44caf59219dbdb5fa2c2417ab2ec1b873a1398f366a0f6ed1	https://ftp.ncbi.nlm.nih.gov/geo/series/GSE128nnn/GSE128477/suppl/GSE128477_Core_origins_hg38.bed.gz
+stochastic	579a2621d73c6a4fefbaa7d7144b4a7f8d52b71ff904be94f78c93729b92e430	https://ftp.ncbi.nlm.nih.gov/geo/series/GSE128nnn/GSE128477/suppl/GSE128477_Stochastic_origins_hg38.bed.gz
+H9_SNS	26db9c292ab30341a96814518af1c4fc0019b4795d76205ce458d16a27f4097d	https://ftp.ncbi.nlm.nih.gov/geo/series/GSE128nnn/GSE128477/suppl/GSE128477_esc.bed.gz
+HC_SNS	b9e9bec2387786e166d376293c70510ccc9afda5dba579da30752c2bf24c718a	https://ftp.ncbi.nlm.nih.gov/geo/series/GSE128nnn/GSE128477/suppl/GSE128477_hematopoietic_cells.bed.gz
+HMEC_SNS	915aba140ab2c256017efa32365322b56c33bbb1ef2c6fe87573004357587148	https://ftp.ncbi.nlm.nih.gov/geo/series/GSE128nnn/GSE128477/suppl/GSE128477_hmec.bed.gz
+H1	ad9d9951a1a6f5a2e8039e935fa735325a4790ff0899e7582ee115337f3e7596	https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137764/suppl/GSE137764_H1_GaussiansGSE137764_mooth_scaled_autosome.mat.gz
+H1_zones	e2a2c8221fe912acc417a856bf9bb08dc9ca5c6b3b0e9d3f7f3dfc133afe358b	https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137764/suppl/GSE137764_H1_IZs_hg38.bed.gz
+H9	73f722513488644b9061f11f969324ba6a17eea244db790b1e7d7d6be2f8d6dd	https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137764/suppl/GSE137764_H9_GaussiansGSE137764_mooth_scaled_autosome.mat.gz
+HCT116	d13856a7aac47f67ba464acc320e24b34e9abdf846fb5a0569165a7f28ce7bf1	https://ftp.ncbi.nlm.nih.gov/geo/series/GSE137nnn/GSE137764/suppl/GSE137764_HCT_GaussiansGSE137764_mooth_scaled_autosome.mat.gz
